@@ -22,6 +22,7 @@ export const AUDIT_CATEGORIES = [
   { value: "sms", label: "Messages" },
   { value: "event", label: "Events" },
   { value: "community", label: "Community" },
+  { value: "driver", label: "Drivers" },
   { value: "account", label: "Own account" },
 ] as const;
 
