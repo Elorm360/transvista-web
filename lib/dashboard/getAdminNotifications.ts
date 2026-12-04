@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { getTestEmails, isTestEmail } from "@/lib/dashboard/getTestAccounts";
 import type { AdminArea } from "@/lib/auth/permissions";
 
 export type AdminNotification = {
@@ -42,13 +43,13 @@ export async function getAdminNotifications(
     await Promise.all([
       canSeeRequests
         ? supabase.from("package_reservations")
-            .select("id,reference,full_name,package_title,status,created_at")
+            .select("id,reference,full_name,email,package_title,status,created_at")
             .is("archived_at", null).gte("created_at", cutoff)
             .order("created_at", { ascending: false }).limit(100)
         : Promise.resolve({ data: [], error: null }),
       canSeeRequests
         ? supabase.from("trip_requests")
-            .select("id,reference,full_name,destinations,status,created_at")
+            .select("id,reference,full_name,email,destinations,status,created_at")
             .is("archived_at", null).gte("created_at", cutoff)
             .order("created_at", { ascending: false }).limit(100)
         : Promise.resolve({ data: [], error: null }),
@@ -88,7 +89,16 @@ export async function getAdminNotifications(
 
   const events: AdminNotification[] = [];
 
+  // Pilot test bookings (and their activity) never ring the bell.
+  const testEmails = await getTestEmails();
+  const testReferences = new Set<string>(
+    [...(packagesResult.data ?? []), ...(tripsResult.data ?? [])]
+      .filter((row: { email?: string | null }) => isTestEmail(row.email, testEmails))
+      .map((row: { reference: string }) => row.reference),
+  );
+
   for (const row of packagesResult.data ?? []) {
+    if (testReferences.has(row.reference)) continue;
     events.push({
       key: `booking:package:${row.id}`,
       title: "New group trip registration",
@@ -102,6 +112,7 @@ export async function getAdminNotifications(
   }
 
   for (const row of tripsResult.data ?? []) {
+    if (testReferences.has(row.reference)) continue;
     const destination = (row.destinations ?? []).join(", ") || "Destination to be discussed";
     events.push({
       key: `booking:custom:${row.id}`,
@@ -116,6 +127,7 @@ export async function getAdminNotifications(
   }
 
   for (const row of activityResult.data ?? []) {
+    if (testReferences.has(row.reference)) continue;
     const title = activityTitles[row.activity_type] ?? "Booking activity updated";
     const isPayment = row.activity_type === "payment";
     events.push({

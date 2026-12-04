@@ -7,7 +7,7 @@ import {
   LayoutDashboard, ClipboardList, CreditCard, MessageSquareText, CalendarDays, CalendarPlus,
   Users, Star, MessageSquareHeart, BarChart3, Settings, Menu, X, LogOut, Bell, Compass, ChevronRight,
   type LucideIcon,
-  Sun, Moon, Monitor, ScrollText, ListChecks, Stamp, Activity, Car,
+  Sun, Moon, Monitor, ScrollText, ListChecks, Stamp, Activity, Car, FlaskConical,
 } from "lucide-react";
 import { signOut } from "@/app/actions/signout";
 import type { AdminArea } from "@/lib/auth/permissions";
@@ -31,6 +31,7 @@ const sections: NavSection[] = [
       { label: "Tasks", href: "/admin/tasks", icon: ListChecks, area: "tasks" },
       { label: "Approvals", href: "/admin/approvals", icon: Stamp, area: "tasks" },
       { label: "Team activity", href: "/admin/team-activity", icon: Activity, area: "team_activity" },
+      { label: "Tester feedback", href: "/admin/tester-feedback", icon: FlaskConical, area: "team_tasks" },
     ],
   },
   {

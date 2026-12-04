@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { getTestEmails, isTestEmail } from "@/lib/dashboard/getTestAccounts";
 
 export type BusinessTrendPoint = { label: string; bookings: number; confirmed: number };
 export type BusinessBarPoint = { label: string; value: number };
@@ -79,10 +80,10 @@ export async function getBusinessIntelligence(days: number | null = 30): Promise
   const cutoff = days ? new Date(Date.now() - days * 86400000).toISOString() : null;
 
   let customQuery = supabase.from("trip_requests")
-    .select("id,status,payment_status,amount_paid,quoted_amount,quote_currency,budget_currency,created_at,travel_start,destinations,assigned_to,archived_at")
+    .select("id,email,status,payment_status,amount_paid,quoted_amount,quote_currency,budget_currency,created_at,travel_start,destinations,assigned_to,archived_at")
     .is("archived_at", null).order("created_at", { ascending: true });
   let packageQuery = supabase.from("package_reservations")
-    .select("id,reference,status,payment_status,amount_paid,total_price,currency,created_at,package_date,package_title,assigned_to,archived_at")
+    .select("id,email,reference,status,payment_status,amount_paid,total_price,currency,created_at,package_date,package_title,assigned_to,archived_at")
     .is("archived_at", null).order("created_at", { ascending: true });
   if (cutoff) {
     customQuery = customQuery.gte("created_at", cutoff);
@@ -104,7 +105,10 @@ export async function getBusinessIntelligence(days: number | null = 30): Promise
   if (operationsResult.error) console.error("[BusinessIntelligence] Trip operations:", operationsResult.error);
   if (operatorsResult.error) console.error("[BusinessIntelligence] Team members:", operatorsResult.error);
 
-  const packageRows = packageResult.data ?? [];
+  // Pilot test bookings never count in reports.
+  const testEmails = await getTestEmails();
+  const customRows = (customResult.data ?? []).filter((row) => !isTestEmail(row.email, testEmails));
+  const packageRows = (packageResult.data ?? []).filter((row) => !isTestEmail(row.email, testEmails));
   const packageIds = packageRows.map((row) => Number(row.id));
   const ledgerResult = packageIds.length
     ? await supabase.from("package_payment_transactions")
@@ -128,7 +132,7 @@ export async function getBusinessIntelligence(days: number | null = 30): Promise
   };
 
   const records: RecordRow[] = [
-    ...(customResult.data ?? []).map((row) => ({
+    ...customRows.map((row) => ({
       key: `custom-${row.id}`,
       source: "custom" as const,
       status: row.status,

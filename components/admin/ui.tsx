@@ -171,3 +171,17 @@ export function EmptyState({
     </div>
   );
 }
+
+/* ── Pilot test mode ─────────────────────────────────────────────────── */
+
+/** Marks activity from a pilot test account (Settings → Test accounts). */
+export function TestBadge() {
+  return (
+    <span
+      title="From a pilot test account: left out of reports, money totals and notifications"
+      className="ml-1.5 inline-flex items-center rounded-full border border-dashed border-amber-400 bg-amber-50 px-2 py-0.5 align-middle text-[11px] font-bold uppercase tracking-wide text-amber-800"
+    >
+      Test
+    </span>
+  );
+}

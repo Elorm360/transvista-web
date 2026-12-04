@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { getTestEmails, isTestEmail } from "@/lib/dashboard/getTestAccounts";
 
 export type RequestDetail = {
   label: string;
@@ -28,6 +29,8 @@ export type TravelRequestRecord = {
   kind: "Custom trip" | "Group trip";
   fullName: string;
   email: string;
+  /** Pilot test activity (email is a test account): labelled TEST, left out of totals. */
+  isTest: boolean;
   phone: string;
   summary: string;
   travellers: number;
@@ -99,6 +102,7 @@ export async function loadTravelRequests(): Promise<{
 }> {
   const supabase = await createClient();
 
+  const testEmails = await getTestEmails();
   const [customResult, packageResult, activityResult, operatorsResult] =
     await Promise.all([
       supabase
@@ -162,6 +166,7 @@ export async function loadTravelRequests(): Promise<{
       kind: "Custom trip",
       fullName: row.full_name,
       email: row.email,
+      isTest: isTestEmail(row.email, testEmails),
       phone: row.phone,
       summary: row.destinations?.join(", ") || "Destination to be discussed",
       travellers: row.adults + row.children,
@@ -233,6 +238,7 @@ export async function loadTravelRequests(): Promise<{
       kind: "Group trip",
       fullName: row.full_name,
       email: row.email,
+      isTest: isTestEmail(row.email, testEmails),
       phone: row.phone,
       summary: row.package_title,
       travellers: row.travellers,
