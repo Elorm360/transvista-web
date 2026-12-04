@@ -79,7 +79,9 @@ export default async function AdminDashboardPage() {
 
   if (canSeeOperations) {
     const now = new Date();
-    const { requests, loadError: failed } = await loadTravelRequests();
+    const { requests: allRequests, loadError: failed } = await loadTravelRequests();
+    // Pilot test bookings stay out of the numbers and the task list.
+    const requests = allRequests.filter((r) => !r.isTest);
     loadError = failed;
     if (!failed) totals = bookingTotals(requests, now);
     ({ items: actionItems, summary: actionSummary } = buildActionItems(requests, now, canSeeMoney));

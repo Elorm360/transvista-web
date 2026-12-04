@@ -37,7 +37,7 @@ import type {
   RequestOperator,
   TravelRequestRecord,
 } from "@/lib/dashboard/getTravelRequests";
-import { buttonClass, StatusBadge, statusLabel } from "@/components/admin/ui";
+import { buttonClass, StatusBadge, statusLabel, TestBadge } from "@/components/admin/ui";
 import {
   attentionReasons,
   bookingTotals,
@@ -416,6 +416,7 @@ export default function TravelRequestsList({
                         className="text-left text-sm font-medium text-slate-900 hover:text-brand-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-600">
                         {request.fullName}
                       </button>
+                      {request.isTest && <TestBadge />}
                       <p className="mt-0.5 whitespace-nowrap text-xs text-slate-500">{request.reference}{request.archivedAt ? " · Archived" : ""}</p>
                     </td>
                     <td className="max-w-[220px] px-3 py-3">
@@ -515,6 +516,7 @@ function RequestDrawer({
                 {request.fullName}
               </h2>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {request.isTest && <TestBadge />}
                 <StatusBadge status={request.status} />
                 {archived && <StatusBadge status="archived" />}
                 {["urgent", "high"].includes(request.priority) && <StatusBadge status="failed" label={`${label(request.priority)} priority`} />}

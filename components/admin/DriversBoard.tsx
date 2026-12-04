@@ -6,7 +6,7 @@ import { Car, CheckCircle2, MapPin, Phone, UserCheck, XCircle } from "lucide-rea
 import { reviewDriverApplication } from "@/app/actions/drivers";
 import { unwrapActionResult } from "@/lib/actions/result";
 import type { DriverRecord } from "@/lib/dashboard/getDrivers";
-import { buttonClass, Card, EmptyState, StatCard } from "@/components/admin/ui";
+import { buttonClass, Card, EmptyState, StatCard, TestBadge } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
 
 type View = "online" | "approved" | "pending" | "rejected";
@@ -109,7 +109,7 @@ export default function DriversBoard({ drivers, now }: { drivers: DriverRecord[]
                     {d.status === "approved" && <span className={cn("absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white", d.online ? "bg-emerald-500" : "bg-slate-300")} aria-hidden="true" />}
                   </span>
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-900">{d.fullName}</p>
+                    <p className="font-semibold text-slate-900">{d.fullName}{d.isTest && <TestBadge />}</p>
                     <p className="text-sm text-slate-600">{vehicleLabel[d.vehicleType] ?? d.vehicleType} · {d.vehiclePlate} · {d.seatCount} seats</p>
                     <p className="text-xs text-slate-500">{serviceLabel[d.serviceType] ?? d.serviceType} · {d.operatingArea} · applied {ago(d.createdAt, now)}</p>
                     {d.reviewNote && <p className="mt-1 text-xs text-slate-500">Note: {d.reviewNote}</p>}
