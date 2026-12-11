@@ -94,7 +94,7 @@ export function StickyReserveBar({ priceLabel, registrationOpen }: { priceLabel:
 
   return (
     <div
-      className={`fixed bottom-5 left-3 right-[5.25rem] z-40 rounded-2xl border border-slate-200/80 bg-white/90 py-2.5 pl-4 pr-2.5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.35)] backdrop-blur-xl transition duration-300 ease-out md:hidden ${
+      className={`fixed bottom-5 left-3 right-[5.25rem] z-40 rounded-2xl border border-slate-200/80 bg-white/90 py-2.5 pl-4 pr-2.5 shadow-[0_18px_40px_-16px_rgba(19,30,69,0.35)] backdrop-blur-xl transition duration-300 ease-out md:hidden ${
         visible
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-[calc(100%+1rem)] opacity-0"
@@ -111,7 +111,7 @@ export function StickyReserveBar({ priceLabel, registrationOpen }: { priceLabel:
         <a
           href="#register"
           tabIndex={visible ? 0 : -1}
-          className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-brand-orange-600 px-5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98]"
+          className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-brand-orange-600 px-5 text-sm font-semibold text-brand-blue-700 shadow-sm transition active:scale-[0.98]"
         >
           Reserve my spot
         </a>

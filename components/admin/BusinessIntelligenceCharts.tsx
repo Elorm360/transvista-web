@@ -23,7 +23,7 @@ export function BookingTrendChart({ data }: { data: BusinessTrendPoint[] }) {
       <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-slate-500)" }} tickLine={false} axisLine={false} width={28} />
       <Tooltip contentStyle={tooltipStyle} />
       <Line type="monotone" dataKey="bookings" name="Requests" stroke="var(--color-brand-blue-600)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-      <Line type="monotone" dataKey="confirmed" name="Confirmed" stroke="#f47b20" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+      <Line type="monotone" dataKey="confirmed" name="Confirmed" stroke="var(--color-sunrise)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
     </LineChart>
   </ResponsiveContainer></div>;
 }
@@ -36,7 +36,7 @@ export function BusinessBarChart({ data, emptyMessage = "No records to display."
       <YAxis type="category" dataKey="label" width={128} tick={{ fontSize: 11, fill: "var(--color-slate-600)" }} tickLine={false} axisLine={false} />
       <Tooltip cursor={{ fill: "var(--color-slate-100)" }} contentStyle={tooltipStyle} />
       <Bar dataKey="value" name="Bookings" fill="var(--color-brand-blue-600)" radius={[0, 5, 5, 0]} barSize={18}>
-        {data.map((_, index) => <Cell key={index} fill={index === 0 ? "#f47b20" : "#2563eb"} />)}
+        {data.map((_, index) => <Cell key={index} fill={index === 0 ? "var(--color-sunrise)" : "var(--color-brand-blue-600)"} />)}
       </Bar>
     </BarChart>
   </ResponsiveContainer></div>;

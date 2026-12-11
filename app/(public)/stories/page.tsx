@@ -30,16 +30,16 @@ export default async function TravellerStoriesPage() {
       />
 
       <section className="py-12 lg:py-16">
-        <StorySlideshow stories={stories} fadeFrom="#ffffff" />
+        <StorySlideshow stories={stories} fadeFrom="#f7f2e8" />
       </section>
 
       <section id="share-your-story" className="scroll-mt-24 pb-16 lg:pb-20">
         <Container>
           <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-brand-orange-700">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-brand-orange-800">
               Travelled with us?
             </p>
-            <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+            <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-brand-blue-600">
               Share your experience
             </h2>
             <p className="mt-3 leading-7 text-slate-600">
@@ -56,10 +56,10 @@ export default async function TravellerStoriesPage() {
         <Container>
           <div className="overflow-hidden rounded-3xl bg-brand-orange-50 p-8 ring-1 ring-brand-orange-100 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-10">
             <div className="max-w-2xl">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-brand-orange-700">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-brand-orange-800">
                 Your Ghana story starts here
               </p>
-              <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+              <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-brand-blue-600">
                 Tell us what you would love to experience.
               </h2>
               <p className="mt-3 leading-7 text-slate-600">
@@ -68,7 +68,7 @@ export default async function TravellerStoriesPage() {
             </div>
             <Link
               href="/plan"
-              className="mt-7 inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-orange-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-orange-900/15 transition hover:-translate-y-0.5 hover:bg-brand-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-600 focus-visible:ring-offset-2 lg:mt-0"
+              className="mt-7 inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-orange-600 px-6 py-3.5 text-sm font-semibold text-brand-blue-700 shadow-lg shadow-brand-orange-900/15 transition hover:-translate-y-0.5 hover:bg-brand-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-600 focus-visible:ring-offset-2 lg:mt-0"
             >
               Plan my trip
               <ArrowRight aria-hidden="true" className="h-4 w-4" />

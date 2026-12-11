@@ -7,18 +7,18 @@ interface InterestBreakdownChartProps {
   data: InterestBreakdown[];
 }
 
-// Calm, premium palette consistent with the site's design system.
+// Brand palette first (Indigo, Sunrise, Gold, Baobab), then supporting tones.
 const COLORS = [
-  "#2563eb", // blue
-  "#10b981", // green
-  "#8b5cf6", // purple
-  "#f59e0b", // amber
-  "#06b6d4", // cyan
-  "#f43f5e", // rose
-  "#14b8a6", // teal
-  "#6366f1", // indigo
-  "#84cc16", // lime
-  "#64748b", // slate
+  "#1B2A5E", // indigo
+  "#F28A2E", // sunrise
+  "#E3B23C", // gold
+  "#6E5D4E", // baobab
+  "#34478A", // indigo light
+  "#1F8A4C", // green
+  "#A64B12", // sunrise text
+  "#8B8F9C", // grey
+  "#C0392B", // red
+  "#5B6273", // muted
 ];
 
 /**

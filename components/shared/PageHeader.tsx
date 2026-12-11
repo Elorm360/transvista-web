@@ -12,10 +12,10 @@ export function PageHeader({ eyebrow, title, lead, children }: PageHeaderProps) 
   return (
     <header className="border-b border-slate-200/80 bg-sand pb-12 pt-14 lg:pb-16 lg:pt-20">
       <Container>
-        <div className="text-[13px] font-semibold uppercase tracking-[0.14em] text-brand-orange-600">
+        <div className="text-[13px] font-semibold uppercase tracking-[0.16em] text-brand-orange-800">
           {eyebrow}
         </div>
-        <h1 className="font-display mt-4 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight text-slate-950 sm:text-6xl">
+        <h1 className="font-display mt-4 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight text-brand-blue-600 sm:text-6xl">
           {title}
         </h1>
         {lead && (

@@ -6,7 +6,7 @@ const badgeStyles: Record<string, string> = {
   Traveler: "bg-brand-blue-50 text-brand-blue-700 ring-brand-blue-200",
   Partner: "bg-green-50 text-green-700 ring-green-200",
   Investor: "bg-purple-50 text-purple-700 ring-purple-200",
-  "Transport Provider": "bg-brand-orange-50 text-brand-orange-700 ring-brand-orange-200",
+  "Transport Provider": "bg-brand-orange-50 text-brand-orange-800 ring-brand-orange-200",
   "Tour Operator": "bg-amber-50 text-amber-700 ring-amber-200",
   "Tour Guide": "bg-cyan-50 text-cyan-700 ring-cyan-200",
   "Hotel / Accommodation": "bg-rose-50 text-rose-700 ring-rose-200",

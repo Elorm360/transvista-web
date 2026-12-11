@@ -31,7 +31,7 @@ export function PolicyDocument({
                 id={section.id}
                 className="rounded-[24px] border border-slate-200 bg-white p-6 sm:p-8"
               >
-                <h2 className="font-display text-xl font-semibold text-slate-900">
+                <h2 className="font-display text-xl font-semibold text-brand-blue-600">
                   {section.title}
                 </h2>
                 {section.paragraphs?.map((paragraph) => (

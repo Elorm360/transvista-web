@@ -21,7 +21,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-12">
       {/* Brand */}
       <div className="mb-8 text-center">
-        <Logo width={80} height={80} className="justify-center" imageClassName="h-20 w-auto" />
+        <Logo layout="stacked" className="justify-center" imageClassName="h-24 w-auto" />
         <h1 className="mt-6 text-2xl font-bold tracking-tight text-slate-900">
           Sign in to your Admin Dashboard
         </h1>
@@ -114,7 +114,7 @@ export default function LoginPage() {
       </div>
 
       {/* Security note */}
-      <div className="mt-6 flex items-center gap-2 text-xs text-slate-400">
+      <div className="mt-6 flex items-center gap-2 text-xs text-slate-500">
         <Lock className="h-3.5 w-3.5" />
         <span>
           Secure access for TransVista administrators only.

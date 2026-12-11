@@ -14,7 +14,7 @@ import {
 } from "@/constants/data/ghana-tourism-regions";
 
 const fieldClass =
-  "mt-2 h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-200 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-red-200";
+  "mt-2 h-[52px] w-full rounded-xl border border-border bg-white px-4 text-base text-brand-blue-600 outline-none transition placeholder:text-slate-500 focus:border-sunrise focus:ring-[3px] focus:ring-sunrise/40 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-red-200";
 const areaClass =
   "mt-2 min-h-28 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 outline-none transition focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-200 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-red-200";
 const services = [
@@ -190,7 +190,7 @@ export function TripRequestForm({
             <div className="mt-6" key={selectedRegion.slug}>
               <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <h3 className="font-display text-lg font-semibold text-slate-900">
+                  <h3 className="font-display text-lg font-semibold text-brand-blue-600">
                     Places to explore in {selectedRegion.name}
                   </h3>
                   <p className="mt-1 text-sm leading-6 text-slate-600">
@@ -448,7 +448,7 @@ export function TripRequestForm({
             name="acceptedPolicy"
             type="checkbox"
             required
-            className="mt-1 h-4 w-4 accent-brand-orange-600"
+            className="mt-1 h-4 w-4 accent-brand-blue-600"
           />
           <span>
             I have read and accept the{" "}
@@ -510,7 +510,7 @@ function FormSection({
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-blue-800 text-sm font-bold text-white">
           {number}
         </span>
-        <h2 className="font-display text-xl font-semibold text-slate-900">
+        <h2 className="font-display text-xl font-semibold text-brand-blue-600">
           {title}
         </h2>
       </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "./Logo";
@@ -11,10 +10,8 @@ import { MobileMenu } from "./MobileMenu";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
-  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const onHome = pathname === "/";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -23,46 +20,30 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const solid = scrolled || mobileOpen || !onHome;
-
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 border-b backdrop-blur-xl transition-all duration-300",
-        solid
-          ? "border-slate-200 bg-white/90 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.12)]"
-          : "border-white/10 bg-white/[0.06]",
+        "sticky top-0 z-50 border-b border-slate-200 bg-white transition-shadow duration-300",
+        (scrolled || mobileOpen) && "shadow-[0_8px_30px_-12px_rgba(19,30,69,0.12)]",
       )}
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand-orange-500 to-transparent"
-      />
       <Container>
         <div className="flex h-16 items-center justify-between gap-4 lg:h-[72px]">
-          <div
-            className={cn(
-              "shrink-0 rounded-full px-1 py-0.5 transition-colors duration-300",
-              !solid && "bg-white/90 backdrop-blur-sm",
-            )}
-          >
+          <div className="shrink-0">
             <Logo priority />
           </div>
 
-          <NavLinks className="hidden lg:flex" tone={solid ? "light" : "dark"} />
+          <NavLinks className="hidden lg:flex" />
 
-          <div className="hidden lg:block">
-            <PlanTripButton className="rounded-full shadow-sm shadow-brand-orange-900/10" />
+          <div className="hidden shrink-0 lg:block">
+            <PlanTripButton />
           </div>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             className={cn(
-              "inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-orange-600 lg:hidden",
-              solid
-                ? "border-slate-200 text-slate-700 hover:border-slate-300 hover:text-slate-900"
-                : "border-white/25 text-white hover:border-white/50",
+              "inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-brand-blue-600 transition-colors duration-200 hover:border-brand-blue-600 lg:hidden",
             )}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}

@@ -45,16 +45,16 @@ export function DestinationDetail({ destination }: DestinationDetailProps) {
         <Container>
           <div className="grid gap-12 lg:grid-cols-[1fr_360px] lg:gap-16">
             <div className="max-w-2xl">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-brand-orange-600">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-brand-orange-800">
                 {destination.category}
               </p>
-              <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-slate-950">
+              <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-brand-blue-600">
                 Why go
               </h2>
               <p className="mt-4 text-lg leading-8 text-slate-700">{destination.description}</p>
               <DetailList items={destination.highlights} />
 
-              <h2 className="font-display mt-14 text-3xl font-semibold tracking-tight text-slate-950">
+              <h2 className="font-display mt-14 text-3xl font-semibold tracking-tight text-brand-blue-600">
                 The place
               </h2>
               <div className="mt-5 space-y-5">
@@ -81,7 +81,7 @@ export function DestinationDetail({ destination }: DestinationDetailProps) {
       {relatedExperiences.length > 0 && (
         <section className="border-t border-slate-200 bg-white py-12 lg:py-16">
           <Container>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-slate-950">
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-brand-blue-600">
               Experiences in {destination.name}
             </h2>
             <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -94,7 +94,7 @@ export function DestinationDetail({ destination }: DestinationDetailProps) {
                   <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-500">
                     {experience.category}
                   </p>
-                  <h3 className="font-display mt-2 text-xl font-semibold text-slate-950">
+                  <h3 className="font-display mt-2 text-xl font-semibold text-brand-blue-600">
                     {experience.name}
                   </h3>
                   <p className="mt-2 text-[15px] leading-7 text-slate-600">{experience.tagline}</p>

@@ -177,7 +177,7 @@ export default function ReviewModeration({ reviews }: { reviews: AdminReview[] }
               <div className="mt-4 flex flex-wrap gap-2">
                 {r.status !== "approved" && (
                   <button type="button" disabled={pending} onClick={() => change(r.id, "approved")}
-                    className="inline-flex items-center gap-2 rounded-full bg-brand-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-orange-700 disabled:opacity-50">
+                    className="inline-flex items-center gap-2 rounded-full bg-brand-orange-600 px-4 py-2 text-sm font-semibold text-brand-blue-700 hover:bg-brand-orange-700 disabled:opacity-50">
                     <Eye className="h-4 w-4" /> Approve & publish
                   </button>
                 )}

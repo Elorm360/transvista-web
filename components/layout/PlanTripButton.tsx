@@ -23,7 +23,7 @@ export function PlanTripButton({
       tabIndex={tabIndex}
       className={cn(
         buttonVariants({ variant: "default", size: "default" }),
-        "transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-blue-900/15",
+        "shrink-0 whitespace-nowrap lg:px-5 xl:px-[26px] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-blue-900/15",
         className,
       )}
     >

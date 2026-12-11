@@ -19,9 +19,9 @@ export function isAdinkraId(value: unknown): value is AdinkraId {
   return ADINKRA_AVATARS.some((a) => a.id === value);
 }
 
-const BLUE = "#1A3A9C";
-const ORANGE = "#F47B20";
-const CREAM = "#FFF4EC";
+const BLUE = "#1B2A5E";
+const ORANGE = "#F28A2E";
+const CREAM = "#F7F2E8";
 
 // Each symbol is drawn in a 100×100 box. `fg` is the symbol colour.
 function symbol(id: AdinkraId, fg: string): ReactNode {

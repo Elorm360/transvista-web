@@ -60,7 +60,7 @@ export default function ContactPage() {
                 className="rounded-[24px] border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-brand-blue-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-600"
               >
                 <Icon className="h-7 w-7 text-brand-blue-700" aria-hidden="true" />
-                <h2 className="font-display mt-4 text-xl font-semibold text-slate-900">
+                <h2 className="font-display mt-4 text-xl font-semibold text-brand-blue-600">
                   {label}
                 </h2>
                 <p className="mt-1 font-semibold text-brand-blue-800">{value}</p>
@@ -74,7 +74,7 @@ export default function ContactPage() {
           </p>
 
           <div className="mt-10 rounded-[24px] border border-brand-blue-100 bg-brand-blue-50 p-6 sm:p-8">
-            <h2 className="font-display text-xl font-semibold text-slate-900">
+            <h2 className="font-display text-xl font-semibold text-brand-blue-600">
               Planning a trip?
             </h2>
             <p className="mt-2 text-base text-slate-700">
@@ -83,7 +83,7 @@ export default function ContactPage() {
             </p>
             <Link
               href="/plan"
-              className="mt-5 inline-flex h-12 items-center justify-center rounded-full bg-brand-orange-600 px-6 text-sm font-semibold text-white transition hover:bg-brand-orange-700"
+              className="mt-5 inline-flex h-12 items-center justify-center rounded-full bg-brand-orange-600 px-6 text-sm font-semibold text-brand-blue-700 transition hover:bg-brand-orange-700"
             >
               Start my trip request
             </Link>

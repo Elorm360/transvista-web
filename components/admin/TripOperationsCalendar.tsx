@@ -136,7 +136,7 @@ export default function TripOperationsCalendar({
               return (
                 <button key={key} type="button" onClick={() => setSelectedDate(key)}
                   className={`min-h-[88px] border-b border-r border-slate-100 p-1.5 text-left transition sm:min-h-[112px] sm:p-2 ${active ? "bg-brand-blue-50 ring-1 ring-inset ring-brand-blue-300" : "hover:bg-slate-50"} ${inMonth ? "" : "bg-slate-50/60"}`}>
-                  <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${key === today ? "bg-brand-orange-500 text-white" : inMonth ? "text-slate-800" : "text-slate-300"}`}>{date.getDate()}</span>
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${key === today ? "bg-brand-orange-500 text-brand-blue-700" : inMonth ? "text-slate-800" : "text-slate-300"}`}>{date.getDate()}</span>
                   <span className="mt-1 block space-y-1">
                     {dayTrips.slice(0, 2).map((group) => <span key={group.key} className={`block truncate rounded px-1 py-1 text-xs font-semibold sm:text-xs ${group.operationalStatus === "ready" ? "bg-emerald-100 text-emerald-800" : group.operationalStatus === "underway" ? "bg-brand-blue-100 text-brand-blue-800" : "bg-amber-100 text-amber-800"}`}>{group.title} · {group.bookings.length} booking{group.bookings.length === 1 ? "" : "s"}</span>)}
                     {dayTrips.length > 2 && <span className="block px-1 text-xs font-semibold text-slate-500">+{dayTrips.length - 2} departures</span>}
