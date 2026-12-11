@@ -48,7 +48,7 @@ export function Experiences() {
         <div className="mt-10 text-center">
           <Link
             href="/destinations"
-            className="inline-flex items-center gap-2 rounded-full border border-brand-blue-200 bg-white px-6 py-3 text-sm font-semibold text-brand-blue-700 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-blue-300 hover:bg-brand-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-600 focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2 min-h-12 rounded-full border-[1.5px] border-brand-blue-600 px-6 py-3 text-sm font-semibold text-brand-blue-600 transition-colors hover:bg-brand-blue-600 hover:text-ivory"
           >
             See all {destinations.length} destinations
             <ArrowRight aria-hidden="true" className="h-4 w-4" />

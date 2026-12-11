@@ -60,7 +60,7 @@ export function WaitlistThankYou({
           <CheckCircle2 className="h-8 w-8 text-emerald-600" aria-hidden="true" />
         ) : (
           <Heart
-            className="h-7 w-7 text-brand-orange-600"
+            className="h-7 w-7 text-brand-orange-800"
             fill="currentColor"
             aria-hidden="true"
           />

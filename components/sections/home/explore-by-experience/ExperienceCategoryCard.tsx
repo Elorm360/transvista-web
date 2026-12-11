@@ -26,7 +26,7 @@ export function ExperienceCategoryCard({
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <div className="h-10 w-10 rounded-full border border-brand-orange-200" />
 
-          <p className="mt-4 text-xs uppercase tracking-[0.25em] text-brand-orange-700/70">
+          <p className="mt-4 text-xs uppercase tracking-[0.25em] text-brand-orange-800">
             Original Photography
           </p>
 
@@ -37,7 +37,7 @@ export function ExperienceCategoryCard({
       </div>
 
       <div className="pt-5">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-slate-900">
+        <h3 className="font-display text-lg font-semibold tracking-tight text-brand-blue-600">
           {title}
         </h3>
 
@@ -45,7 +45,7 @@ export function ExperienceCategoryCard({
           {subtitle}
         </p>
 
-        <div className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-brand-orange-700 transition-colors focus-visible:outline-none group-hover:text-brand-orange-800">
+        <div className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-brand-orange-800 transition-colors focus-visible:outline-none group-hover:text-brand-orange-800">
           Discover
 
           <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">

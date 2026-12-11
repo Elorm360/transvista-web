@@ -6,7 +6,7 @@ import { servicesContent } from "@/content/services";
 
 export function Services() {
   return (
-    <Section id="services" className="bg-white">
+    <Section id="services">
       <Container>
         <div className="grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
           <Reveal>
@@ -30,8 +30,10 @@ export function Services() {
                   i % 2 === 0 ? "sm:border-r sm:pl-0" : "sm:pr-0"
                 }`}
               >
-                <Icon className="h-6 w-6 text-brand-orange-600" strokeWidth={1.6} aria-hidden="true" />
-                <h3 className="font-display mt-5 text-xl font-semibold tracking-tight text-slate-950">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-white">
+                  <Icon className="h-6 w-6 text-brand-orange-800" strokeWidth={1.6} aria-hidden="true" />
+                </span>
+                <h3 className="font-display mt-5 text-xl font-semibold tracking-tight text-brand-blue-600">
                   {title}
                 </h3>
                 <p className="mt-2 text-[15px] leading-7 text-slate-600">{description}</p>

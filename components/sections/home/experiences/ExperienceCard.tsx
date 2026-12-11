@@ -40,15 +40,10 @@ export function ExperienceCard({
   };
 
   return (
-    <article className="group relative overflow-hidden rounded-[24px] border border-slate-200 bg-white p-4 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-brand-orange-200 hover:shadow-[0_24px_55px_-24px_rgba(244,123,32,0.25)]">
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-orange-400 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
-
+    <article className="group relative overflow-hidden rounded-[20px] border border-border bg-white p-4 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(19,30,69,0.08)]">
       <Link href={href} className="block">
         <div
-          className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-slate-100"
+          className="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-slate-100"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
         >
@@ -71,30 +66,30 @@ export function ExperienceCard({
           )}
 
           {image && (
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-indigo-deep/60 via-indigo-deep/10 to-transparent" />
           )}
 
           <div className="pointer-events-none absolute left-4 top-4 flex flex-wrap gap-2">
-            <span className="rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-brand-orange-700 shadow-lg">
+            <span className="rounded-full bg-ivory px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand-blue-600">
               {category}
             </span>
           </div>
 
           <div className="pointer-events-none absolute bottom-4 left-4">
-            <span className="rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+            <span className="rounded-full bg-indigo-deep/60 px-3 py-1 text-xs font-medium text-ivory backdrop-blur-sm">
               {location}
             </span>
           </div>
         </div>
 
         <div className="pt-5">
-          <h3 className="font-display text-xl font-semibold tracking-tight text-slate-900">
+          <h3 className="font-display text-xl font-semibold tracking-tight text-brand-blue-600">
             {title}
           </h3>
 
           <p className="mt-1.5 text-sm text-slate-500">{location}</p>
 
-          <div className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-brand-orange-700 transition-colors group-hover:text-brand-orange-800">
+          <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-orange-800 transition-colors group-hover:text-brand-blue-600">
             Explore
             <span
               className="transition-transform duration-300 group-hover:translate-x-1"

@@ -11,7 +11,7 @@ import type { PackageReservationInput } from "@/lib/travel/types";
 import type { CentralRegionPackage } from "@/lib/travel/packages";
 
 const fieldClass =
-  "mt-2 h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-200";
+  "mt-2 h-[52px] w-full rounded-xl border border-border bg-white px-4 text-base text-brand-blue-600 outline-none transition placeholder:text-slate-500 focus:border-sunrise focus:ring-[3px] focus:ring-sunrise/40";
 const areaClass =
   "mt-2 min-h-24 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 outline-none transition focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-200";
 
@@ -93,7 +93,7 @@ export function PackageReservationForm({
     return (
       <section id="register" role="status" className="rounded-[24px] border border-slate-200 bg-sand p-7 text-center sm:p-9">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Registration closed</p>
-        <h3 className="font-display mt-3 text-2xl font-semibold text-slate-900">We are no longer accepting registrations</h3>
+        <h3 className="font-display mt-3 text-2xl font-semibold text-brand-blue-600">We are no longer accepting registrations</h3>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-600">Registration for the Central Region Heritage &amp; Adventure Day Trip closed on Thursday, 12 November 2026 at 11:59 p.m. Ghana time. Thank you for your interest. Follow TransVista for details of our next experience.</p>
         <Link href="/#community" className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand-blue-950 px-6 text-sm font-semibold text-white transition hover:bg-brand-blue-900">Stay connected with TransVista</Link>
       </section>
@@ -114,7 +114,7 @@ export function PackageReservationForm({
         className="hidden"
         aria-hidden="true"
       />
-      <h2 className="font-display text-2xl font-semibold text-slate-900">
+      <h2 className="font-display text-2xl font-semibold text-brand-blue-600">
         Register your interest
       </h2>
       <p className="mt-3 text-sm leading-6 text-slate-600">

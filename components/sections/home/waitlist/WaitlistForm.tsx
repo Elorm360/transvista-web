@@ -15,7 +15,7 @@ type WaitlistFormProps = {
 };
 
 const fieldClassName =
-  "h-12 w-full rounded-xl border border-white/20 bg-white/10 px-4 text-base text-white placeholder:text-slate-300 focus:border-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-blue-600 disabled:cursor-not-allowed disabled:opacity-50";
+  "h-12 w-full rounded-xl border border-white/20 bg-white/10 px-4 text-base text-white placeholder:text-ivory/70 focus:border-sunrise focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
   const idPrefix = variant === "compact" ? "hero" : "waitlist";
@@ -223,7 +223,7 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
                   className={cn(
                     "h-11 rounded-xl border text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                     selected
-                      ? "border-brand-orange-400 bg-brand-orange-500 text-white"
+                      ? "border-brand-orange-400 bg-brand-orange-500 text-brand-blue-700"
                       : "border-white/20 bg-white/10 text-slate-100 hover:border-white/40",
                   )}
                 >
@@ -381,7 +381,7 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
           type="submit"
           size="lg"
           disabled={isSubmitting}
-          className="w-full bg-accent text-base hover:bg-brand-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full bg-accent text-base hover:bg-sunrise-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting
             ? waitlistContent.form.submittingLabel
@@ -390,7 +390,7 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
               : waitlistContent.form.submitLabel}
         </Button>
 
-        <p className="text-center text-xs leading-5 text-slate-400">
+        <p className="text-center text-xs leading-5 text-ivory/75">
           {waitlistContent.form.privacyNote}{" "}
           <a href="/privacy" className="underline hover:text-white">
             Privacy Policy

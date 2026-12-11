@@ -61,28 +61,28 @@ export default async function CentralRegionPastEventPage() {
     <main id="main-content" className="bg-canvas">
       <PageHeader eyebrow={"Past event · " + (event?.region ?? fallback.region)} title={title} lead={event?.description ?? "A day of rainforest discovery, coastal heritage and shared experiences, organised by TransVista Africa."}>
         <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-slate-700">
-          <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-brand-orange-600" />{date}</span>
-          <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-brand-orange-600" />Departed from {pickup}</span>
+          <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-brand-orange-800" />{date}</span>
+          <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-brand-orange-800" />Departed from {pickup}</span>
         </div>
       </PageHeader>
       <section className="py-12 lg:py-16"><Container>
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-orange-700">The journey</p>
-            <h2 className="font-display mt-3 text-3xl font-semibold text-slate-900">A group experience across the Central Region</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-orange-800">The journey</p>
+            <h2 className="font-display mt-3 text-3xl font-semibold text-brand-blue-600">A group experience across the Central Region</h2>
             <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">{summary}</p>
             <ol className="mt-8 space-y-4">
               {itinerary.map((stop, index) => <li key={stop.title} className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-blue-950 text-sm font-semibold text-white">{String(index + 1).padStart(2, "0")}</span><div><h3 className="font-semibold text-slate-900">{stop.title}</h3>{stop.detail && <p className="mt-1 text-sm leading-6 text-slate-600">{stop.detail}</p>}</div></li>)}
             </ol>
           </div>
           <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-orange-700">Event record</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-orange-800">Event record</p>
             <dl className="mt-5 space-y-4 text-sm"><div><dt className="text-slate-500">Original package price</dt><dd className="mt-1 font-semibold text-slate-900">{price}</dd></div><div><dt className="text-slate-500">Departure point</dt><dd className="mt-1 font-semibold text-slate-900">{pickup}</dd></div><div><dt className="text-slate-500">Experience</dt><dd className="mt-1 font-semibold text-slate-900">Day trip · Group experience</dd></div></dl>
-            <div className="mt-7 border-t border-slate-200 pt-6"><h3 className="font-display text-xl font-semibold text-slate-900">Were you part of this journey?</h3><p className="mt-2 text-sm leading-6 text-slate-600">Your feedback helps us improve transport, organisation, itinerary planning and the overall experience. Responses are private and are not published as testimonials.</p><Link href={fallback.feedbackHref} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-orange-700">Share event feedback <MessageSquareText className="h-4 w-4" /></Link></div>
-            <Link href="/past-events" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue-800 hover:text-brand-orange-700"><ArrowLeft className="h-4 w-4" />Back to Past Events</Link>
+            <div className="mt-7 border-t border-slate-200 pt-6"><h3 className="font-display text-xl font-semibold text-brand-blue-600">Were you part of this journey?</h3><p className="mt-2 text-sm leading-6 text-slate-600">Your feedback helps us improve transport, organisation, itinerary planning and the overall experience. Responses are private and are not published as testimonials.</p><Link href={fallback.feedbackHref} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange-600 px-5 py-3.5 text-sm font-semibold text-brand-blue-700 transition hover:bg-brand-orange-700">Share event feedback <MessageSquareText className="h-4 w-4" /></Link></div>
+            <Link href="/past-events" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue-800 hover:text-brand-orange-800"><ArrowLeft className="h-4 w-4" />Back to Past Events</Link>
           </aside>
         </div>
-        <div className="mt-12 rounded-3xl border border-dashed border-slate-300 bg-sand p-7 sm:p-9"><h2 className="font-display text-2xl font-semibold text-slate-900">Event photographs</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">The team will add selected photographs and video highlights here after reviewing the event media and confirming the necessary permissions. No attendee images are displayed until they have been cleared for publication.</p></div>
+        <div className="mt-12 rounded-3xl border border-dashed border-slate-300 bg-sand p-7 sm:p-9"><h2 className="font-display text-2xl font-semibold text-brand-blue-600">Event photographs</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">The team will add selected photographs and video highlights here after reviewing the event media and confirming the necessary permissions. No attendee images are displayed until they have been cleared for publication.</p></div>
       </Container></section>
     </main>
   );

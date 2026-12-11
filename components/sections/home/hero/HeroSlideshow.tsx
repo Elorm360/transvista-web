@@ -43,9 +43,10 @@ export function HeroSlideshow() {
           }`}
         />
       ))}
-      {/* Legibility: deep navy from the left/bottom, photo breathes on the right */}
-      <div className="absolute inset-0 bg-gradient-to-r from-brand-blue-950/95 via-brand-blue-950/70 to-brand-blue-950/25" />
-      <div className="absolute inset-0 bg-gradient-to-t from-brand-blue-950 via-brand-blue-950/20 to-brand-blue-950/50" />
+      {/* Legibility: an Indigo Deep overlay at about 65% (brand brief), a little
+          stronger behind the text at the bottom left. */}
+      <div className="absolute inset-0 bg-indigo-deep/65" />
+      <div className="absolute inset-0 bg-gradient-to-tr from-indigo-deep/60 via-indigo-deep/10 to-transparent" />
 
       <div className="absolute bottom-8 right-6 hidden items-center gap-1.5 sm:flex lg:right-8">
         {heroImages.map((image, index) => (

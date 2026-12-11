@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Geist, Fraunces } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,12 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-display",
   weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
 });
+
+export const viewport: Viewport = {
+  themeColor: "#1B2A5E",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(seoConfig.url),
@@ -49,8 +54,12 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/icon.png",
-    apple: "/apple-icon.png",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 
   openGraph: {

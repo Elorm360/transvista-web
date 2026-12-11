@@ -35,7 +35,7 @@ export function ExploreByExperience() {
 
         {/* Contextual conversion — tied to the visitor's uncertainty */}
         <Reveal className="mt-16 text-center">
-          <h3 className="font-display text-2xl font-semibold tracking-tight text-slate-900">
+          <h3 className="font-display text-2xl font-semibold tracking-tight text-brand-blue-600">
             {cta.title}
           </h3>
 

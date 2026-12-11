@@ -12,7 +12,7 @@ export function Waitlist() {
   return (
     <section id="waitlist" className="scroll-mt-6 py-14 lg:py-20">
       <Container>
-        <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-brand-blue-950 via-brand-blue-900 to-slate-950">
+        <div className="relative overflow-hidden rounded-[20px] bg-brand-blue-600">
           {/* Slow-drifting mesh background */}
           <div aria-hidden="true" className="mesh-gradient absolute inset-0 opacity-60" />
 
@@ -20,18 +20,18 @@ export function Waitlist() {
             {/* ── Left: Copy ── */}
             <div className="px-8 pb-10 pt-12 sm:px-12 lg:px-14 lg:py-16">
               <Reveal>
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-orange-400">
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
                   {waitlistContent.badge}
                 </span>
 
-                <h2 className="font-display mt-4 max-w-xl text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                <h2 className="font-display mt-4 max-w-xl text-3xl font-semibold leading-tight tracking-tight text-ivory sm:text-4xl lg:text-5xl">
                   {titleWords.join(" ")}{" "}
-                  <span className="bg-gradient-to-r from-brand-orange-400 to-brand-orange-200 bg-clip-text text-transparent">
+                  <span className="font-medium italic text-sunrise">
                     {lastWord}
                   </span>
                 </h2>
 
-                <p className="mt-5 max-w-lg text-base leading-7 text-slate-300">
+                <p className="mt-5 max-w-lg text-base leading-7 text-ivory/85">
                   {waitlistContent.description}
                 </p>
 
@@ -39,9 +39,9 @@ export function Waitlist() {
                   {waitlistContent.benefits.map((benefit) => (
                     <li
                       key={benefit}
-                      className="flex items-center gap-3 text-sm font-medium text-slate-200"
+                      className="flex items-center gap-3 text-sm font-medium text-ivory/90"
                     >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-orange-400/20 text-brand-orange-300">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold/20 text-gold">
                         <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
                       </span>
                       {benefit}

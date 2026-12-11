@@ -228,7 +228,7 @@ export default function TasksBoard({
                         <span>{labelFor(TASK_DEPARTMENTS, task.department)}</span>
                         {due && <span className={cn("inline-flex items-center gap-1", isOverdue(task) && "font-semibold text-red-600")}><CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />{due}</span>}
                         {task.bookingReference && <span>{task.bookingReference}</span>}
-                        {task.escalatedAt && <span className="inline-flex items-center gap-1 font-semibold text-brand-orange-700"><Flag className="h-3.5 w-3.5" aria-hidden="true" />Escalated</span>}
+                        {task.escalatedAt && <span className="inline-flex items-center gap-1 font-semibold text-brand-orange-800"><Flag className="h-3.5 w-3.5" aria-hidden="true" />Escalated</span>}
                         {task.notes.length > 0 && <span>{task.notes.length} update{task.notes.length === 1 ? "" : "s"}</span>}
                       </span>
                     </span>

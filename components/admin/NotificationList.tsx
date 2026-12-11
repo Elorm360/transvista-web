@@ -46,7 +46,7 @@ export default function NotificationList({
       <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-orange-50 text-brand-orange-700"><Bell className="h-[18px] w-[18px]" /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-orange-50 text-brand-orange-800"><Bell className="h-[18px] w-[18px]" /></span>
             <div><h2 className="text-sm font-bold text-slate-950">Your notifications</h2><p className="mt-0.5 text-xs text-slate-500">{unreadCount} unread · Last 30 days</p></div>
           </div>
         </div>
@@ -65,7 +65,7 @@ export default function NotificationList({
             const Icon = categoryIcon(item.category);
             return (
               <article key={item.key} className={`flex gap-3 px-5 py-4 transition hover:bg-slate-50/70 sm:gap-4 sm:px-6 ${item.read ? "bg-white" : "bg-canvas"}`}>
-                <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.category === "payment" ? "bg-emerald-50 text-emerald-700" : item.category === "community" ? "bg-violet-50 text-violet-700" : item.category === "booking" ? "bg-brand-blue-50 text-brand-blue-600" : "bg-brand-orange-50 text-brand-orange-700"}`}><Icon className="h-[18px] w-[18px]" /></span>
+                <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.category === "payment" ? "bg-emerald-50 text-emerald-700" : item.category === "community" ? "bg-violet-50 text-violet-700" : item.category === "booking" ? "bg-brand-blue-50 text-brand-blue-600" : "bg-brand-orange-50 text-brand-orange-800"}`}><Icon className="h-[18px] w-[18px]" /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className={`text-sm ${item.read ? "font-semibold text-slate-700" : "font-bold text-slate-950"}`}>{item.title}</p>

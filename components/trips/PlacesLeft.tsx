@@ -21,11 +21,11 @@ export function PlacesLeft({ placesLeft, capacity, tone = "dark" }: PlacesLeftPr
           : `${placesLeft} of ${capacity} places left${low ? " · filling fast" : ""}`}
       </p>
       <div
-        className={`mt-2 h-1 overflow-hidden rounded-full ${dark ? "bg-white/20" : "bg-slate-200"}`}
+        className={`mt-2 h-1 overflow-hidden rounded-full ${dark ? "bg-ivory/20" : "bg-border"}`}
         aria-hidden="true"
       >
         <div
-          className={`h-full rounded-full ${full || low ? "bg-brand-orange-500" : dark ? "bg-white" : "bg-brand-blue-700"}`}
+          className="h-full rounded-full bg-sunrise"
           style={{ width: `${Math.min(100, Math.round((taken / capacity) * 100))}%` }}
         />
       </div>

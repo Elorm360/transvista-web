@@ -49,7 +49,7 @@ function StoryCard({ story }: { story: TravellerTestimonial }) {
         />
       </div>
       <div className="p-6">
-        <blockquote className="font-display text-xl leading-snug tracking-tight text-slate-950">
+        <blockquote className="font-display text-xl leading-snug tracking-tight text-brand-blue-600">
           “{story.quote}”
         </blockquote>
         <p className="mt-5 text-sm font-semibold text-slate-900">{story.name}</p>

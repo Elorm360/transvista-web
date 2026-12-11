@@ -43,6 +43,6 @@ export const seoConfig: SeoConfig = {
     "Ghana travel experiences",
   ],
 
-  openGraphImage: "/images/og/transvista-og.png",
+  openGraphImage: "/og-image-1200x630.png",
 
 };
