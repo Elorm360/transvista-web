@@ -45,8 +45,8 @@ export function HeroSlideshow() {
       ))}
       {/* Legibility: an Indigo Deep overlay at about 65% (brand brief), a little
           stronger behind the text at the bottom left. */}
-      <div className="absolute inset-0 bg-indigo-deep/65" />
-      <div className="absolute inset-0 bg-gradient-to-tr from-indigo-deep/60 via-indigo-deep/10 to-transparent" />
+      <div className="absolute inset-0 bg-indigo-deep/30" />
+      <div className="absolute inset-0 bg-gradient-to-r from-indigo-deep/75 via-indigo-deep/25 to-transparent" />
 
       <div className="absolute bottom-8 right-6 hidden items-center gap-1.5 sm:flex lg:right-8">
         {heroImages.map((image, index) => (

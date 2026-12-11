@@ -127,10 +127,9 @@ const experiencesData: Experience[] = [
       "Weekenders who want landscape, not nightlife",
       "Active trips that still fit in a long weekend",
     ],
-    image: "/images/experiences/wli-waterfalls.jpg",
+    image: null,
     imageAlt: "Wli Waterfalls nature experience, Ghana",
-    photoNote:
-      "Illustrative photo of Wli Falls. Original TransVista photography is on the way.",
+    photoNote: "Original TransVista photography coming soon.",
   },
   {
     id: "mole-wildlife-safari",
@@ -156,10 +155,9 @@ const experiencesData: Experience[] = [
       "Longer Ghana itineraries",
       "People willing to travel for a different Ghana than the beach",
     ],
-    image: "/images/experiences/mole-national-park.jpg",
+    image: null,
     imageAlt: "Safari experience at Mole National Park, Ghana",
-    photoNote:
-      "Illustrative photo. Original TransVista photography is on the way.",
+    photoNote: "Original TransVista photography coming soon.",
   },
   {
     id: "kakum-canopy-walk",

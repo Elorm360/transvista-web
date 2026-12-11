@@ -6,6 +6,7 @@ import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Reveal } from "@/components/motion/Reveal";
 import { ExperienceCard } from "./ExperienceCard";
 import { destinations } from "@/constants/data/destinations";
+import { regions } from "@/constants/data/regions";
 import { experiencesContent } from "@/content/experiences";
 
 const launchDestinationIds = new Set(["accra", "cape-coast", "volta-region"]);
@@ -50,7 +51,7 @@ export function Experiences() {
             href="/destinations"
             className="inline-flex items-center gap-2 min-h-12 rounded-full border-[1.5px] border-brand-blue-600 px-6 py-3 text-sm font-semibold text-brand-blue-600 transition-colors hover:bg-brand-blue-600 hover:text-ivory"
           >
-            See all {destinations.length} destinations
+            Explore all {regions.length} regions
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         </div>
