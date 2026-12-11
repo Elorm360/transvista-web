@@ -17,7 +17,7 @@ export function PackageTerms({
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-blue-700 shadow-sm">
           <ShieldCheck className="h-5 w-5" aria-hidden="true" />
         </span>
-        <h2 className="font-display text-xl font-semibold text-slate-900">
+        <h2 className="font-display text-xl font-semibold text-brand-blue-600">
           {title}
         </h2>
       </div>

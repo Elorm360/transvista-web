@@ -64,7 +64,7 @@ export function ReviewCard({ story }: { story: StoryItem }) {
             {[story.location, story.trip, story.date].filter(Boolean).join(" · ")}
           </p>
           {story.avatar && !story.image && (
-            <p className="mt-0.5 text-[11px] italic text-brand-orange-700">
+            <p className="mt-0.5 text-[11px] italic text-brand-orange-800">
               {(() => {
                 const a = ADINKRA_AVATARS.find((x) => x.id === story.avatar);
                 return a ? `${a.name} · ${a.meaning}` : null;
@@ -89,7 +89,7 @@ export function ReviewCard({ story }: { story: StoryItem }) {
       <span aria-hidden="true" className="mt-4 block font-display text-5xl leading-[0.6] text-brand-orange-500">
         “
       </span>
-      <blockquote className="mt-2 flex-1 font-display text-lg leading-snug tracking-tight text-slate-950">
+      <blockquote className="mt-2 flex-1 font-display text-lg leading-snug tracking-tight text-brand-blue-600">
         {story.quote}
       </blockquote>
     </article>
@@ -104,7 +104,7 @@ export function ReviewCard({ story }: { story: StoryItem }) {
 export function StorySlideshow({
   stories,
   secondsPerCard = 8,
-  fadeFrom = "#ffffff",
+  fadeFrom = "#f7f2e8",
   label = "Traveller stories",
 }: {
   stories: StoryItem[];

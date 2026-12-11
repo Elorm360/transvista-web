@@ -105,7 +105,7 @@ export default function AdminNotification({
 // ─── Styles ───────────────────────────────────────────────
 
 const main = {
-  backgroundColor: "#f4f4f5",
+  backgroundColor: "#F7F2E8",
   fontFamily:
     '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif',
   padding: "40px 0",
@@ -113,7 +113,7 @@ const main = {
 
 const container = {
   backgroundColor: "#ffffff",
-  border: "1px solid #e4e4e7",
+  border: "1px solid #E6DECF",
   borderRadius: "12px",
   margin: "0 auto",
   maxWidth: "600px",
@@ -121,7 +121,7 @@ const container = {
 };
 
 const heading = {
-  color: "#0f172a",
+  color: "#1F2640",
   fontSize: "22px",
   fontWeight: "700",
   lineHeight: "1.3",
@@ -130,14 +130,14 @@ const heading = {
 };
 
 const paragraph = {
-  color: "#334155",
+  color: "#3E4558",
   fontSize: "16px",
   lineHeight: "1.6",
   margin: "0 0 16px",
 };
 
 const hr = {
-  borderColor: "#e4e4e7",
+  borderColor: "#E6DECF",
   margin: "24px 0",
 };
 
@@ -146,7 +146,7 @@ const detailsSection = {
 };
 
 const label = {
-  color: "#64748b",
+  color: "#5B6273",
   fontSize: "13px",
   fontWeight: "600",
   lineHeight: "1.5",
@@ -156,7 +156,7 @@ const label = {
 };
 
 const value = {
-  color: "#0f172a",
+  color: "#1F2640",
   fontSize: "16px",
   fontWeight: "600",
   lineHeight: "1.5",

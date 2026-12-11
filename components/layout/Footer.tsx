@@ -14,46 +14,34 @@ const SOCIAL_ICONS: Partial<Record<SocialPlatformKey, IconType>> = {
   tiktok: SiTiktok,
 };
 
-const SOCIAL_HOVER: Record<SocialPlatformKey, string> = {
-  linkedin: "hover:text-brand-blue-500",
-  facebook: "hover:text-brand-blue-500",
-  instagram: "hover:text-pink-500",
-  tiktok: "hover:text-white",
-};
-
 /**
  * Footer
  *
  * The final chapter of the homepage.
  *
  * Four-column layout: brand, explore, contact, socials.
- * Deep slate background signals "you've reached the end."
+ * Indigo Deep background with the reversed logo, Gold column headings and
+ * Ivory links (brand/WEBSITE.md, Step 5).
  * Only subtle link color transitions — no bouncing, rotating, or flashy animations.
  */
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-gradient-to-b from-brand-blue-950 to-slate-950 pt-14 text-slate-300 lg:pt-20">
-      {/* top accent hairline, matches navbar */}
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-orange-500/60 to-transparent"
-      />
-
+    <footer className="relative overflow-hidden bg-brand-blue-700 pt-14 text-ivory/85 lg:pt-20">
       <Container>
-        <div className="mb-12 overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] shadow-2xl shadow-slate-950/20 backdrop-blur-sm lg:mb-16">
+        <div className="mb-12 overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] lg:mb-16">
           <div className="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:gap-10 lg:p-10">
             <div className="flex items-start gap-4 sm:gap-5">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-whatsapp text-white shadow-lg shadow-whatsapp/20 sm:h-14 sm:w-14">
                 <FaWhatsapp className="h-7 w-7 sm:h-8 sm:w-8" aria-hidden="true" />
               </span>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-orange-300">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
                   {footerContent.community.eyebrow}
                 </p>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                <h3 className="font-display mt-2 text-xl font-semibold tracking-tight text-ivory sm:text-2xl">
                   {footerContent.community.title}
                 </h3>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-ivory/85 sm:text-base">
                   {footerContent.community.description}
                 </p>
               </div>
@@ -64,7 +52,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow the official TransVista Africa WhatsApp Channel"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-blue-950 transition duration-200 hover:-translate-y-0.5 hover:bg-brand-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-blue-950"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-blue-700 transition-colors duration-200 hover:bg-ivory"
             >
               <FaWhatsapp className="h-5 w-5 text-whatsapp-darker" aria-hidden="true" />
               {footerContent.community.cta}
@@ -77,20 +65,20 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Column 1 — Brand */}
           <div>
-            <Logo width={36} height={36} className="shrink-0" imageClassName="h-[36px] w-auto" />
+            <Logo variant="reversed" className="shrink-0" imageClassName="h-12 w-auto" />
 
-            <p className="mt-4 text-lg font-semibold text-white">
+            <p className="font-display mt-4 text-lg font-semibold text-ivory">
               {footerContent.brand.tagline}
             </p>
 
-            <p className="mt-3 text-sm leading-6 text-slate-400">
+            <p className="mt-3 text-sm leading-6 text-ivory/75">
               {footerContent.brand.mission}
             </p>
           </div>
 
           {/* Column 2 — Explore */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
               {footerContent.columns[0].heading}
             </h4>
 
@@ -99,7 +87,7 @@ export function Footer() {
                 <li key={link.label}>
                   <a
                     href={link.href || "#"}
-                    className="rounded-full text-sm text-slate-400 transition-colors duration-200 ease-out hover:text-brand-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-orange-600"
+                    className="rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-gold"
                   >
                     {link.label}
                   </a>
@@ -110,7 +98,7 @@ export function Footer() {
 
           {/* Column 3 — Contact */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
               Contact
             </h4>
 
@@ -118,7 +106,7 @@ export function Footer() {
               <li>
                 <a
                   href={footerContent.contact.phoneHref}
-                  className="flex items-center gap-3 rounded-full text-sm text-slate-400 transition-colors duration-200 ease-out hover:text-brand-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-orange-600"
+                  className="flex items-center gap-3 rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-gold"
                 >
                   <span className="text-base" aria-hidden="true">
                     &#9742;
@@ -132,7 +120,7 @@ export function Footer() {
                   href={footerContent.contact.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 rounded-full text-sm text-slate-400 transition-colors duration-200 ease-out hover:text-whatsapp-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-whatsapp"
+                  className="flex items-center gap-3 rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-whatsapp-light"
                 >
                   <FaWhatsapp className="h-4 w-4" aria-hidden="true" />
                   WhatsApp support
@@ -142,7 +130,7 @@ export function Footer() {
               <li>
                 <a
                   href={footerContent.contact.emailHref}
-                  className="flex items-center gap-3 rounded-full text-sm text-slate-400 transition-colors duration-200 ease-out hover:text-brand-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-orange-600"
+                  className="flex items-center gap-3 rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-gold"
                 >
                   <span className="text-base" aria-hidden="true">
                     &#9993;
@@ -151,7 +139,7 @@ export function Footer() {
                 </a>
               </li>
 
-              <li className="flex items-center gap-3 text-sm text-slate-400">
+              <li className="flex items-center gap-3 text-sm text-ivory/85">
                 <span className="text-base" aria-hidden="true">
                   &#128205;
                 </span>
@@ -162,11 +150,11 @@ export function Footer() {
 
           {/* Column 4 — Stay Connected */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
               Stay Connected
             </h4>
 
-            <div className="mt-5 flex items-center gap-4">
+            <div className="mt-5 flex items-center gap-1">
               {footerContent.socials.map((social) => {
                 const Icon = SOCIAL_ICONS[social.key];
                 if (!Icon) return null;
@@ -177,7 +165,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Follow TransVista Africa on ${social.label}`}
-                    className={`text-slate-400 transition-all duration-300 hover:-translate-y-1 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-orange-600 ${SOCIAL_HOVER[social.key]}`}
+                    className={"flex h-11 w-11 items-center justify-center text-ivory/85 transition-colors duration-200 hover:text-gold"}
                   >
                     <Icon size={22} aria-hidden="true" />
                   </a>
@@ -189,11 +177,11 @@ export function Footer() {
 
         {/* ── Bottom Bar ── */}
         <div className="mt-12 flex flex-col gap-3 border-t border-white/10 py-6 lg:flex-row lg:items-center lg:justify-between">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ivory/70">
             {footerContent.bottom.copyright}
           </p>
 
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ivory/70">
             {footerContent.bottom.builtWith}
           </p>
         </div>
@@ -206,15 +194,15 @@ export function Footer() {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="text-sm text-slate-500 transition-colors hover:text-brand-orange-300"
+                  className="text-sm text-ivory/70 transition-colors hover:text-gold"
                 >
                   {link.label}
                 </a>
               ) : (
-                <span key={link.label} className="text-sm text-slate-600">
+                <span key={link.label} className="text-sm text-ivory/60">
                   {link.label}
                   {link.comingSoon && (
-                    <span className="ml-1.5 text-xs uppercase tracking-wider text-slate-600">
+                    <span className="ml-1.5 text-xs uppercase tracking-wider text-ivory/60">
                       Coming Soon
                     </span>
                   )}

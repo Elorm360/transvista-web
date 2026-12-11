@@ -15,7 +15,7 @@ export async function Testimonials() {
   const stories = await getStories();
 
   return (
-    <Section id="traveller-stories" className="bg-sand">
+    <Section id="traveller-stories">
       <Container>
         <Reveal>
           <FeaturedStoryRotator stories={spotlight} intervalMs={7000} />
@@ -23,7 +23,7 @@ export async function Testimonials() {
       </Container>
 
       <div className="mt-16">
-        <StorySlideshow stories={stories} fadeFrom="#f7f5f1" label="More traveller stories" />
+        <StorySlideshow stories={stories} fadeFrom="#f7f2e8" label="More traveller stories" />
       </div>
     </Section>
   );

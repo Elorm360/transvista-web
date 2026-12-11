@@ -5,52 +5,82 @@
 /* Brand colours as real CSS variables (not inlined), so utilities use
    var(--color-brand-*) and the admin dark theme can re-tint them. */
 @theme {
-  /* ── Brand Color Ramps ──
-       Royal Blue #1A3A9C and Vibrant Orange #F47B20 sit at the 600 step
-       of each scale (Tailwind's usual "primary interactive" position),
-       so bg-brand-blue-600 / bg-brand-orange-600 are always the exact
-       brand hex. Everything else is a generated tint/shade for depth. */
-  --color-brand-blue-50: #eef2fb;
-  --color-brand-blue-100: #dde5f7;
-  --color-brand-blue-200: #b9cbf0;
-  --color-brand-blue-300: #8faee6;
-  --color-brand-blue-400: #5c86d8;
-  --color-brand-blue-500: #3760c7;
-  --color-brand-blue-600: #1a3a9c;
-  --color-brand-blue-700: #152f80;
-  --color-brand-blue-800: #112566;
-  --color-brand-blue-900: #0c1b4d;
-  --color-brand-blue-950: #081235;
+  /* ── Brand Color Ramps: Indigo & Sunrise (brand/BRAND_GUIDE.md) ──
+       The class names are kept from the old palette so every page picks up
+       the new colours at once:
+         brand-blue-600 = Indigo #1B2A5E, 700 = Indigo Deep #131E45,
+         500 = Indigo Light #34478A.
+         brand-orange-600 = Sunrise #F28A2E (fills only: buttons, the sun),
+         700 = Sunrise Hover #E07A1F,
+         800 = Sunrise Text #A64B12 (the only orange for text on light). */
+  --color-brand-blue-50: #eef0f7;
+  --color-brand-blue-100: #dde1ee;
+  --color-brand-blue-200: #bcc3dd;
+  --color-brand-blue-300: #8f9ac4;
+  --color-brand-blue-400: #5d6ca3;
+  --color-brand-blue-500: #34478a;
+  --color-brand-blue-600: #1b2a5e;
+  --color-brand-blue-700: #131e45;
+  --color-brand-blue-800: #121c42;
+  --color-brand-blue-900: #111a3d;
+  --color-brand-blue-950: #0f1736;
 
-  --color-brand-orange-50: #fff4ec;
-  --color-brand-orange-100: #ffe6d2;
-  --color-brand-orange-200: #ffc9a3;
-  --color-brand-orange-300: #ffa669;
-  --color-brand-orange-400: #fb9349;
-  --color-brand-orange-500: #f58530;
-  --color-brand-orange-600: #f47b20;
-  --color-brand-orange-700: #c85f16;
-  --color-brand-orange-800: #9c4a12;
-  --color-brand-orange-900: #78380e;
-  --color-brand-orange-950: #401d07;
+  --color-brand-orange-50: #fef4ea;
+  --color-brand-orange-100: #fde6cf;
+  --color-brand-orange-200: #fbcb9f;
+  --color-brand-orange-300: #f8b070;
+  --color-brand-orange-400: #f59d4d;
+  --color-brand-orange-500: #f28a2e;
+  --color-brand-orange-600: #f28a2e;
+  --color-brand-orange-700: #e07a1f;
+  --color-brand-orange-800: #a64b12;
+  --color-brand-orange-900: #7e3810;
+  --color-brand-orange-950: #431d08;
+
+  /* Warm neutrals: tints are Ivory/Sand/Border, shades are Ink/Body/Muted,
+     so existing slate-* classes follow the brand. */
+  --color-slate-50: #f7f2e8;
+  --color-slate-100: #efe7d8;
+  --color-slate-200: #e6decf;
+  --color-slate-300: #d6ccba;
+  --color-slate-400: #8b8f9c;
+  --color-slate-500: #5b6273;
+  --color-slate-600: #4a5168;
+  --color-slate-700: #3e4558;
+  --color-slate-800: #2a3150;
+  --color-slate-900: #1f2640;
+  --color-slate-950: #151a2e;
+
+  /* Named brand colours for new code */
+  --color-indigo: #1b2a5e;
+  --color-indigo-deep: #131e45;
+  --color-indigo-light: #34478a;
+  --color-sunrise: #f28a2e;
+  --color-sunrise-hover: #e07a1f;
+  --color-sunrise-text: #a64b12;
+  --color-gold: #e3b23c;
+  --color-ivory: #f7f2e8;
+  --color-baobab: #6e5d4e;
+  --color-ink: #1f2640;
+  --color-body: #3e4558;
 }
 
 @theme inline {
-  --color-background: #ffffff;
-  --color-foreground: #0f172a;
-  --color-primary: #1a3a9c;
-  --color-primary-dark: #152f80;
-  --color-accent: #f47b20;
-  --color-surface: #f8fafc;
-  --color-muted: #475569;
-  --color-border: #e2e8f0;
-  --color-success: #16a34a;
-  --color-warning: #f59e0b;
-  --color-error: #dc2626;
+  --color-background: #f7f2e8;
+  --color-foreground: #1f2640;
+  --color-primary: #1b2a5e;
+  --color-primary-dark: #131e45;
+  --color-accent: #f28a2e;
+  --color-surface: #efe7d8;
+  --color-muted: #4a5168;
+  --color-border: #e6decf;
+  --color-success: #1f8a4c;
+  --color-warning: #c98a0b;
+  --color-error: #c0392b;
 
   /* ── Page surfaces (use instead of hard-coded hex) ── */
-  --color-canvas: #fffdfa; /* warm off-white page background */
-  --color-sand: #f7f5f1; /* section / header band background */
+  --color-canvas: #f7f2e8; /* Ivory page background */
+  --color-sand: #efe7d8; /* Sand: alternate section / header band */
 
   /* ── WhatsApp brand (contact buttons and links only) ── */
   --color-whatsapp: #25d366;
@@ -116,9 +146,7 @@ html {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at top left, rgba(244, 123, 32, 0.06), transparent 28%),
-    linear-gradient(180deg, #fbfcff 0%, #f4f6fd 100%);
+  background: var(--color-background);
   color: var(--color-foreground);
 }
 
@@ -167,19 +195,19 @@ body {
 
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(244, 123, 32, 0.35);
+    box-shadow: 0 0 0 0 rgba(242, 138, 46, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 14px rgba(244, 123, 32, 0);
+    box-shadow: 0 0 0 14px rgba(242, 138, 46, 0);
   }
 }
 
 @keyframes pulseRing {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(26, 58, 156, 0.25);
+    box-shadow: 0 0 0 0 rgba(27, 42, 94, 0.25);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(26, 58, 156, 0);
+    box-shadow: 0 0 0 8px rgba(27, 42, 94, 0);
   }
 }
 
@@ -227,9 +255,9 @@ body {
 
 .mesh-gradient {
   background-image:
-    radial-gradient(circle at 15% 20%, rgba(244, 123, 32, 0.35), transparent 45%),
-    radial-gradient(circle at 85% 75%, rgba(26, 58, 156, 0.45), transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(87, 118, 214, 0.3), transparent 55%);
+    radial-gradient(circle at 15% 20%, rgba(242, 138, 46, 0.3), transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(27, 42, 94, 0.45), transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(52, 71, 138, 0.3), transparent 55%);
   background-size: 180% 180%;
   animation: meshDrift 18s ease-in-out infinite;
 }
@@ -242,70 +270,82 @@ body {
   animation-play-state: paused;
 }
 
+/* Indigo & Sunrise brand tokens (brand/tokens/tokens.css). Names are unchanged; values are the new palette. */
 :root {
-  /* Brand */
-  --primary: #1a3a9c;
-  --primary-hover: #152f80;
-  --accent: #f47b20;
+  /* ---- Existing names, new values ---- */
+  --primary: #1B2A5E;
+  --primary-hover: #131E45;
+  --accent: #F28A2E;
+  --background: #F7F2E8;
+  --surface: #EFE7D8;
+  --foreground: #1F2640;
+  --muted-foreground: #5B6273;
+  --border: #E6DECF;
+  --success: #1F8A4C;
+  --warning: #C98A0B;
+  --destructive: #C0392B;
 
-  /* Backgrounds */
-  --background: #ffffff;
-  --surface: #f8fafc;
-
-  /* Typography */
-  --foreground: #0f172a;
-  --muted-foreground: #64748b;
-
-  /* Borders */
-  --border: #e2e8f0;
-
-  /* Status */
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --destructive: #ef4444;
-
-  /* Radius */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-lg: 18px;
   --radius-xl: 24px;
+  --shadow-soft: 0 8px 30px rgba(19, 30, 69, 0.08);
 
-  /* Shadow */
-  --shadow-soft: 0 8px 30px rgba(15, 23, 42, 0.08);
+  --tv-primary: #1B2A5E;
+  --tv-primary-light: #34478A;
+  --tv-accent: #F28A2E;
+  --tv-background: #F7F2E8;
+  --tv-surface: #EFE7D8;
+  --tv-text: #1F2640;
+  --tv-text-muted: #4A5168;
+  --tv-border: #E6DECF;
 
-  /* ═══════════════════════════════════════════════════════
-     DESIGN SYSTEM TOKENS (tv-*)
-     ═══════════════════════════════════════════════════════ */
+  /* ---- New brand tokens ---- */
+  --tv-indigo: #1B2A5E;
+  --tv-indigo-deep: #131E45;
+  --tv-indigo-light: #34478A;
+  --tv-sunrise: #F28A2E;
+  --tv-sunrise-hover: #E07A1F;
+  --tv-sunrise-text: #A64B12;    /* orange for TEXT on light backgrounds */
+  --tv-gold: #E3B23C;            /* rare accent, on indigo only */
+  --tv-ivory: #F7F2E8;
+  --tv-sand: #EFE7D8;
+  --tv-baobab: #6E5D4E;
+  --tv-card: #FFFFFF;
+  --tv-body: #3E4558;
+  --tv-on-accent: #131E45;       /* text color on Sunrise buttons (NOT white) */
+  --tv-on-primary: #F7F2E8;      /* text color on indigo */
 
-  /* Brand Colors */
-  --tv-primary: #1a3a9c;
-  --tv-primary-light: #3760c7;
-  --tv-accent: #f47b20;
-  --tv-background: #ffffff;
-  --tv-surface: #f8fafc;
-  --tv-text: #0f172a;
-  --tv-text-muted: #475569;
-  --tv-border: #e2e8f0;
+  /* ---- Type ---- */
+  --tv-font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --tv-font-body: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* Typography Scale */
-  --tv-text-hero: 60px;
-  --tv-text-section-title: 36px;
+  /* Existing type-scale names kept */
+  --tv-text-hero: 60px;          /* use clamp(44px, 6vw, 76px) where possible */
+  --tv-text-section-title: 36px; /* use clamp(34px, 4vw, 48px) where possible */
   --tv-text-section-subtitle: 20px;
   --tv-text-body: 18px;
   --tv-text-small: 14px;
-
-  /* Font Weights */
-  --tv-font-weight-bold: 700;
+  --tv-font-weight-bold: 600;    /* Fraunces looks best at 600, not 700 */
   --tv-font-weight-medium: 500;
   --tv-font-weight-regular: 400;
 
-  /* Spacing Rhythm */
-  --tv-space-badge-title: 32px;
+  /* Existing spacing names kept */
+  --tv-space-badge-title: 20px;
   --tv-space-title-paragraph: 24px;
-  --tv-space-paragraph-cta: 48px;
+  --tv-space-paragraph-cta: 36px;
   --tv-space-cta-trust: 32px;
   --tv-space-section: 96px;
-  --tv-space-section-lg: 128px;
+  --tv-space-section-lg: 104px;
+
+  /* Browser UI color */
+  color-scheme: light;
+}
+
+/* Focus ring: visible on both ivory and indigo */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--tv-sunrise);
+  outline-offset: 2px;
 }
 
 @layer base {
@@ -332,13 +372,13 @@ body {
   overscroll-behavior: contain;
   /*
    * Scroll shadows: a soft shade appears at the top/bottom edge only while
-   * there's more menu hidden in that direction. #081235 is the sidebar
+   * there's more menu hidden in that direction. #0f1736 is the sidebar
    * colour (brand-blue-950); it's fixed here because the sidebar never
    * follows the light/dark content theme.
    */
   background:
-    linear-gradient(#081235 30%, rgb(8 18 53 / 0)) top / 100% 28px no-repeat local,
-    linear-gradient(rgb(8 18 53 / 0), #081235 70%) bottom / 100% 28px no-repeat local,
+    linear-gradient(#0f1736 30%, rgb(15 23 54 / 0)) top / 100% 28px no-repeat local,
+    linear-gradient(rgb(15 23 54 / 0), #0f1736 70%) bottom / 100% 28px no-repeat local,
     radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0)) top / 100% 12px no-repeat scroll,
     radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0)) bottom / 100% 12px no-repeat scroll;
 }

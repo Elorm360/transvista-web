@@ -121,116 +121,116 @@ export default function PaymentRequestEmail({
 }
 
 const main = {
-  backgroundColor: "#f4f4f5",
+  backgroundColor: "#F7F2E8",
   fontFamily:
     '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif',
   padding: "40px 0",
 };
 const container = {
   backgroundColor: "#ffffff",
-  border: "1px solid #e4e4e7",
+  border: "1px solid #E6DECF",
   borderRadius: "16px",
   margin: "0 auto",
   maxWidth: "600px",
   padding: "36px 32px",
 };
 const brand = {
-  color: "#f47b20",
+  color: "#A64B12",
   fontSize: "13px",
   fontWeight: "700",
   letterSpacing: "1.5px",
   margin: "0 0 18px",
 };
 const heading = {
-  color: "#0f172a",
+  color: "#1F2640",
   fontSize: "26px",
   lineHeight: "1.3",
   margin: "0 0 18px",
 };
 const subheading = {
-  color: "#0f172a",
+  color: "#1F2640",
   fontSize: "17px",
   margin: "24px 0 10px",
 };
 const paragraph = {
-  color: "#334155",
+  color: "#3E4558",
   fontSize: "16px",
   lineHeight: "1.65",
   margin: "0 0 16px",
 };
 const referenceBox = {
-  backgroundColor: "#eff6ff",
+  backgroundColor: "#EEF0F7",
   borderRadius: "12px",
   margin: "24px 0 14px",
   padding: "18px",
 };
 const referenceLabel = {
-  color: "#64748b",
+  color: "#5B6273",
   fontSize: "11px",
   fontWeight: "700",
   letterSpacing: "1px",
   margin: "0 0 5px",
 };
 const referenceValue = {
-  color: "#1e3a8a",
+  color: "#1B2A5E",
   fontSize: "22px",
   fontWeight: "700",
   margin: "0 0 7px",
 };
 const summary = {
-  color: "#475569",
+  color: "#3E4558",
   fontSize: "14px",
   lineHeight: "1.5",
   margin: "0",
 };
 const amountBox = {
-  backgroundColor: "#fff7ed",
-  border: "1px solid #fed7aa",
+  backgroundColor: "#FEF4EA",
+  border: "1px solid #FBCB9F",
   borderRadius: "12px",
   margin: "0 0 24px",
   padding: "18px",
   textAlign: "center" as const,
 };
 const amountLabel = {
-  color: "#9a3412",
+  color: "#A64B12",
   fontSize: "11px",
   fontWeight: "700",
   letterSpacing: "1px",
   margin: "0 0 5px",
 };
 const amountValue = {
-  color: "#7c2d12",
+  color: "#7E3810",
   fontSize: "28px",
   fontWeight: "700",
   margin: "0 0 5px",
 };
 const deadline = {
-  color: "#9a3412",
+  color: "#A64B12",
   fontSize: "14px",
   fontWeight: "600",
   margin: "0",
 };
 const detailsBox = {
-  border: "1px solid #e2e8f0",
+  border: "1px solid #E6DECF",
   borderRadius: "12px",
   margin: "0 0 18px",
   padding: "18px",
 };
 const detailRow = {
-  color: "#334155",
+  color: "#3E4558",
   fontSize: "15px",
   lineHeight: "1.65",
   margin: "0",
 };
-const innerHr = { borderColor: "#e2e8f0", margin: "14px 0" };
+const innerHr = { borderColor: "#E6DECF", margin: "14px 0" };
 const noticeBox = {
-  backgroundColor: "#f8fafc",
-  borderLeft: "4px solid #2563eb",
+  backgroundColor: "#F7F2E8",
+  borderLeft: "4px solid #1B2A5E",
   margin: "18px 0",
   padding: "13px 15px",
 };
 const notice = {
-  color: "#334155",
+  color: "#3E4558",
   fontSize: "14px",
   lineHeight: "1.6",
   margin: "0",
@@ -244,12 +244,12 @@ const messageBox = {
   margin: "18px 0",
   padding: "14px",
 };
-const hr = { borderColor: "#e4e4e7", margin: "28px 0 20px" };
+const hr = { borderColor: "#E6DECF", margin: "28px 0 20px" };
 const footer = {
-  color: "#64748b",
+  color: "#5B6273",
   fontSize: "13px",
   lineHeight: "1.5",
   margin: "0 0 8px",
   textAlign: "center" as const,
 };
-const link = { color: "#1e40af", textDecoration: "underline" };
+const link = { color: "#34478A", textDecoration: "underline" };

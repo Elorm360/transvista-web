@@ -46,10 +46,10 @@ export default function TeamInviteEmail({
         <Container style={container}>
           <Section style={logoSection}>
             <Img
-              src="https://transvistaafrica.com/images/hero/transvista-logo.png"
+              src="https://transvistaafrica.com/brand/transvista-logo-horizontal-color-1200w.png"
               alt="TransVista Africa"
-              width="180"
-              height="60"
+              width="200"
+              height="42"
               style={logo}
             />
           </Section>
@@ -118,7 +118,7 @@ export default function TeamInviteEmail({
 }
 
 const main = {
-  backgroundColor: "#f4f4f5",
+  backgroundColor: "#F7F2E8",
   fontFamily:
     '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif',
   padding: "40px 0",
@@ -126,7 +126,7 @@ const main = {
 
 const container = {
   backgroundColor: "#ffffff",
-  border: "1px solid #e4e4e7",
+  border: "1px solid #E6DECF",
   borderRadius: "12px",
   margin: "0 auto",
   maxWidth: "600px",
@@ -143,12 +143,12 @@ const logo = {
 };
 
 const hr = {
-  borderColor: "#e4e4e7",
+  borderColor: "#E6DECF",
   margin: "24px 0",
 };
 
 const heading = {
-  color: "#0f172a",
+  color: "#1F2640",
   fontSize: "24px",
   fontWeight: "700",
   lineHeight: "1.3",
@@ -157,7 +157,7 @@ const heading = {
 };
 
 const paragraph = {
-  color: "#334155",
+  color: "#3E4558",
   fontSize: "16px",
   lineHeight: "1.6",
   margin: "0 0 16px",
@@ -169,7 +169,7 @@ const buttonSection = {
 };
 
 const button = {
-  backgroundColor: "#2563eb",
+  backgroundColor: "#1B2A5E",
   borderRadius: "8px",
   color: "#ffffff",
   fontSize: "16px",
@@ -179,7 +179,7 @@ const button = {
 };
 
 const footerHeading = {
-  color: "#64748b",
+  color: "#5B6273",
   fontSize: "14px",
   lineHeight: "1.5",
   margin: "0 0 8px",
@@ -187,7 +187,7 @@ const footerHeading = {
 };
 
 const footer = {
-  color: "#64748b",
+  color: "#5B6273",
   fontSize: "14px",
   lineHeight: "1.5",
   margin: "0 0 8px",
@@ -196,6 +196,6 @@ const footer = {
 };
 
 const link = {
-  color: "#2563eb",
+  color: "#1B2A5E",
   textDecoration: "underline",
 };

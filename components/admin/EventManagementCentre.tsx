@@ -63,7 +63,7 @@ export default function EventManagementCentre({ events, readOnly }: { events: Ev
       <details className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" open={events.length === 0}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
           <span>
-            <span className="flex items-center gap-2 text-base font-semibold text-slate-900"><Plus className="h-4 w-4 text-brand-orange-600" aria-hidden="true" />New event</span>
+            <span className="flex items-center gap-2 text-base font-semibold text-slate-900"><Plus className="h-4 w-4 text-brand-orange-800" aria-hidden="true" />New event</span>
             <span className="mt-0.5 block text-sm text-slate-500">Start with a draft. Publish once the itinerary, partners, dates and price are confirmed.</span>
           </span>
           <span className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 group-open:hidden">Create</span>

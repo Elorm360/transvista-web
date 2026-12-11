@@ -32,13 +32,13 @@ export function EcosystemCard({
       />
 
       <div
-        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-brand-orange-50 text-brand-orange-700 transition-all duration-300 group-hover:bg-brand-orange-100 group-hover:shadow-[0_8px_20px_-8px_rgba(180,83,9,0.5)]"
+        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-brand-orange-50 text-brand-orange-800 transition-all duration-300 group-hover:bg-brand-orange-100 group-hover:shadow-[0_8px_20px_-8px_rgba(180,83,9,0.5)]"
         aria-hidden="true"
       >
         {icon}
       </div>
 
-      <h3 className="font-display mt-5 text-lg font-semibold tracking-tight text-slate-900">
+      <h3 className="font-display mt-5 text-lg font-semibold tracking-tight text-brand-blue-600">
         {title}
       </h3>
 

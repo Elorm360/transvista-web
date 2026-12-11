@@ -30,7 +30,7 @@ export function SubmissionSuccess({
     >
       <div className="text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden="true" />
-        <h2 className="font-display mt-4 text-2xl font-semibold text-slate-900">
+        <h2 className="font-display mt-4 text-2xl font-semibold text-brand-blue-600">
           {title}
         </h2>
         <p className="mt-3 text-base leading-7 text-slate-600">{intro}</p>

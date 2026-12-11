@@ -33,7 +33,7 @@ const avatarStyles: Record<string, string> = {
   Traveler: "bg-brand-blue-100 text-brand-blue-700",
   Partner: "bg-green-100 text-green-700",
   Investor: "bg-purple-100 text-purple-700",
-  "Transport Provider": "bg-brand-orange-100 text-brand-orange-700",
+  "Transport Provider": "bg-brand-orange-100 text-brand-orange-800",
   "Tour Operator": "bg-amber-100 text-amber-700",
   "Tour Guide": "bg-cyan-100 text-cyan-700",
   "Hotel / Accommodation": "bg-rose-100 text-rose-700",
@@ -221,7 +221,7 @@ export default function CommunityTable({ members }: CommunityTableProps) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-16px_rgba(15,23,42,0.12)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(19,30,69,0.04),0_8px_24px_-16px_rgba(19,30,69,0.12)]">
       {/* ── Toolbar: search + filters + export ── */}
       <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
         {/* Summary + Search */}
@@ -395,7 +395,7 @@ export default function CommunityTable({ members }: CommunityTableProps) {
                       {openMenuId === member.id && (
                         <div
                           role="menu"
-                          className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-[0_10px_40px_-10px_rgba(15,23,42,0.25)]"
+                          className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-[0_10px_40px_-10px_rgba(19,30,69,0.25)]"
                         >
                           <button
                             type="button"

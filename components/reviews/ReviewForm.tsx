@@ -6,7 +6,7 @@ import { submitReview } from "@/app/actions/reviews";
 import { ADINKRA_AVATARS, AdinkraAvatar, type AdinkraId } from "@/components/reviews/AdinkraAvatars";
 
 const fieldClass =
-  "mt-2 h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-200";
+  "mt-2 h-[52px] w-full rounded-xl border border-border bg-white px-4 text-base text-brand-blue-600 outline-none transition placeholder:text-slate-500 focus:border-sunrise focus:ring-[3px] focus:ring-sunrise/40";
 const labelClass = "block text-sm font-semibold text-slate-800";
 const MAX_ORIGINAL_BYTES = 5 * 1024 * 1024;
 
@@ -117,7 +117,7 @@ export function ReviewForm() {
     return (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center" role="status">
         <CheckCircle2 aria-hidden="true" className="mx-auto h-12 w-12 text-emerald-600" />
-        <h3 className="font-display mt-4 text-2xl font-semibold text-slate-900">Thank you for sharing!</h3>
+        <h3 className="font-display mt-4 text-2xl font-semibold text-brand-blue-600">Thank you for sharing!</h3>
         <p className="mx-auto mt-2 max-w-md text-slate-600">
           {done.published
             ? "Your trip was verified and your review is now live on our website. Medaase!"
@@ -289,7 +289,7 @@ export function ReviewForm() {
       <button
         type="submit"
         disabled={submitting || preparing}
-        className="inline-flex h-12 items-center justify-center rounded-full bg-brand-orange-600 px-8 text-base font-semibold text-white shadow-lg transition hover:bg-brand-orange-700 disabled:opacity-60"
+        className="inline-flex h-12 items-center justify-center rounded-full bg-brand-orange-600 px-8 text-base font-semibold text-brand-blue-700 shadow-lg transition hover:bg-brand-orange-700 disabled:opacity-60"
       >
         {submitting ? "Sending…" : "Share my review"}
       </button>

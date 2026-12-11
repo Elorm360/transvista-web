@@ -618,7 +618,7 @@ function RequestDrawer({
           {tab === "payment" && !archived && (
             <section className="rounded-xl border border-slate-200 bg-white p-5">
               <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <FileText className="h-4 w-4 text-brand-orange-600" aria-hidden="true" /> Send a payment request
+                <FileText className="h-4 w-4 text-brand-orange-800" aria-hidden="true" /> Send a payment request
               </h3>
               <p className="mt-0.5 text-sm leading-6 text-slate-500">
                 Emails the traveller a branded invoice and itinerary PDF with the payment policy and Mobile Money details.
@@ -1200,7 +1200,7 @@ function PaymentRequestForm({ request }: { request: TravelRequestRecord }) {
       <button
         type="submit"
         disabled={pending || outstanding <= 0}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-orange-600 px-5 text-sm font-bold text-white transition hover:bg-brand-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-orange-600 px-5 text-sm font-bold text-brand-blue-700 transition hover:bg-brand-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Send className="h-4 w-4" />
         {pending ? "Creating documents and sending…" : "Send payment request"}

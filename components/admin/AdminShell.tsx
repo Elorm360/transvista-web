@@ -159,7 +159,7 @@ export default function AdminShell({ roleLabel, areas, children, unreadCount = 0
       >
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
           <Link href="/admin" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-orange-600 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-orange-600 text-brand-blue-700">
               <Compass className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
             <span className="leading-tight">
@@ -250,7 +250,7 @@ export default function AdminShell({ roleLabel, areas, children, unreadCount = 0
             >
               <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
               {unreadCount > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-brand-orange-600 px-1 text-[11px] font-bold leading-none text-white">
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-brand-orange-600 px-1 text-[11px] font-bold leading-none text-brand-blue-700">
                   {unreadCount > 99 ? "99+" : unreadCount}
                 </span>
               )}

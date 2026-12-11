@@ -23,7 +23,7 @@ export function OrganizationSchema() {
 
     url: seoConfig.url,
 
-    logo: `${seoConfig.url}/images/hero/transvista-logo.png`,
+    logo: `${seoConfig.url}/brand/transvista-logo-horizontal-color-1200w.png`,
 
     description: seoConfig.description,
 

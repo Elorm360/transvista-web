@@ -28,7 +28,7 @@ function scoreColour(avg: number | null) {
 }
 
 function Kpi({ icon: Icon, label, value, sub, tone = "blue" }: { icon: typeof Users; label: string; value: string; sub?: string; tone?: "blue" | "orange" | "green" }) {
-  const toneClass = tone === "orange" ? "bg-brand-orange-50 text-brand-orange-700" : tone === "green" ? "bg-emerald-50 text-emerald-700" : "bg-brand-blue-50 text-brand-blue-600";
+  const toneClass = tone === "orange" ? "bg-brand-orange-50 text-brand-orange-800" : tone === "green" ? "bg-emerald-50 text-emerald-700" : "bg-brand-blue-50 text-brand-blue-600";
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex items-center gap-3">
@@ -149,7 +149,7 @@ export default function FeedbackDashboard({ rows, events }: { rows: FeedbackRow[
           </ul>
           {stats.weakest && (
             <div className="mt-6 flex gap-3 rounded-xl border border-brand-orange-200 bg-brand-orange-50 p-4">
-              <Target className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange-700" />
+              <Target className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange-800" />
               <p className="text-sm text-brand-orange-900">
                 <strong>Focus next:</strong> {stats.weakest.label} is the lowest-scoring area ({stats.weakest.average} / 5).
                 Improving it will lift the overall experience the most.
@@ -191,7 +191,7 @@ export default function FeedbackDashboard({ rows, events }: { rows: FeedbackRow[
       {/* Destination demand */}
       <section className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-brand-orange-700" />
+          <MapPin className="h-5 w-5 text-brand-orange-800" />
           <h2 className="text-base font-bold text-slate-900">Where travellers want to go next</h2>
         </div>
         <p className="mt-1 text-xs text-slate-500">From the &ldquo;What destination would you like next?&rdquo; answers. Use this to plan upcoming trips.</p>
@@ -266,7 +266,7 @@ export default function FeedbackDashboard({ rows, events }: { rows: FeedbackRow[
                     {eventSlug === "all" && <p className="text-xs text-slate-500">{r.event_title}</p>}
                   </div>
                   <div className="flex gap-2">
-                    <span className="rounded-full bg-brand-orange-50 px-3 py-1 text-sm font-semibold text-brand-orange-700">{r.overall_rating} / 5</span>
+                    <span className="rounded-full bg-brand-orange-50 px-3 py-1 text-sm font-semibold text-brand-orange-800">{r.overall_rating} / 5</span>
                     <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">{r.recommendation_score} / 10</span>
                   </div>
                 </div>

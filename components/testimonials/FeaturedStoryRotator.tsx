@@ -68,7 +68,7 @@ export function FeaturedStoryRotator({
 
       {/* Quote stack: all quotes share one grid cell so the height never jumps */}
       <div>
-        <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-brand-orange-600">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-brand-orange-800">
           Traveller stories
         </p>
         <div className="mt-6 grid">
@@ -78,7 +78,7 @@ export function FeaturedStoryRotator({
               className={`[grid-area:1/1] ${fade} ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
               aria-hidden={i !== index}
             >
-              <blockquote className="font-display text-[1.6rem] font-medium leading-[1.25] tracking-tight text-slate-950 sm:text-4xl sm:leading-[1.2]">
+              <blockquote className="font-display text-[1.6rem] font-medium leading-[1.25] tracking-tight text-brand-blue-600 sm:text-4xl sm:leading-[1.2]">
                 <span aria-hidden="true" className="mr-1 text-brand-orange-500">“</span>
                 {story.quote}
                 <span aria-hidden="true" className="text-brand-orange-500">”</span>

@@ -37,7 +37,7 @@ export function DestinationCard({ destination }: DestinationCardProps) {
           <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-500">
             {destination.region}
           </p>
-          <h3 className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-slate-950">
+          <h3 className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-brand-blue-600">
             {destination.name}
           </h3>
           <p className="mt-2 line-clamp-2 text-[15px] leading-7 text-slate-600">

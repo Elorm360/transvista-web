@@ -135,7 +135,7 @@ export function WhatsAppButton() {
         role="dialog"
         aria-label="Chat with TransVista on WhatsApp"
         aria-hidden={!open}
-        className={`absolute bottom-[calc(100%+0.75rem)] right-0 w-[min(21rem,calc(100vw-2.5rem))] origin-bottom-right overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] transition duration-200 ease-out ${
+        className={`absolute bottom-[calc(100%+0.75rem)] right-0 w-[min(21rem,calc(100vw-2.5rem))] origin-bottom-right overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_24px_60px_-20px_rgba(19,30,69,0.35)] transition duration-200 ease-out ${
           open
             ? "visible translate-y-0 scale-100 opacity-100"
             : "invisible translate-y-2 scale-95 opacity-0"

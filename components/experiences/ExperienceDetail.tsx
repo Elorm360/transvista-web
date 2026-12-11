@@ -45,12 +45,12 @@ export function ExperienceDetail({ experience, destination }: ExperienceDetailPr
         <Container>
           <div className="grid gap-12 lg:grid-cols-[1fr_360px] lg:gap-16">
             <div className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-slate-950">
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-brand-blue-600">
                 What to expect
               </h2>
               <DetailList items={experience.whatToExpect} />
 
-              <h2 className="font-display mt-14 text-3xl font-semibold tracking-tight text-slate-950">
+              <h2 className="font-display mt-14 text-3xl font-semibold tracking-tight text-brand-blue-600">
                 The experience
               </h2>
               <div className="mt-5 space-y-5">

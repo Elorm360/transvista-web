@@ -9,6 +9,8 @@ interface SectionHeaderProps {
   description: string;
   /** Horizontal alignment — center for homepage sections, left for internal pages */
   align?: "left" | "center";
+  /** "dark" on Indigo sections: Gold eyebrow, Ivory heading and text. */
+  tone?: "light" | "dark";
   /** Optional className override */
   className?: string;
 }
@@ -39,6 +41,7 @@ export function SectionHeader({
   title,
   description,
   align = "center",
+  tone = "light",
   className,
 }: SectionHeaderProps) {
   return (
@@ -49,15 +52,30 @@ export function SectionHeader({
         className,
       )}
     >
-      <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-brand-orange-600">
+      <p
+        className={cn(
+          "text-[13px] font-semibold uppercase tracking-[0.16em]",
+          tone === "dark" ? "text-gold" : "text-brand-orange-800",
+        )}
+      >
         {badge}
       </p>
 
-      <h2 className="font-display mt-3 text-[2rem] font-semibold leading-[1.1] tracking-tight text-slate-950 sm:text-[2.6rem]">
+      <h2
+        className={cn(
+          "font-display mt-3 text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-[2.6rem]",
+          tone === "dark" ? "text-ivory" : "text-brand-blue-600",
+        )}
+      >
         {title}
       </h2>
 
-      <p className="mt-4 text-base leading-7 text-slate-600 sm:text-[17px] sm:leading-8">
+      <p
+        className={cn(
+          "mt-4 text-base leading-7 sm:text-[17px] sm:leading-8",
+          tone === "dark" ? "text-ivory/85" : "text-slate-600",
+        )}
+      >
         {description}
       </p>
     </div>
