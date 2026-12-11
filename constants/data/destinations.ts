@@ -148,10 +148,9 @@ const destinationsData: Destination[] = [
     ],
     gettingThere:
       "Ho, the regional capital, is typically 3–4 hours by road from Accra. Wli and the mountain villages sit further east toward the Togo border and need another transfer. Plan the last stretch in daylight; the roads are scenic and slower than the Accra–Cape Coast highway.",
-    image: "/images/experiences/wli-waterfalls.jpg",
+    image: null,
     imageAlt: "Wli Waterfalls in the Volta Region, Ghana",
-    photoNote:
-      "Illustrative photo of Wli Falls. Original TransVista photography is on the way.",
+    photoNote: "Original TransVista photography coming soon.",
   },
   {
     id: "mole",
@@ -182,10 +181,9 @@ const destinationsData: Destination[] = [
     ],
     gettingThere:
       "Mole is a long day’s road journey from Accra (often 10–12 hours) or a combination of a flight toward Tamale and a road transfer of a few hours. Most visitors stay at least two nights. Do not treat it as a day trip from the capital.",
-    image: "/images/experiences/mole-national-park.jpg",
+    image: null,
     imageAlt: "Wildlife and savannah at Mole National Park, Ghana",
-    photoNote:
-      "Illustrative photo. Original TransVista photography is on the way.",
+    photoNote: "Original TransVista photography coming soon.",
   },
   {
     id: "kakum",

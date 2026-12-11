@@ -5,6 +5,12 @@
       "alt": "Cannons on the walls of Cape Coast Castle at sunset, looking out over the Atlantic, on a TransVista trip",
       "width": 1600,
       "height": 1067
+    },
+    "volta-region": {
+      "src": "/images/destinations/volta-region.jpg",
+      "alt": "The Volta highlands seen from the trail on the TransVista Volta Region trip",
+      "width": 900,
+      "height": 1200
     }
   },
   "experiences": {
@@ -13,6 +19,12 @@
       "alt": "The Door of Return sign at Cape Coast Castle, photographed on a TransVista heritage trip",
       "width": 824,
       "height": 598
+    },
+    "volta-nature-adventure": {
+      "src": "/images/experiences/volta-nature-adventure-original.jpg",
+      "alt": "Travellers wading in the pool below Wli Falls on the TransVista Volta Region trip",
+      "width": 900,
+      "height": 1200
     }
   }
 }
