@@ -81,7 +81,7 @@ const destinationsData: Destination[] = [
     ],
     gettingThere:
       "Cape Coast is about 150 km west of Accra — typically 2.5–3.5 hours by road. Elmina is a short drive further along the coast. Many visitors base in Cape Coast for two or three nights and day-trip to Kakum.",
-    image: "/images/experiences/cape-coast-heritage.jpg",
+    image: "/images/destinations/cape-coast.jpg",
     imageAlt: "Cape Coast heritage and coastline, Ghana",
     photoNote:
       "Illustrative photo. Original TransVista photography is on the way.",

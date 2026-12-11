@@ -70,7 +70,7 @@ const experiencesData: Experience[] = [
       "Thoughtful first visits to the Central Region",
       "Itineraries that pair heritage with rainforest",
     ],
-    image: "/images/experiences/cape-coast-heritage.jpg",
+    image: "/images/experiences/cape-coast-heritage-original.jpg",
     imageAlt: "Cape Coast heritage experience, Ghana",
     photoNote:
       "Illustrative photo. Original TransVista photography is on the way.",

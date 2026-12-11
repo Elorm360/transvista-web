@@ -44,7 +44,7 @@ export const centralRegionPackage = {
   currency: "GHS",
   currencySymbol: "GH₵",
   bookingMode: "Open registration",
-  image: "/images/experiences/cape-coast-heritage.jpg",
+  image: "/images/experiences/cape-coast-heritage-original.jpg",
   imageAlt: "Cape Coast heritage and coastline in Ghana",
   inclusions: [
     "Round-trip transport from Accra Mall",
