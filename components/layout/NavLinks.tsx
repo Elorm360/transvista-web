@@ -12,7 +12,7 @@ interface NavLinksProps {
 export function NavLinks({ className, onNavigate, tone = "light" }: NavLinksProps) {
   return (
     <nav
-      className={cn("items-center gap-1.5 xl:gap-8", className)}
+      className={cn("items-center gap-0.5 xl:gap-8", className)}
       aria-label="Primary Navigation"
     >
       {navigation.map((item) => (
@@ -21,7 +21,7 @@ export function NavLinks({ className, onNavigate, tone = "light" }: NavLinksProp
           href={item.href}
           onClick={onNavigate}
           className={cn(
-            "whitespace-nowrap rounded-full px-2 py-1 text-sm font-medium transition-colors duration-200",
+            "whitespace-nowrap rounded-full px-1.5 py-1 text-sm xl:px-2 font-medium transition-colors duration-200",
             tone === "dark"
               ? "text-ivory/90 hover:text-gold"
               : "text-brand-blue-600 hover:text-brand-orange-800",

@@ -35,7 +35,7 @@ export function Navbar() {
 
           <NavLinks className="hidden lg:flex" />
 
-          <div className="hidden lg:block">
+          <div className="hidden shrink-0 lg:block">
             <PlanTripButton />
           </div>
 
