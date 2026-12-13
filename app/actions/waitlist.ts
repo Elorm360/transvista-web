@@ -73,11 +73,11 @@ export async function joinWaitlist(data: {
     return { success: true, duplicate: false, emailSent: true, adminNotified: false };
   }
 
-  const fullName = data.fullName.trim();
+  const fullName = data.fullName.trim().slice(0, 120);
   const normalizedEmail = data.email.trim().toLowerCase();
-  const phone = data.phone?.trim() || null;
-  const country = data.country.trim();
-  const interest = data.interest.trim();
+  const phone = data.phone?.trim().slice(0, 30) || null;
+  const country = data.country.trim().slice(0, 80);
+  const interest = data.interest.trim().slice(0, 200);
 
   /* ── Server-side validation (never trust client input) ── */
   if (!fullName) {
