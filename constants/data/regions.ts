@@ -62,7 +62,8 @@ const regionsData: Region[] = [
       {
         name: "Kakum National Park",
         description: "Rainforest walks and the famous canopy walkway, seven bridges high above the forest floor.",
-        image: null,
+        image: "/images/destinations/kakum-national-park.jpg",
+        imageAlt: "The Kakum canopy walkway high in the rainforest, on the TransVista Central Region trip",
         destinationSlug: "kakum-national-park",
       },
       {

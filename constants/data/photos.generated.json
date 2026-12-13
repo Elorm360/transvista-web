@@ -6,6 +6,12 @@
       "width": 1600,
       "height": 1067
     },
+    "kakum-national-park": {
+      "src": "/images/destinations/kakum-national-park.jpg",
+      "alt": "The Kakum canopy walkway strung between rainforest trees in Kakum National Park",
+      "width": 1600,
+      "height": 1067
+    },
     "volta-region": {
       "src": "/images/destinations/volta-region.jpg",
       "alt": "The Volta highlands seen from the trail on the TransVista Volta Region trip",
@@ -19,6 +25,12 @@
       "alt": "The Door of Return sign at Cape Coast Castle, photographed on a TransVista heritage trip",
       "width": 824,
       "height": 598
+    },
+    "kakum-canopy-walk": {
+      "src": "/images/experiences/kakum-canopy-walk-original.jpg",
+      "alt": "The long rope-and-plank canopy walkway high in the Kakum rainforest",
+      "width": 1600,
+      "height": 2399
     },
     "volta-nature-adventure": {
       "src": "/images/experiences/volta-nature-adventure-original.jpg",
