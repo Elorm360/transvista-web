@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, MapPin, MessageSquareText } from "lucide-react";
@@ -7,7 +6,6 @@ import { pageMetadata } from "@/lib/seo/pageMetadata";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { pastEvents } from "@/lib/events/past-events";
-import { getEventPhotos } from "@/lib/events/eventPhotos";
 import { createPublicClient } from "@/lib/supabase/public";
 
 // Cached and refreshed every 5 minutes; admin event changes refresh it immediately.
@@ -52,7 +50,6 @@ export default async function CentralRegionPastEventPage() {
   const { event, allowStaticFallback } = await getEvent();
   if (!event && !allowStaticFallback) notFound();
   const fallback = pastEvents[0];
-  const photos = getEventPhotos(fallback.slug);
   const title = event?.title ?? fallback.title;
   const summary = event?.summary ?? fallback.summary;
   const date = event ? dateLabel(event.start_date) : fallback.dateLabel;
@@ -85,19 +82,7 @@ export default async function CentralRegionPastEventPage() {
             <Link href="/past-events" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue-800 hover:text-brand-orange-800"><ArrowLeft className="h-4 w-4" />Back to Past Events</Link>
           </aside>
         </div>
-        {photos.length ? (
-          <section aria-labelledby="event-photos" className="mt-14">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-orange-800">From the day</p>
-            <h2 id="event-photos" className="font-display mt-3 text-3xl font-semibold text-brand-blue-600">Event photographs</h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {photos.map((photo, index) => (
-                <figure key={photo.src} className={`relative overflow-hidden rounded-2xl bg-slate-100 ${index === 0 ? "aspect-[4/3] sm:col-span-2 lg:row-span-2 lg:aspect-auto" : index === 1 && photos.length === 4 ? "aspect-[4/3] lg:col-span-2 lg:aspect-[8/3]" : "aspect-[4/3]"}`}>
-                  <Image src={photo.src} alt={photo.alt} fill sizes={index < 2 ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 100vw, 25vw"} quality={75} className="object-cover" />
-                </figure>
-              ))}
-            </div>
-          </section>
-        ) : null}
+        <div className="mt-12 rounded-3xl border border-dashed border-slate-300 bg-sand p-7 sm:p-9"><h2 className="font-display text-2xl font-semibold text-brand-blue-600">Event photographs</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">The team will add selected photographs and video highlights here after reviewing the event media and confirming the necessary permissions. No attendee images are displayed until they have been cleared for publication.</p></div>
       </Container></section>
     </main>
   );
