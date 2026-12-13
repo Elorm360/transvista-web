@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Compass } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -14,13 +15,23 @@ export function FeaturedTrip() {
         <Reveal>
           <div className="overflow-hidden rounded-[20px] border border-border bg-white shadow-[0_8px_30px_rgba(19,30,69,0.08)]">
             <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
-              <div className="flex min-h-[280px] flex-col justify-between bg-brand-blue-600 p-8 text-ivory sm:p-10">
+              <div className="relative isolate flex min-h-[320px] flex-col justify-between overflow-hidden bg-brand-blue-600 p-8 text-ivory sm:p-10 lg:min-h-[420px]">
+                {/* Our own photo from the Central Region trip. */}
+                <Image
+                  src="/images/destinations/kakum-national-park.jpg"
+                  alt="The TransVista group crossing the Kakum canopy walkway on the Central Region trip"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  quality={75}
+                  className="-z-20 object-cover object-[72%_50%]"
+                />
+                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-indigo-deep/90 via-indigo-deep/30 to-indigo-deep/10" />
                 <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sunrise text-indigo-deep">
                   <Compass className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <div>
                   <p className="text-sm font-semibold uppercase tracking-[0.16em] text-gold">TransVista experiences</p>
-                  <p className="font-display mt-3 text-3xl font-semibold text-ivory">Journeys worth remembering.</p>
+                  <p className="font-display mt-3 text-3xl font-semibold text-ivory [text-shadow:0_2px_12px_rgba(0,0,0,0.35)]">Journeys worth remembering.</p>
                 </div>
               </div>
 
