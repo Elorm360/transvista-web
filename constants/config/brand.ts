@@ -23,7 +23,9 @@ export const brand = {
     instagram: "https://www.instagram.com/transvista_africa",
     linkedin: "https://www.linkedin.com/company/112234830/",
     tiktok: "https://www.tiktok.com/@transvista.africa",
-    x: "",
-    youtube: "",
+    // X keeps its original handle for now; the profile is rebranded to TransVista Africa.
+    x: "https://x.com/trans_hub1",
+    youtube: "https://www.youtube.com/@TransVistaAfrica",
+    whatsappChannel: "https://whatsapp.com/channel/0029VbBchTr0G0XluVpGfy2q",
   },
 } as const;

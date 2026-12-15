@@ -12,7 +12,9 @@ export type SocialPlatformKey =
   | "linkedin"
   | "facebook"
   | "instagram"
-  | "tiktok";
+  | "tiktok"
+  | "youtube"
+  | "x";
 
 export interface SocialLink {
   label: string;
@@ -60,6 +62,8 @@ const socialPlatforms: Array<{
   { label: "Facebook", key: "facebook" },
   { label: "Instagram", key: "instagram" },
   { label: "TikTok", key: "tiktok" },
+  { label: "YouTube", key: "youtube" },
+  { label: "X", key: "x" },
 ];
 
 export const footerContent: FooterContent = {
@@ -102,17 +106,14 @@ export const footerContent: FooterContent = {
     title: "Join the TransVista community",
     description:
       "Get new group-trip announcements, Ghana travel inspiration and useful planning updates directly from our official channel.",
-    href: "https://whatsapp.com/channel/0029VbBchTr0G0XluVpGfy2q",
+    href: brand.socials.whatsappChannel,
     cta: "Follow our WhatsApp Channel",
   },
 
-  socials: socialPlatforms.map(({ label, key }) => {
-    const href = brand.socials[key];
-    return {
-      label,
-      key,
-      href: href || "#",
-    };
+  // Only platforms with a real profile URL are shown.
+  socials: socialPlatforms.flatMap(({ label, key }) => {
+    const href: string = brand.socials[key];
+    return href ? [{ label, key, href }] : [];
   }),
 
   bottom: {

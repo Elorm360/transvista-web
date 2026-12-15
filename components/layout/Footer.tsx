@@ -1,7 +1,13 @@
 import { Container } from "@/components/ui/Container";
 import { Logo } from "./Logo";
 
-import { SiFacebook, SiInstagram, SiTiktok } from "react-icons/si";
+import {
+  SiFacebook,
+  SiInstagram,
+  SiTiktok,
+  SiX,
+  SiYoutube,
+} from "react-icons/si";
 import { FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import type { IconType } from "react-icons";
 
@@ -12,6 +18,8 @@ const SOCIAL_ICONS: Partial<Record<SocialPlatformKey, IconType>> = {
   facebook: SiFacebook,
   instagram: SiInstagram,
   tiktok: SiTiktok,
+  youtube: SiYoutube,
+  x: SiX,
 };
 
 /**
@@ -154,7 +162,7 @@ export function Footer() {
               Stay Connected
             </h4>
 
-            <div className="mt-5 flex items-center gap-1">
+            <div className="mt-5 flex flex-wrap items-center gap-1">
               {footerContent.socials.map((social) => {
                 const Icon = SOCIAL_ICONS[social.key];
                 if (!Icon) return null;
