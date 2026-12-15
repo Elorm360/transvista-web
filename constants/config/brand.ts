@@ -19,7 +19,7 @@ export const brand = {
   },
 
   socials: {
-    facebook: "https://web.facebook.com/transvista.africa",
+    facebook: "https://www.facebook.com/profile.php?id=61596538686056",
     instagram: "https://www.instagram.com/transvista_africa",
     linkedin: "https://www.linkedin.com/company/112234830/",
     tiktok: "https://www.tiktok.com/@transvista.africa",
