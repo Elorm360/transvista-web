@@ -1,3 +1,4 @@
+import { brand } from "@/constants/config/brand";
 import { seoConfig } from "@/constants/config/seo";
 
 /**
@@ -41,6 +42,9 @@ export function OrganizationSchema() {
       "@type": "Country",
       name: "Ghana",
     },
+
+    // Official social profiles, so search engines link them to the brand.
+    sameAs: Object.values(brand.socials).filter(Boolean),
   };
 
   return (
