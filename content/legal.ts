@@ -9,7 +9,7 @@ export const privacyPolicy: {
   introduction: string;
   sections: PolicySection[];
 } = {
-  effectiveLabel: "Last updated: October 14, 2026",
+  effectiveLabel: "Last updated: December 16, 2026",
   introduction:
     "TransVista Africa Ltd (“TransVista”, “we”, “us”) respects your privacy. This policy explains what personal data we collect through transvistaafrica.com and our booking channels, why we collect it, and the choices you have. We process personal data in line with Ghana’s Data Protection Act, 2012 (Act 843).",
   sections: [
@@ -76,7 +76,17 @@ export const privacyPolicy: {
       ],
     },
     {
-      title: "9. Contact us",
+      id: "delete-account",
+      title: "9. Deleting your TransVista app account",
+      paragraphs: [
+        "You can delete your account at any time from inside the TransVista or TransVista Driver app. In the TransVista app, open Profile and tap Delete account. In the TransVista Driver app, open the menu and tap Delete account. One account covers both apps, so deleting it removes your access to both.",
+        "If you can no longer open the app, email info@transvistaafrica.com from the email address you sign in with, with the subject “Delete my account”. We will confirm and delete it within 30 days.",
+        "When your account is deleted, we remove your sign-in, profile and name, payment preference, driver application and vehicle details, location history, ride history and notification settings. On trip requests and bookings that were never paid, we remove your name, contact details and notes.",
+        "We keep bookings and trip requests where a payment was made, for our accounts, tax records and any refund, for as long as the law requires. They are no longer linked to an account. If you have paid for an upcoming trip, please contact us before deleting your account so we can sort out your booking.",
+      ],
+    },
+    {
+      title: "10. Contact us",
       paragraphs: [
         "Email info@transvistaafrica.com or call/WhatsApp +233 24 844 2916. TransVista Africa Ltd, Accra, Ghana.",
       ],
