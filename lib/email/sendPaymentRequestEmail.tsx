@@ -19,6 +19,7 @@ type SendPaymentRequestEmailInput = {
   dueDate: string;
   itinerary: string;
   message?: string;
+  payUrl?: string;
 };
 
 export async function sendPaymentRequestEmail(
