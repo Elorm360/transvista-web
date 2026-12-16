@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
     return [
       // Temporary until a dedicated About page (team, registration, licences) exists.
       { source: "/about", destination: "/#why-transvista", permanent: false },
+      // Account deletion link for the Google Play and App Store listings.
+      { source: "/delete-account", destination: "/privacy#delete-account", permanent: false },
     ];
   },
 };
