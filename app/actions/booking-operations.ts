@@ -1,6 +1,7 @@
 "use server";
 
 import { logAudit } from "@/lib/audit";
+import { getSiteUrl } from "@/lib/siteUrl";
 import { hasAdminArea, NO_ACCESS_MESSAGE } from "@/lib/auth/access";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -396,7 +397,7 @@ async function sendBookingPaymentRequestImpl(
     const table = kind === "custom" ? "trip_requests" : "package_reservations";
     const { data: current, error: lookupError } = await supabase
       .from(table)
-      .select("id, reference, full_name, email, status, quoted_amount, quote_currency, amount_paid")
+      .select("id, reference, full_name, email, status, quoted_amount, quote_currency, amount_paid, pay_token")
       .eq("id", requestId)
       .maybeSingle();
     if (lookupError || !current) {
@@ -431,6 +432,11 @@ async function sendBookingPaymentRequestImpl(
       dueDate,
       itinerary,
       message: message || undefined,
+      // Online payment (Paystack) takes cedis only.
+      payUrl:
+        currency === "GHS" && current.pay_token
+          ? `${await getSiteUrl()}/pay/${current.pay_token}`
+          : undefined,
     });
     if (!emailSent) {
       return {

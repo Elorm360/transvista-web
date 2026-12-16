@@ -20,6 +20,8 @@ export type PaymentRequestEmailProps = {
   paymentType: string;
   dueDate: string;
   message?: string;
+  /** Pay link (Paystack: Mobile Money or card). Only for GHS amounts. */
+  payUrl?: string;
 };
 
 export default function PaymentRequestEmail({
@@ -31,6 +33,7 @@ export default function PaymentRequestEmail({
   paymentType,
   dueDate,
   message,
+  payUrl,
 }: PaymentRequestEmailProps) {
   return (
     <Html>
@@ -65,7 +68,21 @@ export default function PaymentRequestEmail({
             <Text style={deadline}>Pay by {dueDate}</Text>
           </Section>
 
-          <Heading as="h2" style={subheading}>Mobile Money details</Heading>
+          {payUrl && (
+            <Section style={payBox}>
+              <Link href={payUrl} style={payButton}>
+                Pay {currency} {amountDue.toFixed(2)} online
+              </Link>
+              <Text style={payNote}>
+                MTN MoMo, Telecel Cash, AirtelTigo Money or card, secured by
+                Paystack. Your booking updates automatically once you pay.
+              </Text>
+            </Section>
+          )}
+
+          <Heading as="h2" style={subheading}>
+            {payUrl ? "Or pay by Mobile Money transfer" : "Mobile Money details"}
+          </Heading>
           <Section style={detailsBox}>
             <Text style={detailRow}>
               <strong>MTN MoMo:</strong> 0248442916
@@ -253,3 +270,23 @@ const footer = {
   textAlign: "center" as const,
 };
 const link = { color: "#34478A", textDecoration: "underline" };
+const payBox = {
+  margin: "0 0 24px",
+  textAlign: "center" as const,
+};
+const payButton = {
+  backgroundColor: "#F28A2E",
+  borderRadius: "999px",
+  color: "#131E45",
+  display: "inline-block",
+  fontSize: "16px",
+  fontWeight: "700",
+  padding: "14px 28px",
+  textDecoration: "none",
+};
+const payNote = {
+  color: "#3E4558",
+  fontSize: "13px",
+  lineHeight: "1.5",
+  margin: "10px 0 0",
+};
