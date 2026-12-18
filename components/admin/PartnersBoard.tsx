@@ -12,8 +12,9 @@ import { unwrapActionResult } from "@/lib/actions/result";
 import type { PartnerRecord } from "@/lib/dashboard/getPartners";
 import { whatsappDigits } from "@/lib/whatsapp";
 import {
-  partnerQuestions, partnerRegions, partnerStatuses, partnerStatusLabel, partnerTypeLabel, partnerTypes, type PartnerType,
+  legacyDetailLabels, partnerQuestions, partnerRegions, partnerStatuses, partnerStatusLabel, partnerTypeLabel, partnerTypes, type PartnerType,
 } from "@/lib/partners/config";
+import { ghs, pricingSummary, type PartnerPricing } from "@/lib/partners/pricing";
 import { cn } from "@/lib/utils";
 
 type Status = PartnerRecord["status"];
@@ -255,7 +256,7 @@ function PartnerDetail({ partner, canDelete, onDeleted }: { partner: PartnerReco
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const dirty = status !== partner.status || agreedRates !== (partner.agreedRates ?? "") || notes !== (partner.notes ?? "");
   const questions = partnerQuestions[partner.partnerType as PartnerType] ?? [];
-  const labels = Object.fromEntries(questions.map((q) => [q.key, q.label]));
+  const labels: Record<string, string> = { ...legacyDetailLabels, ...Object.fromEntries(questions.map((q) => [q.key, q.label])) };
 
   async function save() {
     setBusy(true);
@@ -316,6 +317,8 @@ function PartnerDetail({ partner, canDelete, onDeleted }: { partner: PartnerReco
         </div>
       </section>
 
+      {partner.pricing && <PricingCard pricing={partner.pricing} />}
+
       <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <h3 className="text-sm font-semibold text-slate-900">What they told us</h3>
         {partner.description && <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{partner.description}</p>}
@@ -330,6 +333,49 @@ function PartnerDetail({ partner, canDelete, onDeleted }: { partner: PartnerReco
 
       {canDelete && <DeletePartner partner={partner} onDeleted={onDeleted} />}
     </div>
+  );
+}
+
+/** The partner's own price list and terms, as sent on the form. */
+function PricingCard({ pricing }: { pricing: PartnerPricing }) {
+  const terms = pricingSummary({ ...pricing, lines: [], quoteOnly: false });
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-slate-900">Their prices</h3>
+        <span className="flex flex-wrap gap-1.5">
+          {pricing.priceBasis === "trade" && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200">Trade rates</span>}
+          {pricing.priceBasis === "public" && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200">Public prices</span>}
+          {pricing.quoteOnly && <span className="rounded-full bg-brand-orange-50 px-2 py-0.5 text-xs font-medium text-brand-orange-800 ring-1 ring-inset ring-brand-orange-200">Quotes per trip</span>}
+        </span>
+      </div>
+      {pricing.lines.length > 0 ? (
+        <table className="mt-3 w-full text-sm">
+          <caption className="sr-only">Price list in Ghana cedis</caption>
+          <tbody className="divide-y divide-slate-100">
+            {pricing.lines.map((l, i) => (
+              <tr key={i}>
+                <th scope="row" className="py-2 pr-3 text-left font-normal text-slate-700">
+                  {l.item}
+                  {l.note && <span className="block text-xs text-slate-500">{l.note}</span>}
+                </th>
+                <td className="whitespace-nowrap py-2 text-right align-top">
+                  <span className="font-semibold tabular-nums text-slate-900">{l.amount !== null ? ghs(l.amount) : "—"}</span>
+                  <span className="block text-xs text-slate-500">{l.unit}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="mt-2 text-sm text-slate-500">No prices listed. Ask them for a quote.</p>
+      )}
+      {terms.length > 0 && (
+        <dl className="mt-3 divide-y divide-slate-100 border-t border-slate-100 text-sm">
+          {terms.map((t) => <Row key={t.label} label={t.label}>{t.value}</Row>)}
+        </dl>
+      )}
+    </section>
   );
 }
 

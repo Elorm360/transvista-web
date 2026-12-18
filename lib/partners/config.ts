@@ -64,7 +64,6 @@ export const partnerQuestions: Record<PartnerType, PartnerQuestion[]> = {
     { key: "areas", label: "Places and tours you guide", kind: "text", placeholder: "For example: Wli Falls, Mount Afadjato, Tafi Atome", required: true },
     { key: "experience", label: "Years of guiding", kind: "select", options: experienceOptions, required: true },
     { key: "certification", label: "Guide licence or certificate (if you have one)", kind: "text", placeholder: "Who issued it, and the year" },
-    { key: "day_rate", label: "Your usual fee (GHS)", kind: "text", placeholder: "For example: GHS 300 a day, or per group" },
   ],
   transport: [
     { key: "vehicle_types", label: "Vehicles you have", kind: "multi", options: ["Saloon car", "SUV", "Minivan (7–8 seats)", "Minibus (12–18 seats)", "Bus (20–35 seats)", "Coach (40+ seats)"], required: true },
@@ -72,18 +71,14 @@ export const partnerQuestions: Record<PartnerType, PartnerQuestion[]> = {
     { key: "largest_seats", label: "Seats in your largest vehicle", kind: "number", placeholder: "15" },
     { key: "drivers", label: "Do you provide the drivers?", kind: "select", options: ["Yes, always", "Sometimes", "No, vehicle only"], required: true },
     { key: "insurance", label: "Insurance", kind: "select", options: ["Comprehensive", "Third party", "Not sure"], required: true },
-    { key: "rates", label: "Typical prices (GHS)", kind: "text", placeholder: "For example: Accra to Ho, 15-seater, GHS 2,500 return" },
   ],
   accommodation: [
     { key: "property_type", label: "Type of place", kind: "select", options: ["Hotel", "Lodge", "Guesthouse", "Eco-lodge", "Apartment or villa", "Other"], required: true },
     { key: "rooms", label: "Number of rooms", kind: "number", placeholder: "12", required: true },
     { key: "max_guests", label: "Most guests you can host at once", kind: "number", placeholder: "30" },
-    { key: "room_rates", label: "Room prices per night (GHS)", kind: "text", placeholder: "For example: GHS 450–800" },
-    { key: "group_rate", label: "Do you offer group rates?", kind: "select", options: ["Yes", "Open to discuss", "No"] },
   ],
   attraction: [
     { key: "what_visitors_do", label: "What visitors do there", kind: "text", placeholder: "For example: monkey feeding, guided forest walk", required: true },
-    { key: "entry_fees", label: "Entry fees (GHS)", kind: "text", placeholder: "Adults, students, non-Ghanaians, groups", required: true },
     { key: "max_group", label: "Largest group you can take", kind: "number", placeholder: "40" },
     { key: "opening_hours", label: "Opening days and hours", kind: "text", placeholder: "For example: daily, 8am–5pm" },
   ],
@@ -95,8 +90,20 @@ export const partnerQuestions: Record<PartnerType, PartnerQuestion[]> = {
   ],
   other: [
     { key: "service", label: "What service do you offer?", kind: "text", placeholder: "For example: catering, photography, drumming and dance", required: true },
-    { key: "prices", label: "Typical prices (GHS)", kind: "text" },
   ],
+};
+
+/**
+ * Labels for price questions that applications sent before 18 Dec 2026 may
+ * still hold (prices now go in the structured price list instead).
+ */
+export const legacyDetailLabels: Record<string, string> = {
+  day_rate: "Usual fee (GHS)",
+  rates: "Typical prices (GHS)",
+  room_rates: "Room prices per night (GHS)",
+  group_rate: "Group rates",
+  entry_fees: "Entry fees (GHS)",
+  prices: "Typical prices (GHS)",
 };
 
 export const partnerStatuses = [
@@ -131,6 +138,8 @@ export type PartnerApplicationInput = {
   description: string;
   links: string;
   details: Record<string, string>;
+  /** Structured price list and terms (checked by cleanPricing). */
+  pricing?: unknown;
   consent: boolean;
   /** Honeypot: hidden from people. */
   website?: string;

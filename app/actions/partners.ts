@@ -17,6 +17,7 @@ import {
   type PartnerStatus,
   type PartnerType,
 } from "@/lib/partners/config";
+import { cleanPricing, pricingSummary } from "@/lib/partners/pricing";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+\d][\d\s()-]{6,24}$/;
@@ -84,7 +85,9 @@ function validate(input: PartnerApplicationInput, strict: boolean) {
     if (value) details[question.key] = value;
   }
 
-  return { partnerType, contactName, businessName, phone, email, region, town, description, links, details };
+  const pricing = cleanPricing(input.pricing, partnerType, strict);
+
+  return { partnerType, contactName, businessName, phone, email, region, town, description, links, details, pricing };
 }
 
 export type PartnerSubmitResult =
@@ -124,6 +127,7 @@ export async function submitPartnerApplication(input: PartnerApplicationInput): 
     description: app.description,
     links: app.links || null,
     details: app.details,
+    pricing: app.pricing,
   });
 
   if (error) {
@@ -151,6 +155,7 @@ export async function submitPartnerApplication(input: PartnerApplicationInput): 
         { label: "Location", value: [app.town, app.region].filter(Boolean).join(", ") },
         { label: "About", value: app.description },
         ...Object.entries(app.details).map(([key, value]) => ({ label: labels[key] ?? key, value })),
+        ...(app.pricing ? pricingSummary(app.pricing) : []),
         ...(app.links ? [{ label: "Links", value: app.links }] : []),
       ],
     });
@@ -193,6 +198,7 @@ export async function addPartner(input: PartnerApplicationInput & { status: stri
         description: c.description || null,
         links: c.links || null,
         details: c.details,
+        pricing: c.pricing,
         status,
         agreed_rates: cleanBlock(input.agreedRates, 2000) || null,
         notes: cleanBlock(input.notes, 5000) || null,
