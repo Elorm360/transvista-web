@@ -30,10 +30,14 @@ type TodoItem = { key: string; title: string; detail: string; href: string; icon
 
 /** Our own destination photos for the trip card, the trip's own photo first. */
 const DESTINATION_SLIDES: Slide[] = [
+  { src: "/images/places/cape-coast-castle-sea-wall-sunset.jpg", caption: "Cape Coast Castle at sunset", position: "50% 55%" },
   { src: "/images/experiences/kakum-canopy-walk-original.jpg", caption: "Kakum canopy walk, Central Region" },
-  { src: "/images/experiences/cape-coast-heritage-original.jpg", caption: "Cape Coast Castle, Central Region" },
+  { src: "/images/places/cape-coast-view-through-castle-window.jpg", caption: "Cape Coast from the castle window", position: "50% 52%" },
   { src: "/images/places/mount-afadjato.jpg", caption: "Mount Afadjato, Volta Region" },
+  { src: "/images/places/kakum-canopy-forest-view.jpg", caption: "Kakum National Park", position: "50% 40%" },
+  { src: "/images/experiences/cape-coast-heritage-original.jpg", caption: "Cape Coast Castle, Central Region" },
   { src: "/images/places/adomi-bridge.jpg", caption: "Adomi Bridge, Akosombo", position: "50% 45%" },
+  { src: "/images/places/cape-coast-church-tower.jpg", caption: "Cape Coast old town", position: "50% 30%" },
   { src: "/images/places/volta-highlands.jpg", caption: "Volta highlands", position: "50% 30%" },
   { src: "/images/experiences/volta-nature-adventure-original.jpg", caption: "Volta nature trails" },
 ];
