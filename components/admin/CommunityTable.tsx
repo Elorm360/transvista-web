@@ -1,32 +1,14 @@
 "use client";
 
 import { unwrapActionResult } from "@/lib/actions/result";
-import { useMemo, useState, useEffect } from "react";
-import {
-  Search,
-  MoreVertical,
-  Eye,
-  Copy,
-  Trash2,
-  X,
-  CheckCircle2,
-  Mail,
-  Phone,
-  MapPin,
-  User,
-  Tag,
-  Download,
-  Users,
-  Filter,
-  Megaphone,
-  Compass,
-  CalendarDays,
-  Wallet,
-} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, ChevronRight, Copy, Download, Mail, Megaphone, Search, Trash2, UserPlus, Users, X } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import FamilyAnnounce from "@/components/admin/FamilyAnnounce";
-import { StatusBadge, buttonClass } from "@/components/admin/ui";
+import InterestBadge from "@/components/admin/InterestBadge";
 import { updateFamilyMember } from "@/app/actions/family";
+import { deleteMember } from "@/app/actions/community";
 import {
   familyBudgets,
   familyRegions,
@@ -39,31 +21,21 @@ import {
   labelsFor,
 } from "@/lib/family/config";
 import { whatsappChatLink } from "@/lib/whatsapp";
-import InterestBadge from "@/components/admin/InterestBadge";
-import { deleteMember } from "@/app/actions/community";
-import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 import type { CommunityMember } from "@/lib/dashboard/getCommunityMembers";
 
-interface CommunityTableProps {
-  members: CommunityMember[];
-}
-
-/** Map a member's interest to a soft initials avatar color. */
-const avatarStyles: Record<string, string> = {
-  Traveler: "bg-brand-blue-100 text-brand-blue-700",
-  Partner: "bg-green-100 text-green-700",
-  Investor: "bg-purple-100 text-purple-700",
-  "Transport Provider": "bg-brand-orange-100 text-brand-orange-800",
-  "Tour Operator": "bg-amber-100 text-amber-700",
-  "Tour Guide": "bg-cyan-100 text-cyan-700",
-  "Hotel / Accommodation": "bg-rose-100 text-rose-700",
-  "Business Partner": "bg-teal-100 text-teal-700",
-  "Tourism Organization": "bg-indigo-100 text-indigo-700",
-  Student: "bg-lime-100 text-lime-700",
-  Other: "bg-slate-200 text-slate-700",
+const stageStyle: Record<string, { dot: string; pill: string; hint: string }> = {
+  new: { dot: "bg-brand-orange-500", pill: "bg-brand-orange-50 text-brand-orange-800 ring-brand-orange-200", hint: "Not contacted yet" },
+  contacted: { dot: "bg-brand-blue-500", pill: "bg-brand-blue-50 text-brand-blue-700 ring-brand-blue-200", hint: "You reached out" },
+  interested: { dot: "bg-violet-500", pill: "bg-violet-50 text-violet-700 ring-violet-200", hint: "Keen on a trip" },
+  booked: { dot: "bg-emerald-500", pill: "bg-emerald-50 text-emerald-800 ring-emerald-200", hint: "Booked a trip" },
+  not_interested: { dot: "bg-slate-400", pill: "bg-slate-100 text-slate-600 ring-slate-200", hint: "Not for now" },
 };
+const styleFor = (s: string) => stageStyle[s] ?? stageStyle.not_interested;
 
-/** Derive two initials from a full name. */
+const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Accra" });
+const formatDate = (iso: string) => dateFormat.format(new Date(iso));
+
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
@@ -71,71 +43,26 @@ function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-/**
- * CommunityTable
- *
- * Client component that renders a premium, searchable, filterable table of
- * community members. Search covers name + email; country and interest are
- * filtered via dropdowns whose options come from the data itself.
- *
- * Each row has an action menu (⋮) offering:
- *   - View Details
- *   - Copy Email
- *   - Delete Member (with confirmation dialog)
- *
- * Toolbar also includes an Export CSV button that downloads the currently
- * filtered set of members as a spreadsheet-ready file.
- *
- * Mobile-friendly: the table scrolls horizontally instead of squeezing.
- */
-export default function CommunityTable({ members }: CommunityTableProps) {
-  const router = useRouter();
+export default function CommunityTable({ members }: { members: CommunityMember[] }) {
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState("");
   const [interest, setInterest] = useState("");
   const [stage, setStage] = useState("");
   const [announcing, setAnnouncing] = useState(false);
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [detailMember, setDetailMember] = useState<CommunityMember | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<CommunityMember | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [now] = useState(() => Date.now());
+  const close = useCallback(() => setOpenId(null), []);
+  const open = members.find((m) => m.id === openId) ?? null;
 
-  // Close the action menu when clicking outside it.
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      const target = event.target as HTMLElement;
-
-      if (!target.closest("[data-member-action-menu]")) {
-        setOpenMenuId(null);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
-  // Auto-dismiss toast after 3 seconds.
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(timer);
   }, [toast]);
 
-  // Derive filter options dynamically from the data — never hardcode.
-  const countries = useMemo(
-    () =>
-      Array.from(new Set(members.map((m) => m.country).filter(Boolean))).sort(),
-    [members],
-  );
-  const interests = useMemo(
-    () =>
-      Array.from(new Set(members.map((m) => m.interest).filter(Boolean))).sort(),
-    [members],
-  );
+  const countries = useMemo(() => Array.from(new Set(members.map((m) => m.country).filter(Boolean))).sort(), [members]);
+  const interests = useMemo(() => Array.from(new Set(members.map((m) => m.interest).filter(Boolean))).sort(), [members]);
 
   const stageCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -143,761 +70,420 @@ export default function CommunityTable({ members }: CommunityTableProps) {
     return counts;
   }, [members]);
 
-  const hasActiveFilters = search !== "" || country !== "" || interest !== "" || stage !== "";
+  const insights = useMemo(() => {
+    const monthAgo = now - 30 * 24 * 60 * 60 * 1000;
+    const joinedRecently = members.filter((m) => new Date(m.createdAt).getTime() >= monthAgo).length;
+    const reachable = members.filter((m) => !m.unsubscribedAt).length;
+    const regionCounts: Record<string, number> = {};
+    for (const m of members) for (const r of m.regions) regionCounts[r] = (regionCounts[r] ?? 0) + 1;
+    const topRegions = Object.entries(regionCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([value, count]) => ({ label: labelFor(familyRegions, value), count }));
+    return { joinedRecently, reachable, topRegions };
+  }, [members, now]);
 
-  // Client-side filtering — instant, fine for small datasets.
+  const hasFilters = search !== "" || country !== "" || interest !== "" || stage !== "";
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    return members.filter((member) => {
-      const matchesSearch =
-        query === "" ||
-        member.fullName.toLowerCase().includes(query) ||
-        member.email.toLowerCase().includes(query);
-
-      const matchesCountry = country === "" || member.country === country;
-      const matchesInterest = interest === "" || member.interest === interest;
-      const matchesStage = stage === "" || member.status === stage;
-
-      return matchesSearch && matchesCountry && matchesInterest && matchesStage;
-    });
+    const q = search.trim().toLowerCase();
+    return members.filter((m) =>
+      (q === "" || [m.fullName, m.email, m.phone, m.notes].some((v) => String(v ?? "").toLowerCase().includes(q))) &&
+      (country === "" || m.country === country) &&
+      (interest === "" || m.interest === interest) &&
+      (stage === "" || m.status === stage),
+    );
   }, [members, search, country, interest, stage]);
 
-  /** Export the currently filtered members as a CSV file. */
   function exportCsv() {
     if (filtered.length === 0) {
-      setToast("Nothing to export — no members match the current filters.");
+      setToast("Nothing to download. No members match the filters.");
       return;
     }
-
-    const headers = ["Name", "Email", "Phone", "Country", "Interest", "Stage", "Wants to visit", "Trip length", "Free to travel", "Travels with", "Budget", "Unsubscribed", "Joined"];
-    const rows = filtered.map((member) => [
-      member.fullName,
-      member.email,
-      member.phone ?? "",
-      member.country,
-      member.interest,
-      familyStatusLabel(member.status),
-      labelsFor(familyRegions, member.regions).join("; "),
-      labelFor(familyTripLengths, member.tripLength),
-      labelsFor(familyTravelTimes, member.travelTimes).join("; "),
-      labelFor(familyTravelWith, member.travelWith),
-      labelFor(familyBudgets, member.budget),
-      member.unsubscribedAt ? "Yes" : "",
-      formatDate(member.createdAt),
+    const headers = ["Name", "Email", "Phone", "Country", "Interest", "Stage", "Wants to visit", "Trip length", "Free to travel", "Travels with", "Budget", "Notes", "Unsubscribed", "Joined"];
+    const rows = filtered.map((m) => [
+      m.fullName, m.email, m.phone ?? "", m.country, m.interest, familyStatusLabel(m.status),
+      labelsFor(familyRegions, m.regions).join("; "), labelFor(familyTripLengths, m.tripLength),
+      labelsFor(familyTravelTimes, m.travelTimes).join("; "), labelFor(familyTravelWith, m.travelWith),
+      labelFor(familyBudgets, m.budget), m.notes ?? "", m.unsubscribedAt ? "Yes" : "", formatDate(m.createdAt),
     ]);
-
-    // Properly escape CSV fields (quotes, commas, newlines).
-    const escape = (value: string) => {
-      const needsQuoting = /[",\n\r]/.test(value);
-      const sanitized = value.replace(/"/g, '""');
-      return needsQuoting ? `"${sanitized}"` : sanitized;
-    };
-
-    const csv = [headers, ...rows]
-      .map((row) => row.map(escape).join(","))
-      .join("\n");
-
-    const blob = new Blob([`\uFEFF${csv}`], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
+    const escape = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+    const csv = [headers, ...rows].map((r) => r.map(escape).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `transvista-community-${new Date()
-      .toISOString()
-      .slice(0, 10)}.csv`;
+    link.download = `transvista-family-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-
-    setToast(
-      `Exported ${filtered.length} member${filtered.length === 1 ? "" : "s"} to CSV.`,
-    );
+    setToast(`Downloaded ${filtered.length} member${filtered.length === 1 ? "" : "s"}.`);
   }
 
-  /** Copy a member's email address to the clipboard. */
-  async function copyEmail(email: string) {
-    try {
-      await navigator.clipboard.writeText(email);
-      setToast("Email copied to clipboard.");
-    } catch {
-      setToast("Could not copy email.");
-    }
-    setOpenMenuId(null);
-  }
-
-  /** Confirm and delete a member via the server action. */
-  async function confirmDelete() {
-    if (!deleteTarget || isDeleting) return;
-
-    setIsDeleting(true);
-
-    try {
-      unwrapActionResult(await deleteMember(deleteTarget.id));
-
-      setDeleteTarget(null);
-      setOpenMenuId(null);
-
-      setToast("Member deleted successfully.");
-
-      router.refresh();
-    } catch (err) {
-      console.error("[CommunityTable] Delete failed:", err);
-
-      setToast(
-        err instanceof Error
-          ? err.message
-          : "Failed to delete member.",
-      );
-    } finally {
-      setIsDeleting(false);
-    }
-  }
+  const newCount = stageCounts.new ?? 0;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(19,30,69,0.04),0_8px_24px_-16px_rgba(19,30,69,0.12)]">
-      {/* ── Toolbar: search + filters + export ── */}
-      <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:p-6 2xl:flex-row 2xl:items-center 2xl:justify-between">
-        {/* Summary + Search */}
-        <div className="flex flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-blue-600 to-brand-blue-700 text-white shadow-sm">
-              <Users className="h-5 w-5" />
-            </div>
+    <div className="space-y-6">
+      {/* At a glance */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Summary label="Family members" value={String(members.length)} sub={insights.joinedRecently ? `${insights.joinedRecently} joined in the last 30 days` : "Nobody new in the last 30 days"} />
+        <Summary label="Can get trip emails" value={String(insights.reachable)} sub={members.length - insights.reachable ? `${members.length - insights.reachable} unsubscribed` : "Nobody has unsubscribed"} />
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p className="text-sm font-medium text-slate-500">Most wanted places</p>
+          {insights.topRegions.length ? (
+            <ol className="mt-3 space-y-1.5">
+              {insights.topRegions.map((r, i) => (
+                <li key={r.label} className="flex items-center justify-between gap-3 text-sm">
+                  <span className="truncate text-slate-800"><span className="mr-2 tabular-nums text-slate-400">{i + 1}</span>{r.label}</span>
+                  <span className="shrink-0 tabular-nums text-slate-500">{r.count}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-3 text-sm text-slate-500">Members haven&apos;t picked places yet.</p>
+          )}
+        </section>
+      </div>
+
+      {newCount > 0 && stage !== "new" && (
+        <section className="flex flex-col gap-3 rounded-2xl border border-brand-orange-200 bg-brand-orange-50/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-orange-600 shadow-sm"><UserPlus className="h-5 w-5" aria-hidden="true" /></span>
             <div>
-              <p className="text-sm font-semibold text-slate-900">
-                Community Members
-              </p>
-              <p className="text-xs text-slate-500">
-                {filtered.length} of {members.length} shown
-              </p>
+              <p className="text-sm font-semibold text-slate-900">{newCount} {newCount === 1 ? "member hasn't" : "members haven't"} been contacted yet</p>
+              <p className="mt-0.5 text-sm text-slate-600">A quick WhatsApp hello soon after they join makes them far more likely to travel with you.</p>
             </div>
           </div>
-
-          {/* Search */}
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name or email…"
-              aria-label="Search community members"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-brand-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue-600/20"
-            />
-          </div>
-        </div>
-
-        {/* Filters + Export */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-slate-400" />
-            <select
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              aria-label="Filter by country"
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-700 transition-all focus:border-brand-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue-600/20"
-            >
-              <option value="">All Countries</option>
-              {countries.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={interest}
-              onChange={(e) => setInterest(e.target.value)}
-              aria-label="Filter by interest"
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-700 transition-all focus:border-brand-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue-600/20"
-            >
-              <option value="">All Interests</option>
-              {interests.map((i) => (
-                <option key={i} value={i}>
-                  {i}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setAnnouncing(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange-600 px-4 py-2.5 text-sm font-semibold text-brand-blue-700 shadow-sm transition-all hover:bg-brand-orange-700"
-          >
-            <Megaphone className="h-4 w-4" />
-            Announce a trip
+          <button type="button" onClick={() => setStage("new")} className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-brand-blue-600 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-700">
+            Show them
           </button>
+        </section>
+      )}
 
-          {/* Export CSV */}
-          <button
-            type="button"
-            onClick={exportCsv}
-            aria-label="Export members to CSV"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/30"
-          >
-            <Download className="h-4 w-4" />
-            Export CSV
+      {/* Stage strip, also the filter */}
+      <section aria-label="Follow-up stage" className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+        <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
+          <StageButton active={stage === ""} onClick={() => setStage("")} label="Everyone" count={members.length} hint="All Family members" />
+          {familyStatuses.map((s) => (
+            <StageButton key={s.value} active={stage === s.value} onClick={() => setStage(s.value)} label={s.label} dot={styleFor(s.value).dot}
+              count={stageCounts[s.value] ?? 0} hint={styleFor(s.value).hint} warn={s.value === "new" && newCount > 0} />
+          ))}
+        </div>
+      </section>
+
+      {/* Toolbar */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <label className="relative block flex-1">
+          <span className="sr-only">Search members</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, email, phone or notes"
+            className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-100" />
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <select value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Filter by country"
+            className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-100">
+            <option value="">All countries</option>
+            {countries.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <select value={interest} onChange={(e) => setInterest(e.target.value)} aria-label="Filter by interest"
+            className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-100">
+            <option value="">All interests</option>
+            {interests.map((i) => <option key={i} value={i}>{i}</option>)}
+          </select>
+          <button type="button" onClick={exportCsv}
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+            <Download className="h-4 w-4" aria-hidden="true" />Download for Excel
+          </button>
+          <button type="button" onClick={() => setAnnouncing(true)}
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-blue-600 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-700">
+            <Megaphone className="h-4 w-4" aria-hidden="true" />Announce a trip
           </button>
         </div>
       </div>
 
-      {/* ── Stage tabs ── */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3 sm:px-6" role="tablist" aria-label="Follow-up stage">
-        {[{ value: "", label: "All" }, ...familyStatuses].map((s) => {
-          const count = s.value === "" ? members.length : (stageCounts[s.value] ?? 0);
-          const on = stage === s.value;
-          return (
-            <button
-              key={s.value || "all"}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => setStage(s.value)}
-              className={
-                on
-                  ? "rounded-full border border-brand-blue-600 bg-brand-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
-                  : "rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300"
-              }
-            >
-              {s.label} <span className={on ? "text-white/80" : "text-slate-400"}>{count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── Table ── */}
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] border-collapse text-left">
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80">
-              <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Member
-              </th>
-              <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Stage
-              </th>
-              <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Email
-              </th>
-              <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Phone
-              </th>
-              <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Country
-              </th>
-              <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Interest
-              </th>
-              <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Joined
-              </th>
-              <th className="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {filtered.map((member) => {
-              const avatarColor =
-                avatarStyles[member.interest] ?? avatarStyles.Other;
-
-              return (
-                <tr
-                  key={member.id}
-                  className="group transition-colors hover:bg-slate-50/70"
-                >
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${avatarColor}`}
-                        aria-hidden="true"
-                      >
-                        {getInitials(member.fullName)}
-                      </div>
-                      <span className="text-sm font-semibold text-slate-900">
-                        {member.fullName}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex flex-col items-start gap-1">
-                      <StatusBadge status={member.status} label={familyStatusLabel(member.status)} />
-                      {member.unsubscribedAt && (
-                        <span className="text-[11px] font-medium text-slate-400">Unsubscribed</span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-sm">
-                    <a
-                      href={`mailto:${member.email}`}
-                      className="text-brand-blue-600 transition-colors hover:text-brand-blue-700 hover:underline"
-                    >
-                      {member.email}
-                    </a>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-slate-500">
-                    {member.phone ? (
-                      <a
-                        href={whatsappChatLink(member.phone)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-emerald-700"
-                        title="Open WhatsApp chat"
-                      >
-                        <FaWhatsapp className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                        {member.phone}
-                      </a>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="px-6 py-4 text-sm text-slate-700">
-                    {member.country}
-                  </td>
-                  <td className="px-6 py-4">
-                    <InterestBadge interest={member.interest} />
-                  </td>
-                  <td className="px-6 py-4 text-sm text-slate-500">
-                    {formatDate(member.createdAt)}
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    {/* Row action menu */}
-                    <div
-                      className="relative inline-block"
-                      data-member-action-menu
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setOpenMenuId((prev) =>
-                            prev === member.id ? null : member.id,
-                          )
-                        }
-                        aria-label={`Actions for ${member.fullName}`}
-                        aria-haspopup="menu"
-                        aria-expanded={openMenuId === member.id}
-                        className="rounded-lg p-1.5 text-slate-400 transition-colors group-hover:text-slate-600 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-600"
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                      </button>
-
-                      {openMenuId === member.id && (
-                        <div
-                          role="menu"
-                          className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-[0_10px_40px_-10px_rgba(19,30,69,0.25)]"
-                        >
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setDetailMember(member);
-                              setOpenMenuId(null);
-                            }}
-                            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-slate-700 transition-colors hover:bg-slate-50"
-                          >
-                            <Eye className="h-4 w-4 text-slate-400" />
-                            View Details
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => copyEmail(member.email)}
-                            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-slate-700 transition-colors hover:bg-slate-50"
-                          >
-                            <Copy className="h-4 w-4 text-slate-400" />
-                            Copy Email
-                          </button>
-                          <div className="my-1 border-t border-slate-100" />
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setDeleteTarget(member);
-                              setOpenMenuId(null);
-                            }}
-                            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-red-600 transition-colors hover:bg-red-50"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                            Delete Member
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-
-        {/* Empty state */}
-        {filtered.length === 0 && (
-          <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-100">
-              <Users className="h-7 w-7 text-slate-400" />
-            </div>
-            <p className="mt-4 text-sm font-semibold text-slate-900">
-              {members.length === 0
-                ? "No community members yet."
-                : "No members found."}
+      {/* Members */}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-5">
+          <p className="text-sm font-semibold text-slate-900">{stage ? familyStatusLabel(stage) : "Everyone"}</p>
+          <p className="text-xs text-slate-500">{filtered.length} of {members.length}</p>
+        </div>
+        {filtered.length === 0 ? (
+          <div className="px-6 py-14 text-center">
+            <Users className="mx-auto h-7 w-7 text-slate-300" aria-hidden="true" />
+            <p className="mt-2 text-sm font-semibold text-slate-800">
+              {members.length === 0 ? "No Family members yet" : stage === "new" && !search && !country && !interest ? "Everyone has been contacted" : "No members match"}
             </p>
-            <p className="mt-1 max-w-sm text-sm text-slate-500">
-              {members.length === 0
-                ? "Waitlist members will appear here once they join."
-                : "Try adjusting your search or filters."}
+            <p className="mt-1 text-sm text-slate-500">
+              {members.length === 0 ? "People who join the TransVista Family on the website appear here." : hasFilters ? "Try another search or filter." : ""}
             </p>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  setCountry("");
-                  setInterest("");
-                  setStage("");
-                }}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-              >
-                <X className="h-4 w-4" />
-                Clear filters
+            {hasFilters && (
+              <button type="button" onClick={() => { setSearch(""); setCountry(""); setInterest(""); setStage(""); }}
+                className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <X className="h-4 w-4" aria-hidden="true" />Clear filters
               </button>
             )}
           </div>
-        )}
-      </div>
-
-      {/* ── Footer bar ── */}
-      <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-6 py-3.5">
-        <p className="text-xs text-slate-500">
-          Showing{" "}
-          <span className="font-semibold text-slate-700">
-            {filtered.length}
-          </span>{" "}
-          of{" "}
-          <span className="font-semibold text-slate-700">{members.length}</span>{" "}
-          members
-        </p>
-        <p className="hidden text-xs text-slate-400 sm:block">
-          Data refreshes automatically
-        </p>
-      </div>
-
-      {/* ── Toast notification ── */}
-      {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          {toast}
-        </div>
-      )}
-
-      {announcing && (
-        <FamilyAnnounce members={members} onClose={() => setAnnouncing(false)} />
-      )}
-
-      {/* ── View Details modal ── */}
-      {detailMember && (
-        <MemberDetailModal
-          member={detailMember}
-          onClose={() => setDetailMember(null)}
-        />
-      )}
-
-      {/* ── Delete confirmation modal ── */}
-      {deleteTarget && (
-        <div
-          className="fixed inset-0 z-40 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-dialog-title"
-        >
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => !isDeleting && setDeleteTarget(null)}
-            aria-hidden="true"
-          />
-          <div className="relative w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
-              <Trash2 className="h-6 w-6 text-red-600" />
-            </div>
-            <h2
-              id="delete-dialog-title"
-              className="mt-4 text-lg font-semibold text-slate-900"
-            >
-              Delete this waitlist member?
-            </h2>
-            <p className="mt-1.5 text-sm text-slate-500">
-              <span className="font-medium text-slate-700">
-                {deleteTarget.fullName}
-              </span>{" "}
-              ({deleteTarget.email}) will be permanently removed. This action
-              cannot be undone.
-            </p>
-
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                disabled={isDeleting}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmDelete}
-                disabled={isDeleting}
-                className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
-              >
-                {isDeleting ? "Deleting…" : "Delete"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * MemberDetailModal
- *
- * Shows a member's full details in a premium modal dialog.
- */
-function MemberDetailModal({
-  member,
-  onClose,
-}: {
-  member: CommunityMember;
-  onClose: () => void;
-}) {
-  const avatarColor = avatarStyles[member.interest] ?? avatarStyles.Other;
-
-  return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="detail-dialog-title"
-    >
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white shadow-2xl">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-100 bg-slate-50/80 px-6 py-5">
-          <div className="flex items-center gap-4">
-            <div
-              className={`flex h-12 w-12 items-center justify-center rounded-full text-sm font-bold ${avatarColor}`}
-              aria-hidden="true"
-            >
-              {getInitials(member.fullName)}
-            </div>
-            <div>
-              <h2
-                id="detail-dialog-title"
-                className="text-lg font-semibold text-slate-900"
-              >
-                {member.fullName}
-              </h2>
-              <div className="mt-1">
-                <InterestBadge interest={member.interest} />
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-600"
-            aria-label="Close details"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="space-y-1 px-6 py-5">
-          <DetailRow icon={Mail} label="Email" value={member.email} isLink />
-          <DetailRow icon={Phone} label="Phone" value={member.phone ?? "—"} />
-          <DetailRow icon={MapPin} label="Country" value={member.country} />
-          <DetailRow icon={Tag} label="Interest" value={member.interest} />
-          {member.regions.length > 0 && (
-            <DetailRow icon={Compass} label="Wants to visit" value={labelsFor(familyRegions, member.regions).join(", ")} />
-          )}
-          {(member.tripLength || member.travelTimes.length > 0) && (
-            <DetailRow
-              icon={CalendarDays}
-              label="Trips and timing"
-              value={[labelFor(familyTripLengths, member.tripLength), ...labelsFor(familyTravelTimes, member.travelTimes)].filter(Boolean).join(" · ")}
-            />
-          )}
-          {member.travelWith && (
-            <DetailRow icon={Users} label="Travels with" value={labelFor(familyTravelWith, member.travelWith)} />
-          )}
-          {member.budget && (
-            <DetailRow icon={Wallet} label="Budget per trip" value={labelFor(familyBudgets, member.budget)} />
-          )}
-          <DetailRow
-            icon={CheckCircle2}
-            label="Joined"
-            value={formatDate(member.createdAt)}
-          />
-          {member.lastEmailedAt && (
-            <DetailRow icon={Mail} label="Last trip email" value={formatDate(member.lastEmailedAt)} />
-          )}
-          {member.unsubscribedAt && (
-            <DetailRow icon={X} label="Unsubscribed" value={formatDate(member.unsubscribedAt)} />
-          )}
-          <MemberEditor member={member} />
-        </div>
-
-        {/* Footer */}
-        <div className="flex justify-end border-t border-slate-100 bg-slate-50/60 px-6 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
-          >
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * DetailRow
- *
- * A labeled row inside the MemberDetails modal.
- */
-function DetailRow({
-  icon: Icon,
-  label,
-  value,
-  isLink,
-}: {
-  icon: typeof User;
-  label: string;
-  value: string;
-  isLink?: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-3 border-b border-slate-50 py-3 last:border-b-0">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100">
-        <Icon className="h-4 w-4 text-slate-500" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-          {label}
-        </p>
-        {isLink && value !== "—" ? (
-          <a
-            href={`mailto:${value}`}
-            className="break-all text-sm font-medium text-brand-blue-600 hover:text-brand-blue-700 hover:underline"
-          >
-            {value}
-          </a>
         ) : (
-          <p className="break-words text-sm font-medium text-slate-900">
-            {value}
-          </p>
+          <ul className="divide-y divide-slate-100">
+            {filtered.map((m) => {
+              const wants = labelsFor(familyRegions, m.regions);
+              return (
+                <li key={m.id} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50 sm:px-5">
+                  <button type="button" onClick={() => setOpenId(m.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Open ${m.fullName}`}>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-700" aria-hidden="true">{getInitials(m.fullName)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-slate-900">{m.fullName}</span>
+                        <StagePill status={m.status} />
+                        {m.unsubscribedAt && <span className="text-xs text-slate-400">Unsubscribed</span>}
+                      </span>
+                      <span className="mt-0.5 block truncate text-sm text-slate-500">
+                        {[m.country !== "—" ? m.country : null, wants.length ? `Wants ${wants.slice(0, 2).join(", ")}${wants.length > 2 ? ` +${wants.length - 2}` : ""}` : m.interest, `Joined ${formatDate(m.createdAt)}`].filter(Boolean).join(" · ")}
+                      </span>
+                      {m.notes && <span className="mt-0.5 block truncate text-xs text-slate-400">Note: {m.notes}</span>}
+                    </span>
+                  </button>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {m.phone && (
+                      <a href={whatsappChatLink(m.phone)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${m.fullName}`} title="WhatsApp"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-emerald-600 transition-colors hover:bg-emerald-50">
+                        <FaWhatsapp className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    )}
+                    <a href={`mailto:${m.email}`} aria-label={`Email ${m.fullName}`} title="Email"
+                      className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:inline-flex">
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                    <button type="button" onClick={() => setOpenId(m.id)} aria-label={`Open ${m.fullName}`}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900">
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
+      </section>
+
+      {toast && (
+        <div role="status" className="fixed bottom-6 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">
+          <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />{toast}
+        </div>
+      )}
+
+      {announcing && <FamilyAnnounce members={members} onClose={() => setAnnouncing(false)} />}
+
+      {open && (
+        <Sheet title={open.fullName} eyebrow="Family member" onClose={close}>
+          <MemberDetail key={open.id} member={open} onToast={setToast} onDeleted={close} />
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+function Summary({ label, value, sub }: { label: string; value: string; sub: string }) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p className="text-sm font-medium text-slate-500">{label}</p>
+      <p className="mt-2 text-3xl font-semibold tabular-nums text-slate-900">{value}</p>
+      <p className="mt-1 text-xs text-slate-500">{sub}</p>
+    </section>
+  );
+}
+
+function StagePill({ status }: { status: string }) {
+  const s = styleFor(status);
+  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", s.pill)}>{familyStatusLabel(status)}</span>;
+}
+
+function StageButton({ active, onClick, label, count, hint, dot, warn }: {
+  active: boolean; onClick: () => void; label: string; count: number; hint: string; dot?: string; warn?: boolean;
+}) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={active}
+      className={cn("rounded-xl px-4 py-3 text-left transition-colors", active ? "bg-slate-900 text-white" : "hover:bg-slate-50")}>
+      <span className={cn("flex items-center gap-2 text-xs font-semibold uppercase tracking-wider", active ? "text-white/70" : "text-slate-500")}>
+        {dot && <span className={cn("h-2 w-2 rounded-full", dot)} aria-hidden="true" />}{label}
+      </span>
+      <span className={cn("mt-1 block text-2xl font-semibold tabular-nums", warn && !active && "text-brand-orange-700")}>{count}</span>
+      <span className={cn("block truncate text-xs", active ? "text-white/70" : "text-slate-500")}>{hint}</span>
+    </button>
+  );
+}
+
+function Sheet({ title, eyebrow, onClose, children }: { title: string; eyebrow: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={title}>
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" />
+      <div className="relative flex h-full w-full max-w-xl flex-col bg-slate-50 shadow-2xl">
+        <header className="flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4 sm:px-6">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{eyebrow}</p>
+            <h2 className="mt-0.5 truncate text-lg font-semibold text-slate-900">{title}</h2>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"><X className="h-5 w-5" /></button>
+        </header>
+        <div className="flex-1 overflow-y-auto">{children}</div>
       </div>
     </div>
   );
 }
 
-/**
- * Format an ISO date string to a short readable format.
- * e.g. "2 Aug 2026"
- */
-function formatDate(isoString: string): string {
-  const date = new Date(isoString);
-  return date.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-/**
- * MemberEditor
- *
- * Stage and notes for one Family member, saved with updateFamilyMember.
- */
-function MemberEditor({ member }: { member: CommunityMember }) {
+function MemberDetail({ member, onToast, onDeleted }: { member: CommunityMember; onToast: (t: string) => void; onDeleted: () => void }) {
   const router = useRouter();
   const [status, setStatus] = useState(member.status);
   const [notes, setNotes] = useState(member.notes ?? "");
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const changed = status !== member.status || notes !== (member.notes ?? "");
 
   async function save() {
     setSaving(true);
-    setMessage(null);
+    setError(null);
     try {
       unwrapActionResult(await updateFamilyMember(member.id, { status, notes }));
-      setMessage({ tone: "ok", text: "Saved." });
+      onToast("Saved.");
       router.refresh();
     } catch (err) {
-      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not save." });
+      setError(err instanceof Error ? err.message : "Could not save.");
     } finally {
       setSaving(false);
     }
   }
 
+  async function remove() {
+    setDeleting(true);
+    setError(null);
+    try {
+      unwrapActionResult(await deleteMember(member.id));
+      onToast("Member deleted.");
+      onDeleted();
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete.");
+      setDeleting(false);
+    }
+  }
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(member.email);
+      onToast("Email copied.");
+    } catch {
+      onToast("Could not copy the email.");
+    }
+  }
+
+  const prefs: [string, string][] = [
+    ["Wants to visit", labelsFor(familyRegions, member.regions).join(", ")],
+    ["Trip length", labelFor(familyTripLengths, member.tripLength)],
+    ["Free to travel", labelsFor(familyTravelTimes, member.travelTimes).join(", ")],
+    ["Travels with", labelFor(familyTravelWith, member.travelWith)],
+    ["Budget per trip", labelFor(familyBudgets, member.budget)],
+  ];
+  const filledPrefs = prefs.filter(([, v]) => v);
+
   return (
-    <div className="space-y-3 pt-4">
-      <label className="block">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Stage</span>
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-blue-500 focus:outline-none"
-        >
-          {familyStatuses.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Notes</span>
-        <textarea
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          maxLength={4000}
-          placeholder="18 Dec: WhatsApped about the Volta trip, will confirm by Friday."
-          className="min-h-[90px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-blue-500 focus:outline-none"
-        />
-      </label>
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={save} disabled={!changed || saving} className={buttonClass("primary")}>
-          {saving ? "Saving…" : "Save changes"}
-        </button>
-        {member.phone && (
-          <a
-            href={whatsappChatLink(member.phone)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"
-          >
-            <FaWhatsapp className="h-4 w-4" aria-hidden="true" />
-            WhatsApp
+    <div className="space-y-4 p-5 sm:p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-100 font-semibold text-slate-700" aria-hidden="true">{getInitials(member.fullName)}</span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2"><StagePill status={member.status} /><InterestBadge interest={member.interest} /></div>
+            <p className="mt-1 text-sm text-slate-500">{[member.country !== "—" ? member.country : null, `Joined ${formatDate(member.createdAt)}`].filter(Boolean).join(" · ")}</p>
+          </div>
+        </div>
+        <dl className="mt-4 space-y-2 text-sm">
+          <div className="flex justify-between gap-4"><dt className="text-slate-500">Email</dt><dd className="truncate font-medium text-slate-900">{member.email}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-slate-500">Phone</dt><dd className="font-medium text-slate-900">{member.phone ?? "Not given"}</dd></div>
+          {member.lastEmailedAt && <div className="flex justify-between gap-4"><dt className="text-slate-500">Last trip email</dt><dd className="text-slate-900">{formatDate(member.lastEmailedAt)}</dd></div>}
+          {member.unsubscribedAt && <div className="flex justify-between gap-4"><dt className="text-slate-500">Unsubscribed</dt><dd className="text-slate-900">{formatDate(member.unsubscribedAt)}</dd></div>}
+        </dl>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {member.phone && (
+            <a href={whatsappChatLink(member.phone)} target="_blank" rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700">
+              <FaWhatsapp className="h-4 w-4" aria-hidden="true" />WhatsApp
+            </a>
+          )}
+          <a href={`mailto:${member.email}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+            <Mail className="h-4 w-4" aria-hidden="true" />Email
           </a>
+          <button type="button" onClick={copyEmail} className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100">
+            <Copy className="h-4 w-4" aria-hidden="true" />Copy email
+          </button>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-slate-900">What they told us</h3>
+        {filledPrefs.length ? (
+          <dl className="mt-3 space-y-2 text-sm">
+            {filledPrefs.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[8rem_1fr] gap-3"><dt className="text-slate-500">{k}</dt><dd className="text-slate-900">{v}</dd></div>
+            ))}
+          </dl>
+        ) : (
+          <p className="mt-2 text-sm text-slate-500">They joined before the travel questions were added.</p>
         )}
-        {message && (
-          <span className={message.tone === "ok" ? "text-sm text-emerald-700" : "text-sm text-red-700"}>{message.text}</span>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-slate-900">Follow-up</h3>
+        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Stage">
+          {familyStatuses.map((s) => (
+            <button key={s.value} type="button" onClick={() => setStatus(s.value)} aria-pressed={status === s.value}
+              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors", status === s.value ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200")}>
+              <span className={cn("h-1.5 w-1.5 rounded-full", styleFor(s.value).dot)} aria-hidden="true" />{s.label}
+            </button>
+          ))}
+        </div>
+        <label className="mt-4 block">
+          <span className="mb-1 block text-xs font-medium text-slate-500">Notes (only the team sees these)</span>
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={4000}
+            placeholder="18 Dec: WhatsApped about the Volta trip, will confirm by Friday."
+            className="min-h-[100px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-100" />
+        </label>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={save} disabled={!changed || saving}
+            className="inline-flex h-10 items-center rounded-lg bg-brand-blue-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+            {saving ? "Saving…" : "Save changes"}
+          </button>
+          {error && <span className="text-sm text-red-700">{error}</span>}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-red-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-red-700">Delete member</h3>
+        <p className="mt-1 text-sm text-slate-600">Removes {member.fullName} and their details for good. This can&apos;t be undone.</p>
+        {confirmDelete ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={remove} disabled={deleting}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50">
+              <Trash2 className="h-4 w-4" aria-hidden="true" />{deleting ? "Deleting…" : "Yes, delete for good"}
+            </button>
+            <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting}
+              className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setConfirmDelete(true)}
+            className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50">
+            <Trash2 className="h-4 w-4" aria-hidden="true" />Delete member…
+          </button>
         )}
-      </div>
+      </section>
     </div>
   );
 }
