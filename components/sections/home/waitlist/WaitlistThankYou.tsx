@@ -8,6 +8,7 @@ import { isPartnerInterest } from "@/lib/waitlist/intent";
 import { waitlistShareUrl, waitlistWhatsAppHref } from "@/lib/waitlist/share";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { WHATSAPP_CHANNEL_URL } from "@/lib/family/config";
 
 type WaitlistThankYouProps = {
   variant: "success" | "duplicate";
@@ -109,6 +110,22 @@ export function WaitlistThankYou({
               </li>
             ))}
           </ol>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <a
+              href={WHATSAPP_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonVariants({ variant: "default", size: "sm" }), "w-full sm:w-auto")}
+            >
+              {waitlistContent.success.channelCta}
+            </a>
+            <Link
+              href="/trips"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-full sm:w-auto")}
+            >
+              {waitlistContent.success.tripsCta}
+            </Link>
+          </div>
         </div>
       )}
 

@@ -82,26 +82,49 @@ export default function WelcomeEmail({
           ) : (
             <>
               <Text style={paragraph}>
-                Thank you for joining the TransVista Family as a traveler.
-                You&apos;re one of our earliest community members as we build a
-                trusted way to plan Ghana — transport, experiences, and local
-                partners in one journey.
+                Thank you for joining the TransVista Family. We run small,
+                well-organised group trips across Ghana: day trips and weekends
+                to places like Wli, Tafi Atome, Akosombo and Cape Coast, with
+                transport, guides and stays arranged for you.
               </Text>
-              <Text style={paragraph}>We&apos;ll keep you updated with:</Text>
-              <Text style={listItem}>✓ Product launch announcements</Text>
-              <Text style={listItem}>✓ New destinations and travel experiences</Text>
-              <Text style={listItem}>✓ Early access before public launch</Text>
-              <Text style={listItem}>✓ Stories from Accra, Cape Coast, Volta, Mole, and beyond</Text>
+              <Text style={paragraph}>What happens next:</Text>
+              <Text style={listItem}>
+                ✓ When a trip opens, you&apos;ll hear first, with the dates, price
+                and what&apos;s included.
+              </Text>
+              <Text style={listItem}>
+                ✓ We&apos;ll focus on trips that match the places and times you
+                told us about.
+              </Text>
+              <Text style={listItem}>
+                ✓ Want news sooner? Follow our{" "}
+                <Link href="https://whatsapp.com/channel/0029VbBchTr0G0XluVpGfy2q" style={link}>
+                  WhatsApp Channel
+                </Link>
+                .
+              </Text>
+              <Text style={listItem}>
+                ✓ Travelling as a private group, church or team? Tell us your
+                dates at{" "}
+                <Link href="https://www.transvistaafrica.com/plan" style={link}>
+                  transvistaafrica.com/plan
+                </Link>
+                .
+              </Text>
             </>
           )}
 
           {/* CTA Button */}
           <Section style={buttonSection}>
             <Button
-              href="https://transvistaafrica.com"
+              href={
+                partner
+                  ? "https://www.transvistaafrica.com/partners#apply"
+                  : "https://www.transvistaafrica.com/trips"
+              }
               style={button}
             >
-              Visit Our Website
+              {partner ? "Apply to partner" : "See upcoming trips"}
             </Button>
           </Section>
 

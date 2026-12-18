@@ -18,7 +18,27 @@ import {
   Download,
   Users,
   Filter,
+  Megaphone,
+  Compass,
+  CalendarDays,
+  Wallet,
 } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
+import FamilyAnnounce from "@/components/admin/FamilyAnnounce";
+import { StatusBadge, buttonClass } from "@/components/admin/ui";
+import { updateFamilyMember } from "@/app/actions/family";
+import {
+  familyBudgets,
+  familyRegions,
+  familyStatuses,
+  familyStatusLabel,
+  familyTravelTimes,
+  familyTravelWith,
+  familyTripLengths,
+  labelFor,
+  labelsFor,
+} from "@/lib/family/config";
+import { whatsappChatLink } from "@/lib/whatsapp";
 import InterestBadge from "@/components/admin/InterestBadge";
 import { deleteMember } from "@/app/actions/community";
 import { useRouter } from "next/navigation";
@@ -73,6 +93,8 @@ export default function CommunityTable({ members }: CommunityTableProps) {
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState("");
   const [interest, setInterest] = useState("");
+  const [stage, setStage] = useState("");
+  const [announcing, setAnnouncing] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [detailMember, setDetailMember] = useState<CommunityMember | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CommunityMember | null>(null);
@@ -115,7 +137,13 @@ export default function CommunityTable({ members }: CommunityTableProps) {
     [members],
   );
 
-  const hasActiveFilters = search !== "" || country !== "" || interest !== "";
+  const stageCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const m of members) counts[m.status] = (counts[m.status] ?? 0) + 1;
+    return counts;
+  }, [members]);
+
+  const hasActiveFilters = search !== "" || country !== "" || interest !== "" || stage !== "";
 
   // Client-side filtering — instant, fine for small datasets.
   const filtered = useMemo(() => {
@@ -129,10 +157,11 @@ export default function CommunityTable({ members }: CommunityTableProps) {
 
       const matchesCountry = country === "" || member.country === country;
       const matchesInterest = interest === "" || member.interest === interest;
+      const matchesStage = stage === "" || member.status === stage;
 
-      return matchesSearch && matchesCountry && matchesInterest;
+      return matchesSearch && matchesCountry && matchesInterest && matchesStage;
     });
-  }, [members, search, country, interest]);
+  }, [members, search, country, interest, stage]);
 
   /** Export the currently filtered members as a CSV file. */
   function exportCsv() {
@@ -141,13 +170,20 @@ export default function CommunityTable({ members }: CommunityTableProps) {
       return;
     }
 
-    const headers = ["Name", "Email", "Phone", "Country", "Interest", "Joined"];
+    const headers = ["Name", "Email", "Phone", "Country", "Interest", "Stage", "Wants to visit", "Trip length", "Free to travel", "Travels with", "Budget", "Unsubscribed", "Joined"];
     const rows = filtered.map((member) => [
       member.fullName,
       member.email,
       member.phone ?? "",
       member.country,
       member.interest,
+      familyStatusLabel(member.status),
+      labelsFor(familyRegions, member.regions).join("; "),
+      labelFor(familyTripLengths, member.tripLength),
+      labelsFor(familyTravelTimes, member.travelTimes).join("; "),
+      labelFor(familyTravelWith, member.travelWith),
+      labelFor(familyBudgets, member.budget),
+      member.unsubscribedAt ? "Yes" : "",
       formatDate(member.createdAt),
     ]);
 
@@ -223,7 +259,7 @@ export default function CommunityTable({ members }: CommunityTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(19,30,69,0.04),0_8px_24px_-16px_rgba(19,30,69,0.12)]">
       {/* ── Toolbar: search + filters + export ── */}
-      <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:p-6 2xl:flex-row 2xl:items-center 2xl:justify-between">
         {/* Summary + Search */}
         <div className="flex flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -255,7 +291,7 @@ export default function CommunityTable({ members }: CommunityTableProps) {
         </div>
 
         {/* Filters + Export */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-slate-400" />
             <select
@@ -287,6 +323,15 @@ export default function CommunityTable({ members }: CommunityTableProps) {
             </select>
           </div>
 
+          <button
+            type="button"
+            onClick={() => setAnnouncing(true)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange-600 px-4 py-2.5 text-sm font-semibold text-brand-blue-700 shadow-sm transition-all hover:bg-brand-orange-700"
+          >
+            <Megaphone className="h-4 w-4" />
+            Announce a trip
+          </button>
+
           {/* Export CSV */}
           <button
             type="button"
@@ -300,6 +345,30 @@ export default function CommunityTable({ members }: CommunityTableProps) {
         </div>
       </div>
 
+      {/* ── Stage tabs ── */}
+      <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3 sm:px-6" role="tablist" aria-label="Follow-up stage">
+        {[{ value: "", label: "All" }, ...familyStatuses].map((s) => {
+          const count = s.value === "" ? members.length : (stageCounts[s.value] ?? 0);
+          const on = stage === s.value;
+          return (
+            <button
+              key={s.value || "all"}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => setStage(s.value)}
+              className={
+                on
+                  ? "rounded-full border border-brand-blue-600 bg-brand-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                  : "rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300"
+              }
+            >
+              {s.label} <span className={on ? "text-white/80" : "text-slate-400"}>{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* ── Table ── */}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[860px] border-collapse text-left">
@@ -307,6 +376,9 @@ export default function CommunityTable({ members }: CommunityTableProps) {
             <tr className="border-b border-slate-200 bg-slate-50/80">
               <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Member
+              </th>
+              <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Stage
               </th>
               <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Email
@@ -351,6 +423,14 @@ export default function CommunityTable({ members }: CommunityTableProps) {
                       </span>
                     </div>
                   </td>
+                  <td className="px-6 py-4">
+                    <div className="flex flex-col items-start gap-1">
+                      <StatusBadge status={member.status} label={familyStatusLabel(member.status)} />
+                      {member.unsubscribedAt && (
+                        <span className="text-[11px] font-medium text-slate-400">Unsubscribed</span>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-6 py-4 text-sm">
                     <a
                       href={`mailto:${member.email}`}
@@ -360,7 +440,20 @@ export default function CommunityTable({ members }: CommunityTableProps) {
                     </a>
                   </td>
                   <td className="px-6 py-4 text-sm text-slate-500">
-                    {member.phone || "—"}
+                    {member.phone ? (
+                      <a
+                        href={whatsappChatLink(member.phone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap text-slate-600 hover:text-emerald-700"
+                        title="Open WhatsApp chat"
+                      >
+                        <FaWhatsapp className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                        {member.phone}
+                      </a>
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td className="px-6 py-4 text-sm text-slate-700">
                     {member.country}
@@ -465,6 +558,7 @@ export default function CommunityTable({ members }: CommunityTableProps) {
                   setSearch("");
                   setCountry("");
                   setInterest("");
+                  setStage("");
                 }}
                 className="mt-5 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
               >
@@ -498,6 +592,10 @@ export default function CommunityTable({ members }: CommunityTableProps) {
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           {toast}
         </div>
+      )}
+
+      {announcing && (
+        <FamilyAnnounce members={members} onClose={() => setAnnouncing(false)} />
       )}
 
       {/* ── View Details modal ── */}
@@ -590,7 +688,7 @@ function MemberDetailModal({
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl">
+      <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white shadow-2xl">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-slate-100 bg-slate-50/80 px-6 py-5">
           <div className="flex items-center gap-4">
@@ -628,11 +726,34 @@ function MemberDetailModal({
           <DetailRow icon={Phone} label="Phone" value={member.phone ?? "—"} />
           <DetailRow icon={MapPin} label="Country" value={member.country} />
           <DetailRow icon={Tag} label="Interest" value={member.interest} />
+          {member.regions.length > 0 && (
+            <DetailRow icon={Compass} label="Wants to visit" value={labelsFor(familyRegions, member.regions).join(", ")} />
+          )}
+          {(member.tripLength || member.travelTimes.length > 0) && (
+            <DetailRow
+              icon={CalendarDays}
+              label="Trips and timing"
+              value={[labelFor(familyTripLengths, member.tripLength), ...labelsFor(familyTravelTimes, member.travelTimes)].filter(Boolean).join(" · ")}
+            />
+          )}
+          {member.travelWith && (
+            <DetailRow icon={Users} label="Travels with" value={labelFor(familyTravelWith, member.travelWith)} />
+          )}
+          {member.budget && (
+            <DetailRow icon={Wallet} label="Budget per trip" value={labelFor(familyBudgets, member.budget)} />
+          )}
           <DetailRow
             icon={CheckCircle2}
             label="Joined"
             value={formatDate(member.createdAt)}
           />
+          {member.lastEmailedAt && (
+            <DetailRow icon={Mail} label="Last trip email" value={formatDate(member.lastEmailedAt)} />
+          )}
+          {member.unsubscribedAt && (
+            <DetailRow icon={X} label="Unsubscribed" value={formatDate(member.unsubscribedAt)} />
+          )}
+          <MemberEditor member={member} />
         </div>
 
         {/* Footer */}
@@ -683,7 +804,7 @@ function DetailRow({
             {value}
           </a>
         ) : (
-          <p className="break-all text-sm font-medium text-slate-900">
+          <p className="break-words text-sm font-medium text-slate-900">
             {value}
           </p>
         )}
@@ -703,4 +824,80 @@ function formatDate(isoString: string): string {
     month: "short",
     year: "numeric",
   });
+}
+
+/**
+ * MemberEditor
+ *
+ * Stage and notes for one Family member, saved with updateFamilyMember.
+ */
+function MemberEditor({ member }: { member: CommunityMember }) {
+  const router = useRouter();
+  const [status, setStatus] = useState(member.status);
+  const [notes, setNotes] = useState(member.notes ?? "");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const changed = status !== member.status || notes !== (member.notes ?? "");
+
+  async function save() {
+    setSaving(true);
+    setMessage(null);
+    try {
+      unwrapActionResult(await updateFamilyMember(member.id, { status, notes }));
+      setMessage({ tone: "ok", text: "Saved." });
+      router.refresh();
+    } catch (err) {
+      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not save." });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3 pt-4">
+      <label className="block">
+        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Stage</span>
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-blue-500 focus:outline-none"
+        >
+          {familyStatuses.map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Notes</span>
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          maxLength={4000}
+          placeholder="18 Dec: WhatsApped about the Volta trip, will confirm by Friday."
+          className="min-h-[90px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-blue-500 focus:outline-none"
+        />
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={save} disabled={!changed || saving} className={buttonClass("primary")}>
+          {saving ? "Saving…" : "Save changes"}
+        </button>
+        {member.phone && (
+          <a
+            href={whatsappChatLink(member.phone)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"
+          >
+            <FaWhatsapp className="h-4 w-4" aria-hidden="true" />
+            WhatsApp
+          </a>
+        )}
+        {message && (
+          <span className={message.tone === "ok" ? "text-sm text-emerald-700" : "text-sm text-red-700"}>{message.text}</span>
+        )}
+      </div>
+    </div>
+  );
 }

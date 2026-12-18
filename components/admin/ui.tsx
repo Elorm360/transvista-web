@@ -117,18 +117,18 @@ export function StatCard({
 /** One colour per meaning, used for every status across the admin. */
 const statusTone: Record<string, Tone> = {
   // done / good
-  paid: "green", "deposit-paid": "green", confirmed: "green", completed: "green", approved: "green",
+  paid: "green", "deposit-paid": "green", confirmed: "green", completed: "green", approved: "green", booked: "green",
   published: "green", verified: "green", active: "green", ready: "green",
   // waiting on someone
   new: "orange", pending: "orange", "pending-review": "orange", "confirmed-awaiting-deposit": "orange",
   "payment-requested": "orange", "deposit-requested": "orange", "awaiting-payment": "orange", reviewing: "orange",
   quoted: "orange", contacted: "orange", draft: "orange", planning: "orange",
   // in motion
-  "in-progress": "blue", underway: "blue", verifying: "blue", "registration_closed": "blue", scheduled: "blue",
+  "in-progress": "blue", underway: "blue", verifying: "blue", interested: "blue", "registration_closed": "blue", scheduled: "blue",
   // stopped / problem
   cancelled: "red", canceled: "red", rejected: "red", refunded: "red", hidden: "red", failed: "red",
   // neutral
-  "not-requested": "neutral", declined: "neutral", closed: "neutral", archived: "neutral", inactive: "neutral", waitlisted: "neutral",
+  "not-requested": "neutral", "not_interested": "neutral", declined: "neutral", closed: "neutral", archived: "neutral", inactive: "neutral", waitlisted: "neutral",
 };
 
 export function statusLabel(status: string) {

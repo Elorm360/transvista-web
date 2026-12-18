@@ -21,6 +21,8 @@ interface AdminNotificationProps {
   country: string;
   /** The new member's interest/role */
   interest: string;
+  /** Travel preferences as [label, value] pairs */
+  preferences?: [string, string][];
 }
 
 /**
@@ -38,6 +40,7 @@ export default function AdminNotification({
   phone,
   country,
   interest,
+  preferences = [],
 }: AdminNotificationProps) {
   const previewText = `🎉 New TransVista Community Member: ${fullName}`;
 
@@ -86,7 +89,18 @@ export default function AdminNotification({
 
             <Text style={label}>Interest:</Text>
             <Text style={value}>{interest}</Text>
+
+            {preferences.map(([name, answer]) => (
+              <Section key={name}>
+                <Text style={label}>{name}:</Text>
+                <Text style={value}>{answer}</Text>
+              </Section>
+            ))}
           </Section>
+
+          <Text style={paragraph}>
+            Follow up in Admin → Community: https://www.transvistaafrica.com/admin/community
+          </Text>
 
           <Hr style={hr} />
 

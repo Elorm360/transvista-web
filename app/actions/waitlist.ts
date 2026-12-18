@@ -4,6 +4,17 @@ import { createClient } from "@/lib/supabase/server";
 import { allowFormSubmission } from "@/lib/security/rateLimit";
 import { sendWelcomeEmail } from "@/lib/email/sendWelcomeEmail";
 import { sendAdminNotification } from "@/lib/email/sendAdminNotification";
+import {
+  familyBudgets,
+  familyRegions,
+  familyTravelTimes,
+  familyTravelWith,
+  familyTripLengths,
+  labelFor,
+  labelsFor,
+  pickValue,
+  pickValues,
+} from "@/lib/family/config";
 
 /**
  * joinWaitlist
@@ -65,6 +76,12 @@ export async function joinWaitlist(data: {
   phone?: string;
   country: string;
   interest: string;
+  /** Travel preferences (travellers only, all optional). */
+  regions?: string[];
+  tripLength?: string;
+  travelTimes?: string[];
+  travelWith?: string;
+  budget?: string;
   /** Honeypot: hidden from people, so any value means a bot. */
   website?: string;
 }) {
@@ -78,6 +95,14 @@ export async function joinWaitlist(data: {
   const phone = data.phone?.trim() || null;
   const country = data.country.trim();
   const interest = data.interest.trim();
+  const isTraveller = interest === "Traveler";
+  const preferences = {
+    regions: isTraveller ? pickValues(familyRegions, data.regions) : [],
+    trip_length: isTraveller ? pickValue(familyTripLengths, data.tripLength) : null,
+    travel_times: isTraveller ? pickValues(familyTravelTimes, data.travelTimes) : [],
+    travel_with: isTraveller ? pickValue(familyTravelWith, data.travelWith) : null,
+    budget: isTraveller ? pickValue(familyBudgets, data.budget) : null,
+  };
 
   /* ── Server-side validation (never trust client input) ── */
   if (!fullName) {
@@ -119,6 +144,7 @@ export async function joinWaitlist(data: {
     phone,
     country,
     interest,
+    ...preferences,
   });
 
   if (error) {
@@ -177,6 +203,15 @@ export async function joinWaitlist(data: {
       phone: phone ?? undefined,
       country,
       interest,
+      preferences: isTraveller
+        ? [
+            ["Wants to visit", labelsFor(familyRegions, preferences.regions).join(", ")],
+            ["Trip length", labelFor(familyTripLengths, preferences.trip_length)],
+            ["Free to travel", labelsFor(familyTravelTimes, preferences.travel_times).join(", ")],
+            ["Travels with", labelFor(familyTravelWith, preferences.travel_with)],
+            ["Budget per trip", labelFor(familyBudgets, preferences.budget)],
+          ].filter(([, v]) => v) as [string, string][]
+        : [],
     });
     adminNotified = true;
   } catch (notificationError) {
