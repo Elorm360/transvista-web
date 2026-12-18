@@ -26,7 +26,6 @@ import {
 import { unwrapActionResult } from "@/lib/actions/result";
 import type { TeamMember } from "@/lib/dashboard/getTeamMembers";
 import type { CustomRole } from "@/lib/dashboard/getRoles";
-import { StatusBadge } from "@/components/admin/ui";
 import { Avatar } from "@/components/admin/Avatar";
 import { effectiveAreas, GRANTABLE_AREAS } from "@/lib/auth/permissions";
 
@@ -115,6 +114,8 @@ export default function TeamMembersTable({ members, roles }: TeamMembersTablePro
   const [editRole, setEditRole] = useState<string>("support");
   const [editError, setEditError] = useState<string | null>(null);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [filter, setFilter] = useState<"all" | "waiting" | "paused">("all");
 
   async function handleInvite() {
     setInviteError(null);
@@ -161,7 +162,7 @@ export default function TeamMembersTable({ members, roles }: TeamMembersTablePro
   }
 
   function openEdit(member: TeamMember) {
-    setEditTarget(member); setEditName(member.fullName); setEditRole(member.customRoleKey ? `custom:${member.customRoleKey}` : member.role); setEditError(null);
+    setEditTarget(member); setEditName(member.fullName); setEditRole(member.customRoleKey ? `custom:${member.customRoleKey}` : member.role); setEditError(null); setConfirmReset(false);
   }
 
   async function saveEdit() {
@@ -195,396 +196,250 @@ export default function TeamMembersTable({ members, roles }: TeamMembersTablePro
     }
   }
 
+  const notSignedIn = members.filter((m) => m.status === "active" && !m.firstSignedInAt);
+  const counts = {
+    all: members.length,
+    waiting: notSignedIn.length,
+    paused: members.filter((m) => m.status === "inactive").length,
+  };
+  const shown = members.filter((m) =>
+    filter === "waiting" ? m.status === "active" && !m.firstSignedInAt : filter === "paused" ? m.status === "inactive" : true,
+  );
+  const pill = (active: boolean) =>
+    `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+  const inputClass =
+    "mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-100";
+  const roleSelect = (value: string, onChange: (v: string) => void, id?: string) => (
+    <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass}>
+      {customOptions}
+      <optgroup label="General access levels">
+        <option value="admin">Admin</option>
+        <option value="support">Support</option>
+        <option value="community_manager">Community Manager</option>
+      </optgroup>
+    </select>
+  );
+
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="border-b border-slate-200 px-6 py-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue-50">
-              <Shield className="h-5 w-5 text-brand-blue-600" />
-            </div>
-
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">
-                Team Members
-              </h2>
-
-              <p className="mt-0.5 text-sm text-slate-500">
-                People who have administrative access to TransVista.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowAddForm(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-600 focus-visible:ring-offset-2"
-          >
-            <Plus className="h-4 w-4" />
-            Add Team Member
-          </button>
+    <div className="space-y-4">
+      {/* Toolbar */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter team members">
+          <button type="button" onClick={() => setFilter("all")} className={pill(filter === "all")} aria-pressed={filter === "all"}>Everyone <span className="opacity-70">{counts.all}</span></button>
+          <button type="button" onClick={() => setFilter("waiting")} className={pill(filter === "waiting")} aria-pressed={filter === "waiting"}>Not signed in yet <span className="opacity-70">{counts.waiting}</span></button>
+          <button type="button" onClick={() => setFilter("paused")} className={pill(filter === "paused")} aria-pressed={filter === "paused"}>Access removed <span className="opacity-70">{counts.paused}</span></button>
         </div>
+        <button type="button" onClick={() => { setShowAddForm(true); setInviteError(null); setInviteSuccess(null); }}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-brand-blue-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-700">
+          <Plus className="h-4 w-4" aria-hidden="true" />Add team member
+        </button>
       </div>
 
       {showAddForm && (
-        <div className="border-b border-slate-200 bg-slate-50 px-6 py-6">
-          <div className="mx-auto max-w-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 className="text-base font-semibold text-slate-900">
-                  Add Team Member
-                </h3>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  Enter the details of the person you want to invite.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowAddForm(false)}
-                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white hover:text-slate-700"
-                aria-label="Close add team member form"
-              >
-                <X className="h-5 w-5" />
-              </button>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">Invite a team member</h2>
+              <p className="mt-0.5 text-sm text-slate-500">They get an email with a secure link to choose their own password.</p>
             </div>
-
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="team-member-name"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  Full name
-                </label>
-
-                <input
-                  id="team-member-name"
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Lydia Tornyi"
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-600/20"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="team-member-email"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  Email address
-                </label>
-
-                <input
-                  id="team-member-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@transvistaafrica.com"
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-600/20"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="team-member-role"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  Role
-                </label>
-
-                <select
-                  id="team-member-role"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-600/20"
-                >
-                  {customOptions}
-                  <optgroup label="General access levels">
-                    <option value="admin">Admin</option>
-                    <option value="support">Support</option>
-                    <option value="community_manager">Community Manager</option>
-                  </optgroup>
-                </select>
-                {accessPreview(role)}
-              </div>
-            </div>
-
-            {inviteError && (
-              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {inviteError}
-              </div>
-            )}
-
-            {inviteSuccess && (
-              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-                {inviteSuccess}
-              </div>
-            )}
-
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setShowAddForm(false)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                onClick={handleInvite}
-                disabled={isInviting}
-                className="rounded-xl bg-brand-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isInviting ? "Sending…" : "Send Invitation"}
-              </button>
+            <button type="button" onClick={() => setShowAddForm(false)} className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="Close the invite form">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label htmlFor="team-member-name" className="block text-sm font-medium text-slate-700">Full name
+              <input id="team-member-name" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Lydia Tornyi" className={inputClass} />
+            </label>
+            <label htmlFor="team-member-email" className="block text-sm font-medium text-slate-700">Work email
+              <input id="team-member-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@transvistaafrica.com" className={inputClass} />
+            </label>
+            <div className="sm:col-span-2">
+              <label htmlFor="team-member-role" className="text-sm font-medium text-slate-700">Role</label>
+              {roleSelect(role, setRole, "team-member-role")}
+              {accessPreview(role)}
             </div>
           </div>
-        </div>
+          {inviteError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{inviteError}</p>}
+          {inviteSuccess && <p role="status" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{inviteSuccess}</p>}
+          <div className="mt-5 flex justify-end gap-2">
+            <button type="button" onClick={() => setShowAddForm(false)} className="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={handleInvite} disabled={isInviting}
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-blue-600 px-4 text-sm font-semibold text-white hover:bg-brand-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+              <Send className="h-4 w-4" aria-hidden="true" />{isInviting ? "Sending…" : "Send invitation"}
+            </button>
+          </div>
+        </section>
       )}
 
-      {members.length === 0 ? (
-        <div className="px-6 py-16 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
-            <Users className="h-6 w-6 text-slate-400" />
-          </div>
-          <p className="mt-4 text-sm font-semibold text-slate-900">
-            No team members yet
-          </p>
-          <p className="mt-1 text-sm text-slate-500">
-            Team members will appear here once they are added.
-          </p>
+      {statusNotice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{statusNotice}</p>}
+      {statusError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{statusError}</p>}
+
+      {shown.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-14 text-center">
+          <Users className="mx-auto h-7 w-7 text-slate-300" aria-hidden="true" />
+          <p className="mt-2 text-sm font-semibold text-slate-800">{members.length ? "Nobody here" : "No team members yet"}</p>
+          <p className="mt-1 text-sm text-slate-500">{members.length ? "Try another filter." : "Invite your first team member with Add team member."}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          {statusNotice && (
-            <p role="status" className="mx-5 mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-              {statusNotice}
-            </p>
-          )}
-          {statusError && (
-            <p role="alert" className="mx-5 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-              {statusError}
-            </p>
-          )}
-          <table className="w-full min-w-[700px] text-left">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50">
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Member
-                </th>
-
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Role
-                </th>
-
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Status
-                </th>
-
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Added
-                </th>
-
-                <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {members.map((member) => (
-                <tr
-                  key={member.id}
-                  className="transition-colors hover:bg-slate-50"
-                >
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <Avatar name={member.fullName} path={member.avatarPath} />
-
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-900">
-                          {member.fullName}
-                        </p>
-
-                        <div className="mt-0.5 flex items-center gap-1.5">
-                          <Mail className="h-3.5 w-3.5 text-slate-400" />
-
-                          <span className="truncate text-xs text-slate-500">
-                            {member.email}
-                          </span>
-                        </div>
-                      </div>
+        <ul className="grid gap-3 md:grid-cols-2">
+          {shown.map((member) => {
+            const removed = member.status === "inactive";
+            const waiting = !removed && !member.firstSignedInAt;
+            return (
+              <li key={member.id} className={`flex flex-col rounded-2xl border bg-white shadow-sm ${waiting ? "border-brand-orange-200" : "border-slate-200"}`}>
+                <div className="flex items-start gap-3 p-5">
+                  <Avatar name={member.fullName} path={member.avatarPath} />
+                  <div className="min-w-0 flex-1">
+                    <p className={`truncate font-semibold ${removed ? "text-slate-500" : "text-slate-900"}`}>{member.fullName}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-500"><Mail className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />{member.email}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-brand-blue-50 px-2.5 py-0.5 text-xs font-semibold text-brand-blue-700">{roleLabelFor(member)}</span>
+                      {removed ? (
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">Access removed</span>
+                      ) : waiting ? (
+                        <span className="rounded-full bg-brand-orange-50 px-2.5 py-0.5 text-xs font-medium text-brand-orange-800">Hasn&apos;t signed in yet</span>
+                      ) : (
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">Active</span>
+                      )}
                     </div>
-                  </td>
+                    <p className="mt-2 text-xs text-slate-400">
+                      Added {formatDate(member.createdAt)}{member.firstSignedInAt ? ` · first signed in ${formatDate(member.firstSignedInAt)}` : ""}
+                    </p>
+                  </div>
+                </div>
 
-                  <td className="px-6 py-4">
-                    <span className="inline-flex rounded-full bg-brand-blue-50 px-3 py-1 text-xs font-semibold text-brand-blue-700">
-                      {roleLabelFor(member)}
-                    </span>
-                  </td>
-
-                  <td className="px-6 py-4">
-                    <StatusBadge status={member.status} />
-                  </td>
-
-                  <td className="px-6 py-4 text-sm text-slate-500">
-                    {formatDate(member.createdAt)}
-                  </td>
-
-                  <td className="px-6 py-4 text-right">
-                    {member.role === "owner" ? (
-                      <span className="text-xs text-slate-400">Protected</span>
-                    ) : (
-                      <div className="flex items-center justify-end gap-1">
-                        <button type="button" onClick={() => openEdit(member)} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100">
-                          <Pencil className="h-4 w-4" /> Edit
-                        </button>
-                        {member.status === "active" && (
-                          <button
-                            type="button"
-                            disabled={resendingId === member.id}
-                            onClick={async () => {
-                              setStatusError(null); setStatusNotice(null); setResendingId(member.id);
-                              try {
-                                const result = unwrapActionResult(await resendTeamInvite(member.id));
-                                setStatusNotice(`A new sign-in link was emailed to ${result.email}.`);
-                              } catch (error) {
-                                setStatusError(error instanceof Error ? error.message : "Could not resend the invitation.");
-                              } finally {
-                                setResendingId(null);
-                              }
-                            }}
-                            aria-label={`Resend invitation to ${member.fullName}`}
-                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-brand-blue-700 transition-colors hover:bg-brand-blue-50 disabled:opacity-60"
-                          >
-                            <Send className="h-4 w-4" /> {resendingId === member.id ? "Sending…" : "Resend invite"}
-                          </button>
-                        )}
+                <div className="mt-auto flex flex-wrap items-center gap-1 border-t border-slate-100 bg-slate-50 px-3 py-2">
+                  {member.role === "owner" ? (
+                    <span className="inline-flex items-center gap-1.5 px-2 py-1.5 text-xs text-slate-500"><Shield className="h-4 w-4" aria-hidden="true" />Super Admin: protected</span>
+                  ) : (
+                    <>
+                      <button type="button" onClick={() => openEdit(member)} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200/60">
+                        <Pencil className="h-4 w-4" aria-hidden="true" />Edit
+                      </button>
+                      {member.status === "active" && (
                         <button
                           type="button"
-                          onClick={async () => { if (member.status === "inactive") { setStatusError(null); try { unwrapActionResult(await reactivateTeamMember(member.id)); router.refresh(); } catch (error) { setStatusError(error instanceof Error ? error.message : "Could not reactivate this team member."); } } else { setRemoveError(null); setDeleteTarget(member); } }}
-                          aria-label={`${member.status === "active" ? "Remove access for" : "Restore access for"} ${member.fullName}`}
-                          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${member.status === "active" ? "text-slate-700 hover:bg-slate-100" : "text-brand-blue-700 hover:bg-brand-blue-50"}`}
+                          disabled={resendingId === member.id}
+                          onClick={async () => {
+                            setStatusError(null); setStatusNotice(null); setResendingId(member.id);
+                            try {
+                              const result = unwrapActionResult(await resendTeamInvite(member.id));
+                              setStatusNotice(`A new sign-in link was emailed to ${result.email}.`);
+                            } catch (error) {
+                              setStatusError(error instanceof Error ? error.message : "Could not resend the invitation.");
+                            } finally {
+                              setResendingId(null);
+                            }
+                          }}
+                          aria-label={`Resend invitation to ${member.fullName}`}
+                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-brand-blue-700 transition-colors hover:bg-brand-blue-50 disabled:opacity-60"
                         >
-                          {member.status === "active" ? <UserX className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-                          {member.status === "active" ? "Remove access" : "Restore access"}
+                          <Send className="h-4 w-4" aria-hidden="true" />{resendingId === member.id ? "Sending…" : waiting ? "Resend invite" : "Send sign-in link"}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => { setPermanentError(null); setConfirmText(""); setPermanentTarget(member); }}
-                          aria-label={`Delete ${member.fullName} permanently`}
-                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
-                        >
-                          <Trash2 className="h-4 w-4" /> Delete
-                        </button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={async () => { if (member.status === "inactive") { setStatusError(null); try { unwrapActionResult(await reactivateTeamMember(member.id)); router.refresh(); } catch (error) { setStatusError(error instanceof Error ? error.message : "Could not reactivate this team member."); } } else { setRemoveError(null); setDeleteTarget(member); } }}
+                        aria-label={`${member.status === "active" ? "Remove access for" : "Restore access for"} ${member.fullName}`}
+                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${member.status === "active" ? "text-slate-700 hover:bg-slate-200/60" : "text-brand-blue-700 hover:bg-brand-blue-50"}`}
+                      >
+                        {member.status === "active" ? <UserX className="h-4 w-4" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+                        {member.status === "active" ? "Remove access" : "Restore access"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setPermanentError(null); setConfirmText(""); setPermanentTarget(member); }}
+                        aria-label={`Delete ${member.fullName} permanently`}
+                        className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />Delete
+                      </button>
+                    </>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
-
       {editTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="edit-team-member-title">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-team-member-title">
+          <div className="absolute inset-0 bg-slate-950/40" onClick={() => !isSavingEdit && setEditTarget(null)} aria-hidden="true" />
+          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4">
-              <div><h2 id="edit-team-member-title" className="text-lg font-bold text-slate-950">Edit team member</h2><p className="mt-1 text-sm text-slate-500">Update their display name and access role.</p></div>
-              <button type="button" onClick={()=>setEditTarget(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Close edit form"><X className="h-5 w-5"/></button>
+              <div>
+                <h2 id="edit-team-member-title" className="text-lg font-semibold text-slate-900">Edit {editTarget.fullName}</h2>
+                <p className="mt-0.5 text-sm text-slate-500">Change their display name and role.</p>
+              </div>
+              <button type="button" onClick={() => setEditTarget(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Close edit form"><X className="h-5 w-5" /></button>
             </div>
             <div className="mt-5 space-y-4">
-              <label className="block text-sm font-semibold text-slate-700">Full name<input value={editName} onChange={e=>setEditName(e.target.value)} maxLength={120} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal"/></label>
-              <label className="block text-sm font-semibold text-slate-700">Email / login address<input value={editTarget.email} readOnly className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 font-normal text-slate-500"/><span className="mt-1 block text-xs font-normal text-slate-500">Login email is protected here to avoid accidentally locking the person out.</span></label>
-              <label className="block text-sm font-semibold text-slate-700">Access role<select value={editRole} onChange={e=>setEditRole(e.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-normal">{customOptions}<optgroup label="General access levels"><option value="admin">Admin</option><option value="support">Support</option><option value="community_manager">Community Manager</option></optgroup></select></label>
-              {editRole !== "owner" && accessPreview(editRole)}
-              <div className="rounded-xl border border-slate-200 px-3 py-3">
-                <p className="text-sm font-semibold text-slate-700">Two-step sign-in</p>
-                <p className="mt-0.5 text-xs text-slate-500">If they lost the phone with their authenticator app, reset it so they can sign in with their password and set it up again.</p>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (!window.confirm(`Reset two-step sign-in for ${editTarget.fullName}?`)) return;
-                    setEditError(null);
-                    try {
-                      const result = unwrapActionResult(await resetTeamMemberTwoFactor(editTarget.id));
-                      setEditTarget(null);
-                      setStatusError(null);
-                      setStatusNotice(`Two-step sign-in was reset for ${result.fullName}.`);
-                    } catch (error) {
-                      setEditError(error instanceof Error ? error.message : "Two-step sign-in could not be reset.");
-                    }
-                  }}
-                  className="mt-2 text-sm font-semibold text-brand-blue-700 hover:underline"
-                >
-                  Reset two-step sign-in
-                </button>
+              <label className="block text-sm font-medium text-slate-700">Full name
+                <input value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={120} className={inputClass} />
+              </label>
+              <label className="block text-sm font-medium text-slate-700">Sign-in email
+                <input value={editTarget.email} readOnly className={`${inputClass} bg-slate-50 text-slate-500`} />
+                <span className="mt-1 block text-xs font-normal text-slate-500">Locked here so nobody is accidentally locked out.</span>
+              </label>
+              <div>
+                <span className="text-sm font-medium text-slate-700">Role</span>
+                {roleSelect(editRole, setEditRole)}
+                {editRole !== "owner" && accessPreview(editRole)}
               </div>
-              {editError?<p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{editError}</p>:null}
+              <div className="rounded-xl border border-slate-200 p-3.5">
+                <p className="text-sm font-semibold text-slate-800">Two-step sign-in</p>
+                <p className="mt-0.5 text-xs text-slate-500">If they lost the phone with their authenticator app, reset it so they can sign in with their password and set it up again.</p>
+                {confirmReset ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-2">
+                    <p className="flex-1 text-sm text-amber-900">Reset two-step sign-in for {editTarget.fullName}?</p>
+                    <button type="button" onClick={() => setConfirmReset(false)} className="rounded-lg px-2.5 py-1 text-sm font-medium text-slate-700 hover:bg-amber-100">Cancel</button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setEditError(null);
+                        try {
+                          const result = unwrapActionResult(await resetTeamMemberTwoFactor(editTarget.id));
+                          setEditTarget(null);
+                          setConfirmReset(false);
+                          setStatusError(null);
+                          setStatusNotice(`Two-step sign-in was reset for ${result.fullName}.`);
+                        } catch (error) {
+                          setEditError(error instanceof Error ? error.message : "Two-step sign-in could not be reset.");
+                        }
+                      }}
+                      className="rounded-lg bg-amber-600 px-2.5 py-1 text-sm font-semibold text-white hover:bg-amber-700"
+                    >
+                      Yes, reset it
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setConfirmReset(true)} className="mt-2 text-sm font-semibold text-brand-blue-700 hover:underline">Reset two-step sign-in</button>
+                )}
+              </div>
+              {editError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{editError}</p>}
             </div>
-            <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={()=>setEditTarget(null)} disabled={isSavingEdit} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">Cancel</button><button type="button" onClick={saveEdit} disabled={isSavingEdit || editName.trim().length<2} className="rounded-xl bg-brand-blue-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{isSavingEdit?"Saving…":"Save changes"}</button></div>
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" onClick={() => setEditTarget(null)} disabled={isSavingEdit} className="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="button" onClick={saveEdit} disabled={isSavingEdit || editName.trim().length < 2} className="inline-flex h-10 items-center rounded-lg bg-brand-blue-600 px-4 text-sm font-semibold text-white hover:bg-brand-blue-700 disabled:opacity-50">{isSavingEdit ? "Saving…" : "Save changes"}</button>
+            </div>
           </div>
         </div>
       )}
 
       {deleteTarget && (
-        <div
-          className="fixed inset-0 z-40 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="remove-team-member-title"
-        >
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => !isRemoving && setDeleteTarget(null)}
-            aria-hidden="true"
-          />
-          <div className="relative w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
-              <UserX className="h-6 w-6 text-slate-600" />
-            </div>
-            <h2
-              id="remove-team-member-title"
-              className="mt-4 text-lg font-semibold text-slate-900"
-            >
-              Remove access for this team member?
-            </h2>
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="remove-team-member-title">
+          <div className="absolute inset-0 bg-slate-950/40" onClick={() => !isRemoving && setDeleteTarget(null)} aria-hidden="true" />
+          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100"><UserX className="h-5 w-5 text-slate-600" /></div>
+            <h2 id="remove-team-member-title" className="mt-4 text-lg font-semibold text-slate-900">Remove access for {deleteTarget.fullName}?</h2>
             <p className="mt-1.5 text-sm text-slate-500">
-              <span className="font-medium text-slate-700">
-                {deleteTarget.fullName}
-              </span>{" "}
-              ({deleteTarget.email}) will be signed out and can&apos;t sign in again. Their name stays on the bookings and payments they handled, and you can restore access later.
+              They ({deleteTarget.email}) will be signed out and can&apos;t sign in again. Their name stays on the bookings and payments they handled, and you can restore access later.
             </p>
-
-            {removeError && (
-              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                {removeError}
-              </div>
-            )}
-
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                disabled={isRemoving}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmRemove}
-                disabled={isRemoving}
-                className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
-              >
-                {isRemoving ? "Removing…" : "Remove access"}
-              </button>
+            {removeError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{removeError}</p>}
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" onClick={() => setDeleteTarget(null)} disabled={isRemoving} className="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">Cancel</button>
+              <button type="button" onClick={confirmRemove} disabled={isRemoving} className="inline-flex h-10 items-center rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">{isRemoving ? "Removing…" : "Remove access"}</button>
             </div>
           </div>
         </div>
@@ -592,9 +447,9 @@ export default function TeamMembersTable({ members, roles }: TeamMembersTablePro
 
       {permanentTarget && (
         <div className="fixed inset-0 z-40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-team-member-title">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => !isDeletingPermanently && setPermanentTarget(null)} aria-hidden="true" />
+          <div className="absolute inset-0 bg-slate-950/40" onClick={() => !isDeletingPermanently && setPermanentTarget(null)} aria-hidden="true" />
           <form
-            className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
             onSubmit={async (event) => {
               event.preventDefault();
               if (isDeletingPermanently) return;
@@ -617,12 +472,8 @@ export default function TeamMembersTable({ members, roles }: TeamMembersTablePro
               }
             }}
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
-              <Trash2 className="h-6 w-6 text-red-600" />
-            </div>
-            <h2 id="delete-team-member-title" className="mt-4 text-lg font-semibold text-slate-900">
-              Delete {permanentTarget.fullName} permanently?
-            </h2>
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-50"><Trash2 className="h-5 w-5 text-red-600" /></div>
+            <h2 id="delete-team-member-title" className="mt-4 text-lg font-semibold text-slate-900">Delete {permanentTarget.fullName} permanently?</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
               <li>Their login, email, phone and photo are erased. <strong className="font-semibold text-slate-800">This can&apos;t be undone.</strong></li>
               <li>Bookings, payments and notes they handled are kept, labelled &ldquo;Former team member&rdquo;.</li>
@@ -630,26 +481,14 @@ export default function TeamMembersTable({ members, roles }: TeamMembersTablePro
             </ul>
             <label className="mt-4 block text-sm font-medium text-slate-700">
               Type <span className="font-semibold text-slate-900">{permanentTarget.fullName}</span> to confirm
-              <input
-                value={confirmText}
-                onChange={(event) => setConfirmText(event.target.value)}
-                autoComplete="off"
-                autoFocus
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-              />
+              <input value={confirmText} onChange={(event) => setConfirmText(event.target.value)} autoComplete="off" autoFocus
+                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100" />
             </label>
-            {permanentError && (
-              <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{permanentError}</p>
-            )}
-            <div className="mt-6 flex justify-end gap-3">
-              <button type="button" onClick={() => setPermanentTarget(null)} disabled={isDeletingPermanently} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50">
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isDeletingPermanently || confirmText.trim().toLowerCase() !== permanentTarget.fullName.trim().toLowerCase()}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-              >
+            {permanentError && <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{permanentError}</p>}
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" onClick={() => setPermanentTarget(null)} disabled={isDeletingPermanently} className="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">Cancel</button>
+              <button type="submit" disabled={isDeletingPermanently || confirmText.trim().toLowerCase() !== permanentTarget.fullName.trim().toLowerCase()}
+                className="inline-flex h-10 items-center rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
                 {isDeletingPermanently ? "Deleting…" : "Delete permanently"}
               </button>
             </div>
