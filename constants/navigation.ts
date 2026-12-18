@@ -23,4 +23,8 @@ export const navigation = [
     label: "Stories",
     href: "/stories",
   },
+  {
+    label: "Partners",
+    href: "/partners",
+  },
 ] as const;

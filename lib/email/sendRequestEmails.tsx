@@ -15,6 +15,8 @@ type SendRequestEmailsInput = {
   customerIntro: string;
   adminTitle: string;
   details: EmailDetail[];
+  /** "partner" for partner applications: different wording and subjects. */
+  variant?: "request" | "partner";
 };
 
 export async function sendRequestEmails({
@@ -25,7 +27,11 @@ export async function sendRequestEmails({
   customerIntro,
   adminTitle,
   details,
+  variant = "request",
 }: SendRequestEmailsInput) {
+  const partner = variant === "partner";
+  // A partner may apply without an email address; the team is still told.
+  const sendToApplicant = Boolean(email);
   const customerHtml = await render(
     <RequestReceivedEmail
       fullName={fullName}
@@ -33,6 +39,7 @@ export async function sendRequestEmails({
       title={customerTitle}
       intro={customerIntro}
       details={details}
+      variant={variant}
     />,
   );
   const adminHtml = await render(
@@ -40,23 +47,32 @@ export async function sendRequestEmails({
       fullName={fullName}
       reference={reference}
       title={adminTitle}
-      intro={`${fullName} submitted a new request. Review it in the TransVista admin dashboard.`}
+      intro={
+        partner
+          ? `${fullName} applied to become a TransVista partner. Call or WhatsApp them within 2 working days, then update the application in Admin → Partners.`
+          : `${fullName} submitted a new request. Review it in the TransVista admin dashboard.`
+      }
       details={details}
+      variant={variant}
       admin
     />,
   );
 
   const results = await Promise.allSettled([
-    resend.emails.send({
-      from: "TransVista Africa <welcome@transvistaafrica.com>",
-      to: email,
-      subject: `${reference} — we received your request`,
-      html: customerHtml,
-    }),
+    sendToApplicant
+      ? resend.emails.send({
+          from: "TransVista Africa <welcome@transvistaafrica.com>",
+          to: email,
+          subject: partner
+            ? `${reference} — we received your partner application`
+            : `${reference} — we received your request`,
+          html: customerHtml,
+        })
+      : Promise.reject(new Error("No applicant email")),
     resend.emails.send({
       from: "TransVista Africa <welcome@transvistaafrica.com>",
       to: "info@transvistaafrica.com",
-      subject: `New request: ${reference}`,
+      subject: partner ? `New partner application: ${reference}` : `New request: ${reference}`,
       html: adminHtml,
     }),
   ]);

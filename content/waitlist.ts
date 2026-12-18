@@ -105,7 +105,7 @@ export const waitlistContent: WaitlistContent = {
     travelerBody:
       "You’re in as a traveler. We’ll send new group trips, destination stories, and ideas for planning Ghana with trusted local partners.",
     partnerBody:
-      "You’re in as a partner. We’ll share ecosystem updates and the right moment to join as a transport provider, guide, stay, or tourism business.",
+      "You’re in as a partner. To start working with us, send a full application at transvistaafrica.com/partners and we’ll call you within 2 working days.",
     emailNote:
       "Your welcome email couldn’t be delivered right now, but we’ve saved your details. We’ll reach out soon.",
     nextStepsTitle: "What happens next",

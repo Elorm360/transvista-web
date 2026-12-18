@@ -12,7 +12,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
   return (
     <div
       className={cn(
-        "overflow-hidden border-t bg-white transition-all duration-300 ease-out lg:hidden",
+        "overflow-hidden border-t bg-white transition-all duration-300 ease-out xl:hidden",
         open
           ? "max-h-96 border-slate-200 py-4 opacity-100"
           : "max-h-0 border-transparent py-0 opacity-0",

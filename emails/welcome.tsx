@@ -70,11 +70,14 @@ export default function WelcomeEmail({
                 TransVista&apos;s travel ecosystem — transport, stays, guides,
                 and tourism businesses connected in one trusted network.
               </Text>
-              <Text style={paragraph}>We&apos;ll email you about:</Text>
-              <Text style={listItem}>✓ When partner onboarding opens</Text>
-              <Text style={listItem}>✓ How verified providers join the platform</Text>
-              <Text style={listItem}>✓ Ecosystem and launch updates</Text>
-              <Text style={listItem}>✓ The right moment to get involved</Text>
+              <Text style={paragraph}>
+                Partner onboarding is open now. To start working with us on
+                group trips, send a full application (about 5 minutes) at{" "}
+                <a href="https://www.transvistaafrica.com/partners#apply">
+                  transvistaafrica.com/partners
+                </a>
+                . We call or WhatsApp every applicant within 2 working days.
+              </Text>
             </>
           ) : (
             <>

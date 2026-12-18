@@ -4,7 +4,8 @@ type EventName =
   | "whatsapp_click"
   | "plan_submit"
   | "trip_reserve"
-  | "community_join";
+  | "community_join"
+  | "partner_apply";
 
 /**
  * Cookieless Vercel Web Analytics events. Safe to call anywhere on the

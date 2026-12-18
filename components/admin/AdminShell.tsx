@@ -7,7 +7,7 @@ import {
   LayoutDashboard, ClipboardList, CreditCard, MessageSquareText, CalendarDays, CalendarPlus,
   Users, Star, MessageSquareHeart, BarChart3, Settings, Menu, X, LogOut, Bell, Compass, ChevronRight,
   type LucideIcon,
-  Sun, Moon, Monitor, ScrollText, ListChecks, Stamp, Activity, Car, FlaskConical,
+  Sun, Moon, Monitor, ScrollText, ListChecks, Stamp, Activity, Car, FlaskConical, Handshake,
 } from "lucide-react";
 import { signOut } from "@/app/actions/signout";
 import type { AdminArea } from "@/lib/auth/permissions";
@@ -48,6 +48,7 @@ const sections: NavSection[] = [
       { label: "Departures", href: "/admin/trips", icon: CalendarDays, area: "departures" },
       { label: "Events", href: "/admin/events", icon: CalendarPlus, area: "events" },
       { label: "Drivers", href: "/admin/drivers", icon: Car, area: "departures" },
+      { label: "Partners", href: "/admin/partners", icon: Handshake, area: "departures" },
     ],
   },
   {

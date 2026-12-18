@@ -86,6 +86,7 @@ export const footerContent: FooterContent = {
         { label: "Upcoming Trips", href: "/trips" },
         { label: "Past Events", href: "/past-events" },
         { label: "Plan My Trip", href: "/plan" },
+        { label: "Become a Partner", href: "/partners" },
       ],
     },
   ],
