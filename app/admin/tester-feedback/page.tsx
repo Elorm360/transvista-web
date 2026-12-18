@@ -9,7 +9,7 @@ export default async function TesterFeedbackPage() {
   await requireAdminArea("team_tasks");
   const feedback = await getAppFeedback();
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-6xl">
       <PageHeader
         title="Tester feedback"
         description="What pilot testers report from the Traveller and Driver apps. Turn anything that needs fixing into a task."
