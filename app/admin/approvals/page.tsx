@@ -12,7 +12,7 @@ export default async function ApprovalsPage() {
   const canDecide = access.areas.includes("approvals");
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-6xl">
       <PageHeader
         title="Approvals"
         description={canDecide
