@@ -259,3 +259,42 @@ export async function updatePartner(
     return { id };
   });
 }
+
+/**
+ * Owner only: permanently delete a partner (spam, duplicates, or someone who asked to be removed).
+ * The database enforces the same rule. Nothing else references partner records, so nothing is orphaned.
+ * The name must be typed back as confirmation; the audit log keeps who deleted whom.
+ */
+export async function deletePartner(id: string, confirmName: string) {
+  return toActionResult(async () => {
+    const me = await requireOperations();
+    if (me.role !== "owner") throw new Error("Only the Owner can permanently delete a partner.");
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("This partner could not be found. Refresh the page.");
+
+    const supabase = await createClient();
+    const { data: before } = await supabase
+      .from("partner_applications")
+      .select("reference, partner_type, status, business_name, contact_name")
+      .eq("id", id)
+      .maybeSingle();
+    if (!before) throw new Error("This partner could not be found. It may already have been deleted.");
+
+    const name = before.business_name || before.contact_name;
+    const normalise = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+    if (normalise(confirmName) !== normalise(name)) throw new Error(`Type the name exactly as shown (${name}) to confirm.`);
+
+    const { data: deleted, error } = await supabase.from("partner_applications").delete().eq("id", id).select("id");
+    if (error) {
+      console.error("[deletePartner]", error);
+      throw new Error("The partner could not be deleted. Please try again.");
+    }
+    if (!deleted?.length) throw new Error("The partner could not be deleted. Only the Owner can delete partners.");
+
+    await logAudit("partner.deleted", `Permanently deleted partner ${name} (${before.reference})`, {
+      type: "partner_application",
+      id,
+    }, { reference: before.reference, partnerType: before.partner_type, status: before.status });
+    revalidatePath("/admin/partners");
+    return { id };
+  });
+}
