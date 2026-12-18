@@ -7,7 +7,7 @@ import { getPartners } from "@/lib/dashboard/getPartners";
 export const dynamic = "force-dynamic";
 
 export default async function PartnersPage() {
-  await requireAdminArea("departures");
+  const { role } = await requireAdminArea("departures");
   const partners = await getPartners();
   return (
     <div className="mx-auto max-w-[1300px]">
@@ -16,7 +16,7 @@ export default async function PartnersPage() {
         title="Partners"
         description="Guides, transport, stays and attractions we work with, from first call to approved."
       />
-      <PartnersBoard partners={partners} />
+      <PartnersBoard partners={partners} canDelete={role === "owner"} />
     </div>
   );
 }

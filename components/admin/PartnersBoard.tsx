@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
-  BedDouble, Briefcase, Bus, Compass, Globe, Handshake, Landmark, Mail, MapPin, Phone, Plus, Search, Sparkles, X,
+  BedDouble, Briefcase, Bus, Compass, Globe, Handshake, Landmark, Mail, MapPin, Phone, Plus, Search, Sparkles, Trash2, X,
   type LucideIcon,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { addPartner, updatePartner } from "@/app/actions/partners";
+import { addPartner, deletePartner, updatePartner } from "@/app/actions/partners";
 import { unwrapActionResult } from "@/lib/actions/result";
 import type { PartnerRecord } from "@/lib/dashboard/getPartners";
 import { whatsappDigits } from "@/lib/whatsapp";
@@ -67,7 +67,7 @@ function TypeAvatar({ type, size = "md" }: { type: string; size?: "md" | "lg" })
   );
 }
 
-export default function PartnersBoard({ partners }: { partners: PartnerRecord[] }) {
+export default function PartnersBoard({ partners, canDelete = false }: { partners: PartnerRecord[]; canDelete?: boolean }) {
   const counts = useMemo(() => {
     const out = { new: 0, contacted: 0, verifying: 0, approved: 0, declined: 0 } as Record<Status, number>;
     for (const p of partners) out[p.status] += 1;
@@ -199,7 +199,7 @@ export default function PartnersBoard({ partners }: { partners: PartnerRecord[] 
         )}
       </section>
 
-      {open && <Sheet onClose={close} title={displayName(open)} eyebrow={partnerTypeLabel(open.partnerType)}><PartnerDetail key={open.id} partner={open} /></Sheet>}
+      {open && <Sheet onClose={close} title={displayName(open)} eyebrow={partnerTypeLabel(open.partnerType)}><PartnerDetail key={open.id} partner={open} canDelete={canDelete} onDeleted={close} /></Sheet>}
       {adding && <Sheet onClose={close} title="Add a partner" eyebrow="For partners you found yourselves"><AddPartnerForm onDone={close} /></Sheet>}
     </div>
   );
@@ -246,7 +246,7 @@ function Sheet({ title, eyebrow, onClose, children }: { title: string; eyebrow: 
   );
 }
 
-function PartnerDetail({ partner }: { partner: PartnerRecord }) {
+function PartnerDetail({ partner, canDelete, onDeleted }: { partner: PartnerRecord; canDelete: boolean; onDeleted: () => void }) {
   const router = useRouter();
   const [status, setStatus] = useState<string>(partner.status);
   const [agreedRates, setAgreedRates] = useState(partner.agreedRates ?? "");
@@ -327,6 +327,8 @@ function PartnerDetail({ partner }: { partner: PartnerRecord }) {
           <Row label="Received">{formatDate(partner.createdAt)} · {partner.source === "website" ? "website form" : "added by team"}</Row>
         </dl>
       </section>
+
+      {canDelete && <DeletePartner partner={partner} onDeleted={onDeleted} />}
     </div>
   );
 }
@@ -414,5 +416,55 @@ function AddPartnerForm({ onDone }: { onDone: () => void }) {
         <button type="button" onClick={onDone} className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
       </div>
     </form>
+  );
+}
+
+/** Owner only. Permanent: the record is removed; the audit log keeps who deleted it and when. */
+function DeletePartner({ partner, onDeleted }: { partner: PartnerRecord; onDeleted: () => void }) {
+  const router = useRouter();
+  const name = displayName(partner);
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const normalise = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+  const matches = normalise(typed) === normalise(name);
+
+  async function remove() {
+    setBusy(true);
+    setError("");
+    try {
+      unwrapActionResult(await deletePartner(partner.id, typed));
+      onDeleted();
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="rounded-2xl border border-red-200 bg-white p-4 sm:p-5">
+      <h3 className="text-sm font-semibold text-slate-900">Delete partner</h3>
+      <p className="mt-1 text-sm text-slate-500">Permanently removes {name} and everything saved about them: contact details, rates and notes. This can&apos;t be undone. To keep them on file but stop working with them, set the stage to Declined instead.</p>
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-sm font-medium text-red-700 transition-colors hover:bg-red-50">
+          <Trash2 className="h-4 w-4" aria-hidden="true" />Delete permanently…
+        </button>
+      ) : (
+        <div className="mt-3 space-y-3 rounded-xl bg-red-50 p-3">
+          <label className="block text-sm text-red-900">Type <span className="font-semibold">{name}</span> to confirm
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus autoComplete="off" className={inputClass + " border-red-200 focus:border-red-500 focus:ring-red-100"} />
+          </label>
+          {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={remove} disabled={!matches || busy} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50">
+              <Trash2 className="h-4 w-4" aria-hidden="true" />{busy ? "Deleting…" : "Delete forever"}
+            </button>
+            <button type="button" onClick={() => { setOpen(false); setTyped(""); setError(""); }} className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-white">Cancel</button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
