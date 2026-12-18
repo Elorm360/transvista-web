@@ -22,7 +22,7 @@ export default async function AdminLayout({
 }>) {
   const { user, access } = await getAdminSession();
 
-  const [{ unreadCount }, profile, counts] = await Promise.all([
+  const [{ unreadCount, notifications }, profile, counts] = await Promise.all([
     getAdminNotifications(user.id, access.areas, { limit: 150 }),
     getMyProfile(user.id),
     getSidebarCounts(access.areas, access.memberId ?? null),
@@ -33,6 +33,7 @@ export default async function AdminLayout({
       roleLabel={access.roleLabel}
       areas={access.areas}
       unreadCount={unreadCount}
+      latestNotifications={notifications.slice(0, 8)}
       counts={counts}
       me={{ name: profile?.fullName ?? user.email ?? "Team member", avatarPath: profile?.avatarPath ?? null }}
       theme={profile?.theme ?? "system"}

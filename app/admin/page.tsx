@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ClipboardList, CreditCard, Users, ChevronRight, CircleAlert, UserRoundPlus, BellRing,
@@ -12,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdminArea } from "@/lib/auth/requireAdminArea";
 import { loadTravelRequests, type TravelRequestRecord } from "@/lib/dashboard/getTravelRequests";
 import YourAccessCard from "@/components/admin/YourAccessCard";
+import DestinationSlideshow, { type Slide } from "@/components/admin/DestinationSlideshow";
 import { isOverdue } from "@/lib/tasks/shared";
 import { attentionReasons, balanceDue, bookingTotals, RESPONSE_WINDOW_MS } from "@/lib/admin/bookingHealth";
 import { familyStatusLabel } from "@/lib/family/config";
@@ -24,17 +24,22 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { d
 const longDate = (isoDay: string) => new Date(`${isoDay}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: TZ });
 
 type Trip = { slug: string; title: string; region: string | null; start_date: string; capacity: number | null; image_path: string | null; image_alt: string | null; status: string };
-type LeadRow = { id: number; full_name: string; interest: string | null; status: string; unsubscribed_at: string | null; created_at: string };
+type LeadRow = { id: string; full_name: string; interest: string | null; status: string; unsubscribed_at: string | null; created_at: string };
 type ActivityRow = { id: number; created_at: string; actor_name: string | null; summary: string };
 type TodoItem = { key: string; title: string; detail: string; href: string; icon: LucideIcon; tone: "red" | "orange" | "blue" | "slate" };
 
-/** A photo for the trip card: the trip's own, else one of our own photos of that region. */
-function tripPhoto(trip: Trip | null) {
-  if (trip?.image_path) return trip.image_path;
-  const region = (trip?.region ?? "").toLowerCase();
-  if (region.includes("volta")) return "/images/places/volta-highlands.jpg";
-  if (region.includes("central")) return "/images/experiences/kakum-canopy-walk-original.jpg";
-  return "/images/hero/hero-2.jpg";
+/** Our own destination photos for the trip card, the trip's own photo first. */
+const DESTINATION_SLIDES: Slide[] = [
+  { src: "/images/experiences/kakum-canopy-walk-original.jpg", caption: "Kakum canopy walk, Central Region" },
+  { src: "/images/experiences/cape-coast-heritage-original.jpg", caption: "Cape Coast Castle, Central Region" },
+  { src: "/images/places/mount-afadjato.jpg", caption: "Mount Afadjato, Volta Region" },
+  { src: "/images/places/adomi-bridge.jpg", caption: "Adomi Bridge, Akosombo", position: "50% 45%" },
+  { src: "/images/places/volta-highlands.jpg", caption: "Volta highlands", position: "50% 30%" },
+  { src: "/images/experiences/volta-nature-adventure-original.jpg", caption: "Volta nature trails" },
+];
+function tripSlides(trip: Trip | null): Slide[] {
+  if (!trip?.image_path) return DESTINATION_SLIDES;
+  return [{ src: trip.image_path, caption: trip.image_alt || trip.title }, ...DESTINATION_SLIDES.filter((s) => s.src !== trip.image_path)];
 }
 
 /** One to-do per reason a booking needs attention (rules live in lib/admin/bookingHealth). */
@@ -259,11 +264,8 @@ function TripBanner({ trip, upcoming, booked, today, canPublish }: { trip: Trip 
   const fill = trip?.capacity && upcoming ? Math.min(100, Math.round((booked / trip.capacity) * 100)) : null;
 
   return <section aria-label={upcoming ? "Next trip" : "Trips"} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <div className="grid md:grid-cols-[minmax(0,320px)_1fr]">
-      <div className="relative h-40 md:h-auto md:min-h-[176px]">
-        <Image src={tripPhoto(trip)} alt={trip?.image_alt || trip?.title || "Ghana landscape"} fill sizes="(max-width: 768px) 100vw, 320px" className="object-cover" priority />
-        {daysToGo !== null && <span className="absolute left-3 top-3 rounded-full bg-[#0f1736]/85 px-3 py-1 text-xs font-semibold text-white">{daysToGo === 0 ? "Today" : daysToGo === 1 ? "Tomorrow" : `In ${daysToGo} days`}</span>}
-      </div>
+    <div className="grid md:grid-cols-[minmax(0,380px)_1fr]">
+      <DestinationSlideshow slides={tripSlides(trip)} badge={daysToGo === null ? null : daysToGo === 0 ? "Today" : daysToGo === 1 ? "Tomorrow" : `In ${daysToGo} days`} />
       <div className="flex flex-col justify-between gap-5 p-5 sm:p-6">
         {upcoming && trip ? <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-orange-700">Next trip</p>
