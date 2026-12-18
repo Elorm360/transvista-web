@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import type { PartnerPricing } from "@/lib/partners/pricing";
 
 export type PartnerRecord = {
   id: string;
@@ -15,6 +16,7 @@ export type PartnerRecord = {
   description: string | null;
   links: string | null;
   details: Record<string, string>;
+  pricing: PartnerPricing | null;
   source: "website" | "outreach";
   status: "new" | "contacted" | "verifying" | "approved" | "declined";
   agreedRates: string | null;
@@ -29,7 +31,7 @@ export async function getPartners(): Promise<PartnerRecord[]> {
   const { data, error } = await (await createClient())
     .from("partner_applications")
     .select(
-      "id, reference, partner_type, business_name, contact_name, email, phone, region, town, description, links, details, source, status, agreed_rates, notes, status_changed_at, created_at, updated_at",
+      "id, reference, partner_type, business_name, contact_name, email, phone, region, town, description, links, details, pricing, source, status, agreed_rates, notes, status_changed_at, created_at, updated_at",
     )
     .order("created_at", { ascending: false })
     .limit(500);
@@ -50,6 +52,7 @@ export async function getPartners(): Promise<PartnerRecord[]> {
     description: row.description,
     links: row.links,
     details: (row.details ?? {}) as Record<string, string>,
+    pricing: (row.pricing ?? null) as PartnerPricing | null,
     source: row.source,
     status: row.status,
     agreedRates: row.agreed_rates,

@@ -14,6 +14,8 @@ import {
   type PartnerType,
 } from "@/lib/partners/config";
 import { cn } from "@/lib/utils";
+import { emptyPricing, type PartnerPricing } from "@/lib/partners/pricing";
+import { PricingEditor } from "@/components/partners/PricingEditor";
 
 const fieldClass =
   "mt-2 h-[52px] w-full rounded-xl border border-border bg-white px-4 text-base text-brand-blue-600 outline-none transition placeholder:text-slate-500 focus:border-sunrise focus:ring-[3px] focus:ring-sunrise/40";
@@ -23,6 +25,9 @@ const areaClass =
 export function PartnerApplicationForm({ initialType = "" }: { initialType?: string }) {
   const [partnerType, setPartnerType] = useState<PartnerType | "">(
     partnerTypes.some((t) => t.value === initialType) ? (initialType as PartnerType) : "",
+  );
+  const [pricing, setPricing] = useState<PartnerPricing | null>(() =>
+    partnerTypes.some((t) => t.value === initialType) ? emptyPricing(initialType as PartnerType) : null,
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -58,6 +63,7 @@ export function PartnerApplicationForm({ initialType = "" }: { initialType?: str
         description: String(form.get("description") || ""),
         links: String(form.get("links") || ""),
         details,
+        pricing,
         consent: form.get("consent") === "yes",
         website: String(form.get("website") || ""),
       });
@@ -117,7 +123,10 @@ export function PartnerApplicationForm({ initialType = "" }: { initialType?: str
                   name="partnerType"
                   value={type.value}
                   checked={partnerType === type.value}
-                  onChange={() => setPartnerType(type.value)}
+                  onChange={() => {
+                    setPartnerType(type.value);
+                    setPricing(emptyPricing(type.value));
+                  }}
                   className="mt-1 h-4 w-4 accent-brand-orange-600"
                 />
                 <span>
@@ -192,6 +201,16 @@ export function PartnerApplicationForm({ initialType = "" }: { initialType?: str
         <Field label="Website, Facebook, Instagram or Google Maps link (optional)">
           <input name="links" className={fieldClass} placeholder="https://" />
         </Field>
+      </Section>
+
+      <Section number="4" title="Your prices">
+        {partnerType && pricing ? (
+          <PricingEditor type={partnerType} value={pricing} onChange={setPricing} />
+        ) : (
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm leading-6 text-slate-600">
+            Choose your partner type above to see the price list for you.
+          </p>
+        )}
       </Section>
 
       <div className="rounded-[28px] border border-slate-200 bg-white p-6 sm:p-8">
