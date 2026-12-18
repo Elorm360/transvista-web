@@ -10,11 +10,11 @@ export default async function PartnersPage() {
   await requireAdminArea("departures");
   const partners = await getPartners();
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1300px]">
       <PageHeader
         icon={Handshake}
         title="Partners"
-        description="Guides, transport, stays, attractions and operators: applications from /partners and partners the team adds."
+        description="Guides, transport, stays and attractions we work with, from first call to approved."
       />
       <PartnersBoard partners={partners} />
     </div>
