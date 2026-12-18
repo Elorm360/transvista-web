@@ -1,6 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { AdminRole } from "@/lib/auth/permissions";
+import { resolveAdminAccess } from "@/lib/auth/access";
 
 export type { AdminRole, AdminArea } from "@/lib/auth/permissions";
 export { canAccess, formatAdminRole } from "@/lib/auth/permissions";
@@ -44,11 +45,19 @@ export async function isAdmin(
 }
 
 /**
- * Check whether the user is the TransVista owner.
+ * Check whether the signed-in user is the TransVista owner, with two-step
+ * sign-in completed when they have it set up. Owner actions (inviting,
+ * removing or resetting team members) must never run on a password-only
+ * session.
  */
 export async function isOwner(
   user: Pick<User, "id"> | null,
 ): Promise<boolean> {
-  const role = await roleFor(user);
-  return role === "owner";
+  if (!user?.id) return false;
+  const result = await resolveAdminAccess();
+  return (
+    result.status === "ok" &&
+    result.access.user.id === user.id &&
+    result.access.role === "owner"
+  );
 }
