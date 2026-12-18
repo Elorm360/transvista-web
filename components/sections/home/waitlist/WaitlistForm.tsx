@@ -268,6 +268,13 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
             {errors.interest && (
               <p className="mt-1 text-sm text-red-300">{errors.interest}</p>
             )}
+            <p className="mt-3 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm leading-6 text-ivory/90">
+              Ready to work with us?{" "}
+              <a href="/partners#apply" className="font-semibold text-sunrise underline underline-offset-2">
+                Send a full partner application
+              </a>{" "}
+              and we&apos;ll call you within 2 working days. This form just keeps you updated.
+            </p>
           </div>
         )}
 

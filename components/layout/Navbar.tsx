@@ -33,9 +33,9 @@ export function Navbar() {
             <Logo priority />
           </div>
 
-          <NavLinks className="hidden lg:flex" />
+          <NavLinks className="hidden xl:flex" />
 
-          <div className="hidden shrink-0 lg:block">
+          <div className="hidden shrink-0 xl:block">
             <PlanTripButton />
           </div>
 
@@ -43,7 +43,7 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             className={cn(
-              "inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-brand-blue-600 transition-colors duration-200 hover:border-brand-blue-600 lg:hidden",
+              "inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-brand-blue-600 transition-colors duration-200 hover:border-brand-blue-600 xl:hidden",
             )}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}

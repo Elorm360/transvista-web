@@ -24,6 +24,8 @@ type RequestReceivedEmailProps = {
   intro: string;
   details: Detail[];
   admin?: boolean;
+  /** "partner" swaps the booking wording for partner-application wording. */
+  variant?: "request" | "partner";
 };
 
 export default function RequestReceivedEmail({
@@ -33,10 +35,13 @@ export default function RequestReceivedEmail({
   intro,
   details,
   admin = false,
+  variant = "request",
 }: RequestReceivedEmailProps) {
+  const partner = variant === "partner";
+  const noun = partner ? "partner application" : "request";
   const preview = admin
-    ? `New TransVista request ${reference}`
-    : `We received your TransVista request ${reference}`;
+    ? `New TransVista ${noun} ${reference}`
+    : `We received your TransVista ${noun} ${reference}`;
 
   return (
     <Html>
@@ -50,7 +55,9 @@ export default function RequestReceivedEmail({
           <Text style={paragraph}>{intro}</Text>
 
           <Section style={referenceBox}>
-            <Text style={referenceLabel}>REQUEST REFERENCE</Text>
+            <Text style={referenceLabel}>
+              {partner ? "APPLICATION REFERENCE" : "REQUEST REFERENCE"}
+            </Text>
             <Text style={referenceValue}>{reference}</Text>
           </Section>
 
@@ -62,7 +69,31 @@ export default function RequestReceivedEmail({
             ))}
           </Section>
 
-          {!admin && (
+          {admin && partner && (
+            <Section style={buttonSection}>
+              <Button href="https://www.transvistaafrica.com/admin/partners" style={button}>
+                Open Partners in admin
+              </Button>
+            </Section>
+          )}
+
+          {!admin && partner && (
+            <>
+              <Text style={paragraph}>
+                Someone from our partnerships team will call or WhatsApp you
+                within 2 working days to talk through your services. Applying is
+                free, and TransVista will never ask you to pay to become a
+                partner.
+              </Text>
+              <Section style={buttonSection}>
+                <Button href="https://www.transvistaafrica.com/partners" style={button}>
+                  How partnering works
+                </Button>
+              </Section>
+            </>
+          )}
+
+          {!admin && !partner && (
             <>
               <Text style={paragraph}>
                 Our team will review the details and respond within 48 hours.
@@ -81,6 +112,7 @@ export default function RequestReceivedEmail({
           )}
 
           <Hr style={hr} />
+          {!partner && (
           <Text style={footer}>
             <Link
               href="https://transvistaafrica.com/policies/payment-booking-refunds"
@@ -89,6 +121,7 @@ export default function RequestReceivedEmail({
               Payment, Booking & Refund Policy
             </Link>
           </Text>
+          )}
           <Text style={footer}>
             Questions?{" "}
             <Link href="mailto:info@transvistaafrica.com" style={link}>
