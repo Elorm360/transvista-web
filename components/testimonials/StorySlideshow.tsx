@@ -54,7 +54,7 @@ export function ReviewCard({ story }: { story: StoryItem }) {
           <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-slate-900">
             <span>{story.name}</span>
             {story.verified && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                 <BadgeCheck aria-hidden="true" className="h-3.5 w-3.5" />
                 Verified traveller
               </span>
@@ -64,7 +64,7 @@ export function ReviewCard({ story }: { story: StoryItem }) {
             {[story.location, story.trip, story.date].filter(Boolean).join(" · ")}
           </p>
           {story.avatar && !story.image && (
-            <p className="mt-0.5 text-[11px] italic text-brand-orange-800">
+            <p className="mt-0.5 text-xs italic text-brand-orange-800">
               {(() => {
                 const a = ADINKRA_AVATARS.find((x) => x.id === story.avatar);
                 return a ? `${a.name} · ${a.meaning}` : null;

@@ -82,7 +82,7 @@ export default async function PartnersPage({ searchParams }: PartnersPageProps) 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <a
             href="#apply"
-            className="inline-flex h-12 items-center justify-center rounded-full bg-brand-orange-600 px-7 text-base font-semibold text-white transition hover:bg-brand-orange-700"
+            className="inline-flex h-12 items-center justify-center rounded-full bg-brand-orange-600 px-7 text-base font-semibold text-brand-blue-700 transition hover:bg-brand-orange-700"
           >
             Apply to partner
           </a>
@@ -110,7 +110,7 @@ export default async function PartnersPage({ searchParams }: PartnersPageProps) 
               >
                 <h3 className="text-lg font-semibold text-brand-blue-600">{type.label}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{type.blurb}</p>
-                <span className="mt-3 inline-block text-sm font-semibold text-brand-orange-700 group-hover:underline">
+                <span className="mt-3 inline-block text-sm font-semibold text-brand-orange-800 group-hover:underline">
                   Apply as {type.label.toLowerCase()} →
                 </span>
               </a>

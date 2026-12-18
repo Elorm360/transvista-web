@@ -154,7 +154,7 @@ export function ReviewForm() {
               type="button"
               onClick={() => setRating(n)}
               onMouseEnter={() => setHover(n)}
-              className="rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-500"
+              className="rounded-md p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-500"
               aria-label={`${n} star${n > 1 ? "s" : ""}`}
               aria-pressed={rating === n}
             >
@@ -228,8 +228,8 @@ export function ReviewForm() {
                 className={`flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-500 ${avatar === a.id ? "bg-white shadow-md ring-2 ring-brand-orange-500" : "hover:bg-white"}`}
               >
                 <AdinkraAvatar id={a.id} size={52} />
-                <span className="text-[11px] font-semibold leading-tight text-slate-800">{a.name}</span>
-                <span className="text-[10px] leading-tight text-slate-500">{a.meaning}</span>
+                <span className="text-xs font-semibold leading-tight text-slate-800">{a.name}</span>
+                <span className="text-xs leading-tight text-slate-600">{a.meaning}</span>
               </button>
             ))}
           </div>

@@ -10,6 +10,7 @@ import {
 } from "react-icons/si";
 import { FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import type { IconType } from "react-icons";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 import { footerContent, type SocialPlatformKey } from "@/content/footer";
 
@@ -90,12 +91,12 @@ export function Footer() {
               {footerContent.columns[0].heading}
             </h4>
 
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-3 space-y-0.5">
               {footerContent.columns[0].links.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href || "#"}
-                    className="rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-gold"
+                    className="inline-flex min-h-11 items-center rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-gold"
                   >
                     {link.label}
                   </a>
@@ -110,15 +111,13 @@ export function Footer() {
               Contact
             </h4>
 
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-3 space-y-0.5">
               <li>
                 <a
                   href={footerContent.contact.phoneHref}
-                  className="flex items-center gap-3 rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-gold"
+                  className="flex min-h-11 items-center gap-3 rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-gold"
                 >
-                  <span className="text-base" aria-hidden="true">
-                    &#9742;
-                  </span>
+                  <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {footerContent.contact.phone}
                 </a>
               </li>
@@ -128,7 +127,7 @@ export function Footer() {
                   href={footerContent.contact.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-whatsapp-light"
+                  className="flex min-h-11 items-center gap-3 rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-whatsapp-light"
                 >
                   <FaWhatsapp className="h-4 w-4" aria-hidden="true" />
                   WhatsApp support
@@ -138,19 +137,15 @@ export function Footer() {
               <li>
                 <a
                   href={footerContent.contact.emailHref}
-                  className="flex items-center gap-3 rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-gold"
+                  className="flex min-h-11 items-center gap-3 rounded-full text-sm text-ivory/85 transition-colors duration-200 ease-out hover:text-gold"
                 >
-                  <span className="text-base" aria-hidden="true">
-                    &#9993;
-                  </span>
+                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {footerContent.contact.email}
                 </a>
               </li>
 
-              <li className="flex items-center gap-3 text-sm text-ivory/85">
-                <span className="text-base" aria-hidden="true">
-                  &#128205;
-                </span>
+              <li className="flex min-h-11 items-center gap-3 text-sm text-ivory/85">
+                <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {footerContent.contact.location}
               </li>
             </ul>
@@ -196,13 +191,13 @@ export function Footer() {
 
         {/* ── Legal Links ── */}
         <div className="pb-8">
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <div className="flex flex-wrap gap-x-6">
             {footerContent.bottom.links.map((link) => (
               link.href && !link.comingSoon ? (
                 <a
                   key={link.label}
                   href={link.href}
-                  className="text-sm text-ivory/70 transition-colors hover:text-gold"
+                  className="inline-flex min-h-11 items-center text-sm text-ivory/70 transition-colors hover:text-gold"
                 >
                   {link.label}
                 </a>
