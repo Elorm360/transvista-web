@@ -91,7 +91,7 @@ export function FeaturedStoryRotator({
           ))}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Choose a traveller story">
+        <div className="mt-6 flex flex-wrap items-center" role="group" aria-label="Choose a traveller story">
           {stories.map((story, i) => (
             <button
               key={story.slug}
@@ -102,16 +102,21 @@ export function FeaturedStoryRotator({
               }}
               aria-label={`Show ${story.name}'s story`}
               aria-current={i === index}
-              className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-500 focus-visible:ring-offset-2 ${
-                i === index ? "w-8 bg-brand-orange-500" : "w-2.5 bg-slate-300 hover:bg-slate-400"
-              }`}
-            />
+              className="group flex h-11 w-10 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-500"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  i === index ? "w-8 bg-brand-orange-500" : "w-2.5 bg-slate-300 group-hover:bg-slate-400"
+                }`}
+              />
+            </button>
           ))}
         </div>
 
         <Link
           href="/stories"
-          className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue-800 underline-offset-4 hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-blue-800 underline-offset-4 hover:underline"
         >
           Read all traveller stories
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
