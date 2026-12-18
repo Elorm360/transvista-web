@@ -26,14 +26,18 @@ export default async function AdminMessagesPage() {
       phone: request.phone,
       kind: request.kind,
       summary: request.summary,
+      tripDate: request.tripDate,
+      isTest: request.isTest,
+      // What is still owed, when a price has been agreed.
+      balance: request.quotedAmount != null ? Math.max(0, request.quotedAmount - request.amountPaid) : null,
     }));
 
   return (
-    <div className="mx-auto max-w-[1500px]">
+    <div className="mx-auto max-w-6xl">
       <PageHeader
         icon={MessageSquareText}
         title="Messages"
-        description="Send booking, payment and pickup updates to travellers by SMS."
+        description="Text travellers about their booking, payment or pickup."
       />
       <SmsMessagingPanel
         contacts={contacts}
