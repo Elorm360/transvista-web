@@ -10,6 +10,8 @@ export interface TeamMember {
   avatarPath: string | null;
   customRoleKey: string | null;
   createdAt: string;
+  /** Null until they first sign in after accepting the invitation. */
+  firstSignedInAt: string | null;
 }
 
 /**
@@ -24,7 +26,7 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
   const { data, error } = await supabase
     .from("admin_team_members")
     .select(
-      "id, user_id, full_name, email, role, status, avatar_path, custom_role_key, created_at",
+      "id, user_id, full_name, email, role, status, avatar_path, custom_role_key, created_at, first_signed_in_at",
     )
     // Permanently deleted members are kept only as an anonymous history label.
     .neq("status", "removed")
@@ -46,5 +48,6 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
     avatarPath: row.avatar_path ?? null,
     customRoleKey: row.custom_role_key ?? null,
     createdAt: row.created_at,
+    firstSignedInAt: row.first_signed_in_at ?? null,
   }));
 }

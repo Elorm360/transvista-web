@@ -14,18 +14,18 @@ export default function TeamOnboardingGuide({ roles }: { roles: CustomRole[] }) 
   const label = (area: string) => GRANTABLE_AREAS.find((item) => item.area === area)?.label ?? area;
 
   return (
-    <section className="rounded-xl border border-brand-blue-100 bg-white p-6">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex items-start gap-3">
         <div className="rounded-xl bg-brand-blue-50 p-2.5"><BookOpen className="h-5 w-5 text-brand-blue-700" /></div>
         <div>
-          <h2 className="font-bold text-slate-950">Onboarding your team</h2>
+          <h2 className="text-base font-semibold text-slate-900">Onboarding your team</h2>
           <p className="mt-1 text-sm text-slate-600">Four steps to bring a team lead in with exactly the access their job needs.</p>
         </div>
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {steps.map(({ icon: Icon, title, text }) => (
-          <div key={title} className="rounded-xl bg-slate-50 p-4">
+          <div key={title} className="rounded-2xl bg-slate-50 p-4">
             <Icon className="h-5 w-5 text-slate-600" />
             <h3 className="mt-3 text-sm font-bold text-slate-900">{title}</h3>
             <p className="mt-1 text-sm leading-6 text-slate-600">{text}</p>
@@ -59,7 +59,7 @@ export default function TeamOnboardingGuide({ roles }: { roles: CustomRole[] }) 
       </div>
 
       <p className="mt-4 text-xs leading-5 text-slate-500">
-        Every payment, correction, role change and team change is recorded in the Audit log, which only the Super Admin can see. Change what a role can open under Roles above.
+        Every payment, correction, role change and team change is recorded in the Audit log, which only the Super Admin can see. Change what a role can open on the Roles tab.
       </p>
     </section>
   );
