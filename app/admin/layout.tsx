@@ -2,6 +2,7 @@ import { getAdminSession } from "@/lib/auth/requireAdminArea";
 import AdminShell from "@/components/admin/AdminShell";
 import { getAdminNotifications } from "@/lib/dashboard/getAdminNotifications";
 import { getMyProfile } from "@/lib/dashboard/getMyProfile";
+import { getSidebarCounts } from "@/lib/dashboard/getSidebarCounts";
 
 /**
  * Admin layout (server component)
@@ -21,9 +22,10 @@ export default async function AdminLayout({
 }>) {
   const { user, access } = await getAdminSession();
 
-  const [{ unreadCount }, profile] = await Promise.all([
+  const [{ unreadCount }, profile, counts] = await Promise.all([
     getAdminNotifications(user.id, access.areas, { limit: 150 }),
     getMyProfile(user.id),
+    getSidebarCounts(access.areas, access.memberId ?? null),
   ]);
 
   return (
@@ -31,6 +33,7 @@ export default async function AdminLayout({
       roleLabel={access.roleLabel}
       areas={access.areas}
       unreadCount={unreadCount}
+      counts={counts}
       me={{ name: profile?.fullName ?? user.email ?? "Team member", avatarPath: profile?.avatarPath ?? null }}
       theme={profile?.theme ?? "system"}
     >

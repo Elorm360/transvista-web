@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, ClipboardList, CreditCard, MessageSquareText, CalendarDays, CalendarPlus,
-  Users, Star, MessageSquareHeart, BarChart3, Settings, Menu, X, LogOut, Bell, Compass, ChevronRight,
+  Users, Star, MessageSquareHeart, BarChart3, Settings, Menu, X, LogOut, Bell, ChevronRight,
   type LucideIcon,
   Sun, Moon, Monitor, ScrollText, ListChecks, Stamp, Activity, Car, FlaskConical, Handshake,
 } from "lucide-react";
@@ -90,7 +90,7 @@ function breadcrumbFor(pathname: string): { section: string | null; label: strin
   return extra?.[1] ?? { section: null, label: "Admin" };
 }
 
-export default function AdminShell({ roleLabel, areas, children, unreadCount = 0, me, theme: savedTheme = "system" }: Readonly<{ roleLabel: string; areas: AdminArea[]; children: React.ReactNode; unreadCount?: number; me: { name: string; avatarPath: string | null }; theme?: AdminTheme }>) {
+export default function AdminShell({ roleLabel, areas, children, unreadCount = 0, me, theme: savedTheme = "system", counts = {} }: Readonly<{ roleLabel: string; areas: AdminArea[]; children: React.ReactNode; unreadCount?: number; me: { name: string; avatarPath: string | null }; theme?: AdminTheme; /** Waiting-work counts shown beside sidebar links, keyed by link (e.g. "/admin/partners"). */ counts?: Record<string, number> }>) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const crumb = breadcrumbFor(pathname);
@@ -142,7 +142,15 @@ export default function AdminShell({ roleLabel, areas, children, unreadCount = 0
       >
         {active && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-orange-500" />}
         <Icon aria-hidden="true" className={`h-[18px] w-[18px] shrink-0 ${active ? "text-brand-orange-400" : "text-brand-blue-200/60 group-hover:text-white"}`} />
-        {item.label}
+        <span className="flex-1">{item.label}</span>
+        {(counts[item.href] ?? 0) > 0 && (
+          <span
+            className="min-w-5 rounded-full bg-brand-orange-500/90 px-1.5 text-center text-[11px] font-semibold leading-5 text-brand-blue-950"
+            aria-label={`${counts[item.href]} waiting`}
+          >
+            {counts[item.href]! > 99 ? "99+" : counts[item.href]}
+          </span>
+        )}
       </Link>
     );
   };
@@ -159,14 +167,11 @@ export default function AdminShell({ roleLabel, areas, children, unreadCount = 0
         aria-label="Admin navigation"
       >
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
-          <Link href="/admin" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-orange-600 text-brand-blue-700">
-              <Compass className="h-[18px] w-[18px]" aria-hidden="true" />
-            </span>
-            <span className="leading-tight">
-              <span className="block text-sm font-bold tracking-tight">TransVista</span>
-              <span className="block text-xs text-brand-blue-200/60">Admin</span>
-            </span>
+          <Link href="/admin" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3" aria-label="TransVista Africa admin home">
+            {/* The real brand logo (reversed for the dark sidebar), not a stand-in icon. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/transvista-logo-horizontal-reversed.svg" alt="" width={153} height={32} className="h-8 w-auto" />
+            <span className="rounded-md border border-white/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-blue-100/70">Admin</span>
           </Link>
           <button type="button" onClick={() => setSidebarOpen(false)} className="rounded-lg p-2 text-brand-blue-100/70 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close navigation">
             <X className="h-5 w-5" />
