@@ -586,6 +586,10 @@ body {
 .admin-theme[data-theme="dark"] .bg-slate-700, .admin-theme[data-theme="dark"] .hover\:bg-slate-700:hover { background-color: #334360; }
 .admin-theme[data-theme="dark"] .bg-slate-800, .admin-theme[data-theme="dark"] .hover\:bg-slate-800:hover { background-color: #2a3956; }
 .admin-theme[data-theme="dark"] .bg-slate-900, .admin-theme[data-theme="dark"] .hover\:bg-slate-900:hover { background-color: #24324d; }
+/* Filter pills (rounded buttons): in dark mode the off state needs an outline to stand out from the card, and the on state needs to read clearly as selected. */
+.admin-theme[data-theme="dark"] button.rounded-full.bg-slate-100 { background-color: #1a2540; box-shadow: inset 0 0 0 1px #2d3c5c; }
+.admin-theme[data-theme="dark"] button.rounded-full.bg-slate-100:hover { background-color: #24324d; }
+.admin-theme[data-theme="dark"] button.rounded-full.bg-slate-900 { background-color: #3f67d6; box-shadow: none; color: #ffffff; }
 .admin-theme[data-theme="dark"] .bg-slate-950, .admin-theme[data-theme="dark"] .hover\:bg-slate-950:hover { background-color: #1e2a42; }
 .admin-theme[data-theme="dark"] .bg-emerald-600, .admin-theme[data-theme="dark"] .hover\:bg-emerald-600:hover { background-color: #0f9f6e; }
 .admin-theme[data-theme="dark"] .bg-emerald-700, .admin-theme[data-theme="dark"] .hover\:bg-emerald-700:hover { background-color: #0c8a5f; }
