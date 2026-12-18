@@ -36,7 +36,7 @@ export default async function AdminAnalyticsPage({
   // Money tables follow the Payments permission.
   const canSeeMoney = access.areas.includes("payments");
   const params = await searchParams;
-  const selectedRange = rangeOptions.find((option) => option.value === params.range) ?? rangeOptions[1];
+  const selectedRange = rangeOptions.find((option) => option.value === params.range) ?? rangeOptions[3]; // default: 12 months, so quiet weeks between trips still show history
   const days = selectedRange.days;
 
   const [business, growthData, countries, interests, kpis] = await Promise.all([

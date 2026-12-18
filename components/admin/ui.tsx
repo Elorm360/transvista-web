@@ -91,18 +91,18 @@ export function StatCard({
   const body = (
     <>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-slate-500">{label}</p>
+        <p className="text-sm font-semibold text-slate-600">{label}</p>
         {Icon && (
           <span className={cn("flex h-8 w-8 items-center justify-center rounded-lg", toneStyles[tone])}>
             <Icon className="h-4 w-4" aria-hidden="true" />
           </span>
         )}
       </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      <p className="mt-3 text-[28px] font-semibold leading-none tracking-tight text-slate-900 tabular-nums">{value}</p>
+      {hint && <p className="mt-2 text-xs text-slate-500">{hint}</p>}
     </>
   );
-  const className = "block rounded-xl border border-slate-200 bg-white p-4 shadow-sm";
+  const className = "block rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
   return href ? (
     <Link href={href} className={cn(className, "transition-colors hover:border-slate-300 hover:bg-slate-50")}>
       {body}
@@ -159,9 +159,9 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="px-6 py-12 text-center">
+    <div className="px-6 py-8 text-center">
       {Icon && (
-        <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+        <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-brand-orange-50 text-brand-orange-700">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
       )}

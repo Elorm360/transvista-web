@@ -1,108 +1,116 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import {
-  Bell, CalendarDays, Check, CheckCheck, ChevronRight, CreditCard,
-  FileText, Users, UserRound, CircleDot,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, CheckCheck, BellOff, UserRound } from "lucide-react";
 import type { AdminNotification } from "@/lib/dashboard/getAdminNotifications";
-import {
-  markAllNotificationsRead,
-  markNotificationRead,
-} from "@/app/actions/admin-notifications";
+import { markAllNotificationsRead, markNotificationRead } from "@/app/actions/admin-notifications";
+import { dayGroup, NotificationIcon, notificationCategories, timeAgo } from "@/components/admin/notificationStyles";
 
-type Filter = "all" | "unread";
+type Filter = "all" | "unread" | AdminNotification["category"];
+const GROUPS = ["Today", "Yesterday", "This week", "Earlier"] as const;
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric", month: "short", year: "numeric",
-    hour: "numeric", minute: "2-digit", timeZone: "Africa/Accra",
-  }).format(new Date(value));
-}
-
-export default function NotificationList({
-  notifications,
-  unreadCount,
-}: {
-  notifications: AdminNotification[];
-  unreadCount: number;
-}) {
+export default function NotificationList({ notifications, unreadCount }: { notifications: AdminNotification[]; unreadCount: number }) {
   const [filter, setFilter] = useState<Filter>("all");
-  const visible = useMemo(
-    () => filter === "unread" ? notifications.filter((item) => !item.read) : notifications,
-    [filter, notifications],
-  );
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
 
-  const categoryIcon = (category: AdminNotification["category"]) => {
-    if (category === "payment") return CreditCard;
-    if (category === "community") return Users;
-    if (category === "booking") return CalendarDays;
-    return FileText;
+  // Only offer a type filter when there's something of that type.
+  const filters = useMemo(() => {
+    const present = new Set(notifications.map((n) => n.category));
+    return [
+      { value: "all" as Filter, label: "All", count: notifications.length },
+      { value: "unread" as Filter, label: "Unread", count: unreadCount },
+      ...(Object.keys(notificationCategories) as Array<AdminNotification["category"]>)
+        .filter((c) => present.has(c))
+        .map((c) => ({ value: c as Filter, label: notificationCategories[c].label, count: notifications.filter((n) => n.category === c).length })),
+    ];
+  }, [notifications, unreadCount]);
+
+  const visible = notifications.filter((n) => filter === "all" ? true : filter === "unread" ? !n.read : n.category === filter);
+  const grouped = GROUPS.map((group) => ({ group, items: visible.filter((n) => dayGroup(n.createdAt) === group) })).filter((g) => g.items.length);
+
+  const markRead = (item: AdminNotification) => {
+    if (item.read) return;
+    const data = new FormData();
+    data.set("notificationKey", item.key);
+    startTransition(async () => { await markNotificationRead(data); router.refresh(); });
   };
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.025]">
-      <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-orange-50 text-brand-orange-800"><Bell className="h-[18px] w-[18px]" /></span>
-            <div><h2 className="text-sm font-bold text-slate-950">Your notifications</h2><p className="mt-0.5 text-xs text-slate-500">{unreadCount} unread · Last 30 days</p></div>
-          </div>
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter notifications">
+          {filters.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              role="tab"
+              aria-selected={filter === f.value}
+              onClick={() => setFilter(f.value)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+                filter === f.value ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+              }`}
+            >
+              {f.label}
+              <span className={`text-xs tabular-nums ${filter === f.value ? "text-white/70" : "text-slate-400"}`}>{f.count}</span>
+            </button>
+          ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
-            <button type="button" onClick={() => setFilter("all")} aria-pressed={filter === "all"} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${filter === "all" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>All</button>
-            <button type="button" onClick={() => setFilter("unread")} aria-pressed={filter === "unread"} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${filter === "unread" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>Unread</button>
-          </div>
-          {unreadCount > 0 && <form action={markAllNotificationsRead}><button type="submit" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-brand-blue-200 hover:bg-brand-blue-50 hover:text-brand-blue-600"><CheckCheck className="h-4 w-4" /> Mark all read</button></form>}
-        </div>
+        {unreadCount > 0 && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => startTransition(async () => { await markAllNotificationsRead(); router.refresh(); })}
+            className="inline-flex items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+          >
+            <CheckCheck className="h-4 w-4" aria-hidden="true" />Mark all as read
+          </button>
+        )}
       </div>
 
-      {visible.length ? (
-        <div className="divide-y divide-slate-100">
-          {visible.map((item) => {
-            const Icon = categoryIcon(item.category);
-            return (
-              <article key={item.key} className={`flex gap-3 px-5 py-4 transition hover:bg-slate-50/70 sm:gap-4 sm:px-6 ${item.read ? "bg-white" : "bg-canvas"}`}>
-                <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.category === "payment" ? "bg-emerald-50 text-emerald-700" : item.category === "community" ? "bg-violet-50 text-violet-700" : item.category === "booking" ? "bg-brand-blue-50 text-brand-blue-600" : "bg-brand-orange-50 text-brand-orange-800"}`}><Icon className="h-[18px] w-[18px]" /></span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className={`text-sm ${item.read ? "font-semibold text-slate-700" : "font-bold text-slate-950"}`}>{item.title}</p>
-                    {!item.read && <span className="h-2 w-2 rounded-full bg-brand-orange-600" aria-label="Unread" />}
-                  </div>
-                  <p className="mt-1 text-xs leading-6 text-slate-600">{item.description}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-                    <span>{formatDate(item.createdAt)}</span>
-                    {item.actor && <span className="inline-flex items-center gap-1"><UserRound className="h-3 w-3" /> {item.actor}</span>}
-                    <span className="capitalize">{item.category}</span>
-                  </div>
-                </div>
-                <div className="flex shrink-0 flex-col items-end justify-center gap-2">
-                  <Link
-                    href={item.href}
-                    onClick={() => {
-                      // Opening a notification counts as reading it.
-                      if (item.read) return;
-                      const data = new FormData();
-                      data.set("notificationKey", item.key);
-                      void markNotificationRead(data);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-brand-blue-600 transition hover:bg-brand-blue-50">Open <ChevronRight className="h-3.5 w-3.5" /></Link>
-                  {!item.read && <form action={markNotificationRead}><input type="hidden" name="notificationKey" value={item.key} /><button type="submit" aria-label={`Mark ${item.title} as read`} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><Check className="h-3 w-3" /> Read</button></form>}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="px-6 py-16 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><CircleDot className="h-5 w-5" /></span>
-          <p className="mt-4 text-sm font-bold text-slate-800">{filter === "unread" ? "You’re all caught up" : "No notifications yet"}</p>
-          <p className="mt-1 text-xs text-slate-400">{filter === "unread" ? "You have read all recent notifications." : "New booking, payment and team activity will appear here."}</p>
+      {grouped.length ? grouped.map(({ group, items }) => (
+        <section key={group} aria-label={group}>
+          <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">{group}</h2>
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            {items.map((item) => (
+              <li key={item.key} className={`group relative flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50 sm:px-5 ${item.read ? "" : "bg-brand-orange-50/40"}`}>
+                <NotificationIcon category={item.category} />
+                <Link href={item.href} onClick={() => markRead(item)} className="min-w-0 flex-1 after:absolute after:inset-0 after:content-['']">
+                  <span className="flex items-center gap-2">
+                    <span className={`text-sm ${item.read ? "font-medium text-slate-700" : "font-semibold text-slate-900"}`}>{item.title}</span>
+                    {!item.read && <span className="h-1.5 w-1.5 rounded-full bg-brand-orange-600" aria-label="Unread" />}
+                  </span>
+                  <span className="mt-0.5 block text-sm leading-6 text-slate-500">{item.description}</span>
+                  <span className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-slate-400">
+                    <span>{timeAgo(item.createdAt)}</span>
+                    {item.actor && <span className="inline-flex items-center gap-1"><UserRound className="h-3 w-3" aria-hidden="true" />{item.actor}</span>}
+                  </span>
+                </Link>
+                {!item.read && (
+                  <button
+                    type="button"
+                    onClick={() => markRead(item)}
+                    title="Mark as read"
+                    aria-label={`Mark "${item.title}" as read`}
+                    className="relative z-10 rounded-full p-2 text-slate-400 opacity-100 transition hover:bg-white hover:text-slate-800 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  >
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )) : (
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
+          <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400"><BellOff className="h-5 w-5" aria-hidden="true" /></span>
+          <p className="mt-3 text-sm font-semibold text-slate-800">{filter === "unread" ? "You're all caught up" : "Nothing here"}</p>
+          <p className="mt-1 text-sm text-slate-500">{filter === "unread" ? "Every recent notice has been read." : "New bookings, payments, sign-ups and team activity show up here."}</p>
         </div>
       )}
-      <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-3 sm:px-6"><p className="text-xs text-slate-400">Notifications are generated from real TransVista records. Read status is private to your team account.</p></div>
-    </section>
+      <p className="px-1 text-xs text-slate-400">Shows the last 30 days. Read status is private to your account.</p>
+    </div>
   );
 }

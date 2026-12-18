@@ -9,7 +9,7 @@ export type AdminNotification = {
   title: string;
   description: string;
   href: string;
-  category: "booking" | "payment" | "community" | "team";
+  category: "booking" | "payment" | "community" | "partner" | "team";
   createdAt: string;
   actor: string | null;
   read: boolean;
@@ -38,8 +38,9 @@ export async function getAdminNotifications(
   const limit = Math.min(Math.max(options.limit ?? 100, 1), 150);
   const canSeeRequests = areas.includes("requests");
   const canSeeCommunity = areas.includes("community");
+  const canSeePartners = areas.includes("departures");
 
-  const [packagesResult, tripsResult, activityResult, leadsResult, operatorsResult, selfResult] =
+  const [packagesResult, tripsResult, activityResult, leadsResult, operatorsResult, selfResult, partnersResult] =
     await Promise.all([
       canSeeRequests
         ? supabase.from("package_reservations")
@@ -68,6 +69,13 @@ export async function getAdminNotifications(
         : Promise.resolve({ data: [], error: null }),
       // The viewer's own team id, so their own actions don't count as new.
       supabase.from("admin_team_members").select("id").eq("user_id", userId).maybeSingle(),
+      // Partner sign-ups from the website (outreach partners the team adds itself don't ring the bell).
+      canSeePartners
+        ? supabase.from("partner_applications")
+            .select("id,business_name,contact_name,partner_type,reference,created_at")
+            .eq("source", "website").gte("created_at", cutoff)
+            .order("created_at", { ascending: false }).limit(50)
+        : Promise.resolve({ data: [], error: null }),
     ]);
   const selfMemberId: string | null = selfResult.data?.id ?? null;
 
@@ -76,6 +84,7 @@ export async function getAdminNotifications(
     ["trip requests", tripsResult],
     ["team activity", activityResult],
     ["community sign-ups", leadsResult],
+    ["partner applications", partnersResult],
   ] as const) {
     if (result.error) console.error(`[getAdminNotifications] ${label}:`, result.error);
   }
@@ -135,7 +144,7 @@ export async function getAdminNotifications(
       title,
       description: `${row.reference} · ${row.summary.replace(/\\s+/g, " ").slice(0, 240)}`,
       href: isPayment ? "/admin/payments" : `/admin/requests?open=${row.request_kind}-${row.request_id}`,
-      category: isPayment ? "payment" : "team",
+      category: isPayment ? "payment" : "booking",
       createdAt: row.created_at,
       actor: actorNames.get(row.author_member_id) ?? "TransVista team",
       // You don't need to be notified about your own changes.
@@ -146,10 +155,23 @@ export async function getAdminNotifications(
   for (const row of leadsResult.data ?? []) {
     events.push({
       key: `lead:${row.id}`,
-      title: "New community sign-up",
+      title: "New Family member",
       description: `${row.full_name} · ${row.interest ?? "Community member"}`,
       href: "/admin/community",
       category: "community",
+      createdAt: row.created_at,
+      actor: null,
+      read: false,
+    });
+  }
+
+  for (const row of partnersResult.data ?? []) {
+    events.push({
+      key: `partner:${row.id}`,
+      title: "New partner application",
+      description: `${row.business_name || row.contact_name} · ${String(row.partner_type ?? "partner").replaceAll("_", " ")} · ${row.reference}`,
+      href: "/admin/partners",
+      category: "partner",
       createdAt: row.created_at,
       actor: null,
       read: false,

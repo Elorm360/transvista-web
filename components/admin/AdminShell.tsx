@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, ClipboardList, CreditCard, MessageSquareText, CalendarDays, CalendarPlus,
-  Users, Star, MessageSquareHeart, BarChart3, Settings, Menu, X, LogOut, Bell, Compass, ChevronRight,
+  Users, Star, MessageSquareHeart, BarChart3, Settings, Menu, X, LogOut, ChevronRight,
   type LucideIcon,
   Sun, Moon, Monitor, ScrollText, ListChecks, Stamp, Activity, Car, FlaskConical, Handshake,
 } from "lucide-react";
@@ -13,6 +13,8 @@ import { signOut } from "@/app/actions/signout";
 import type { AdminArea } from "@/lib/auth/permissions";
 import { Avatar } from "@/components/admin/Avatar";
 import PresenceHeartbeat from "@/components/admin/PresenceHeartbeat";
+import NotificationBell from "@/components/admin/NotificationBell";
+import type { AdminNotification } from "@/lib/dashboard/getAdminNotifications";
 import { setMyTheme } from "@/app/actions/account";
 import { ADMIN_THEME_EVENT, isAdminTheme, type AdminTheme } from "@/lib/admin/theme";
 
@@ -90,7 +92,7 @@ function breadcrumbFor(pathname: string): { section: string | null; label: strin
   return extra?.[1] ?? { section: null, label: "Admin" };
 }
 
-export default function AdminShell({ roleLabel, areas, children, unreadCount = 0, me, theme: savedTheme = "system" }: Readonly<{ roleLabel: string; areas: AdminArea[]; children: React.ReactNode; unreadCount?: number; me: { name: string; avatarPath: string | null }; theme?: AdminTheme }>) {
+export default function AdminShell({ roleLabel, areas, children, unreadCount = 0, me, theme: savedTheme = "system", counts = {}, latestNotifications = [] }: Readonly<{ roleLabel: string; areas: AdminArea[]; children: React.ReactNode; unreadCount?: number; me: { name: string; avatarPath: string | null }; theme?: AdminTheme; /** Waiting-work counts shown beside sidebar links, keyed by link (e.g. "/admin/partners"). */ counts?: Record<string, number>; latestNotifications?: AdminNotification[] }>) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const crumb = breadcrumbFor(pathname);
@@ -130,149 +132,138 @@ export default function AdminShell({ roleLabel, areas, children, unreadCount = 0
   const navLink = (item: NavItem) => {
     const Icon = item.icon;
     const active = isActive(pathname, item.href);
+    const count = counts[item.href] ?? 0;
     return (
       <Link
         key={item.href}
         href={item.href}
         onClick={() => setSidebarOpen(false)}
         aria-current={active ? "page" : undefined}
-        className={`group relative flex items-center gap-3 rounded-lg px-3 py-[5px] text-sm font-medium transition-colors ${
-          active ? "bg-white/[0.12] text-white" : "text-brand-blue-100/70 hover:bg-white/[0.06] hover:text-white"
+        className={`group flex items-center gap-3 rounded-lg px-3 py-[7px] text-sm transition-colors ${
+          active ? "bg-brand-orange-50 font-semibold text-brand-orange-900" : "font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
         }`}
       >
-        {active && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-orange-500" />}
-        <Icon aria-hidden="true" className={`h-[18px] w-[18px] shrink-0 ${active ? "text-brand-orange-400" : "text-brand-blue-200/60 group-hover:text-white"}`} />
-        {item.label}
+        <Icon aria-hidden="true" strokeWidth={active ? 2.2 : 1.8} className={`h-[18px] w-[18px] shrink-0 ${active ? "text-brand-orange-600" : "text-slate-400 group-hover:text-slate-600"}`} />
+        <span className="flex-1 truncate">{item.label}</span>
+        {count > 0 && (
+          <span
+            className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-5 tabular-nums ${active ? "bg-brand-orange-600 text-white" : "bg-slate-100 text-slate-600 group-hover:bg-white"}`}
+            aria-label={`${count} waiting`}
+          >
+            {count > 99 ? "99+" : count}
+          </span>
+        )}
       </Link>
     );
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    // The whole admin (sidebar included) follows the light/dark setting.
+    <div className="admin-theme min-h-screen bg-slate-50 text-slate-900" data-theme={theme}>
       <PresenceHeartbeat />
       {sidebarOpen && (
-        <button type="button" className="fixed inset-0 z-30 bg-slate-950/45 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close navigation" />
+        <button type="button" className="fixed inset-0 z-30 bg-slate-950/40 backdrop-blur-[2px] lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close navigation" />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-brand-blue-950 text-white transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200/80 bg-white transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}
         aria-label="Admin navigation"
       >
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
-          <Link href="/admin" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-orange-600 text-brand-blue-700">
-              <Compass className="h-[18px] w-[18px]" aria-hidden="true" />
-            </span>
-            <span className="leading-tight">
-              <span className="block text-sm font-bold tracking-tight">TransVista</span>
-              <span className="block text-xs text-brand-blue-200/60">Admin</span>
-            </span>
+          <Link href="/admin" onClick={() => setSidebarOpen(false)} className="flex items-center" aria-label="TransVista Africa admin home">
+            {/* The real brand logo: full colour on light, reversed in dark mode (see .admin-logo-* in globals.css). */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/transvista-logo-horizontal-color.svg" alt="" width={153} height={32} className="admin-logo-light h-8 w-auto" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/transvista-logo-horizontal-reversed.svg" alt="" width={153} height={32} className="admin-logo-dark h-8 w-auto" />
           </Link>
-          <button type="button" onClick={() => setSidebarOpen(false)} className="rounded-lg p-2 text-brand-blue-100/70 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close navigation">
+          <button type="button" onClick={() => setSidebarOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 lg:hidden" aria-label="Close navigation">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="sidebar-scroll min-h-0 flex-1 space-y-2.5 overflow-y-auto pb-2 pl-3 pr-1.5" aria-label="Primary">
+        <nav className="sidebar-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-3 pt-2" aria-label="Primary">
           {visibleSections.map((section) => (
             <div key={section.title ?? "home"}>
               {section.title && (
-                <p className="mb-0.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-brand-blue-200/40">{section.title}</p>
+                <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">{section.title}</p>
               )}
               <div className="space-y-0.5">{section.items.map(navLink)}</div>
             </div>
           ))}
         </nav>
 
-        <div className="shrink-0 space-y-0.5 border-t border-white/10 px-3 py-2">
+        <div className="shrink-0 space-y-0.5 border-t border-slate-100 p-3">
           {canSeeSettings && navLink(settingsItem)}
           {/* Everyone's own profile, password, photo, two-step sign-in and appearance. */}
-          <Link
-            href="/admin/account"
-            onClick={() => setSidebarOpen(false)}
-            aria-current={isActive(pathname, "/admin/account") ? "page" : undefined}
-            className={`group relative flex items-center gap-3 rounded-lg px-3 py-1.5 transition-colors ${
-              isActive(pathname, "/admin/account") ? "bg-white/[0.12] text-white" : "text-brand-blue-100/70 hover:bg-white/[0.06] hover:text-white"
-            }`}
-          >
-            {isActive(pathname, "/admin/account") && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-orange-500" />}
-            <Avatar name={me.name} path={me.avatarPath} size="sm" className="-ml-1 ring-1 ring-white/20" />
-            <span className="min-w-0 leading-tight">
-              <span className="block text-sm font-medium">My account</span>
-              <span className="block truncate text-xs text-brand-blue-200/60">{me.name}</span>
-            </span>
-          </Link>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium text-brand-blue-100/70 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-400"
+          <div className={`flex items-center gap-1 rounded-xl p-1.5 ${isActive(pathname, "/admin/account") ? "bg-brand-orange-50" : ""}`}>
+            <Link
+              href="/admin/account"
+              onClick={() => setSidebarOpen(false)}
+              aria-current={isActive(pathname, "/admin/account") ? "page" : undefined}
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-slate-100"
             >
-              <LogOut className="h-[18px] w-[18px] shrink-0 text-brand-blue-200/60" aria-hidden="true" />
-              Sign out
-            </button>
-          </form>
+              <Avatar name={me.name} path={me.avatarPath} size="sm" />
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-sm font-semibold text-slate-900">{me.name}</span>
+                <span className="block truncate text-xs text-slate-500">{roleLabel}</span>
+              </span>
+            </Link>
+            <form action={signOut}>
+              <button
+                type="submit"
+                title="Sign out"
+                aria-label="Sign out"
+                className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-400"
+              >
+                <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
+              </button>
+            </form>
+          </div>
         </div>
       </aside>
 
-      {/* Theme applies to the content area; the sidebar is always dark. */}
-      <div className="admin-theme min-h-screen bg-slate-50 lg:pl-64" data-theme={theme}>
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+      <div className="min-h-screen lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200/70 bg-white/80 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={() => setSidebarOpen(true)} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open navigation">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Open navigation">
               <Menu className="h-5 w-5" />
             </button>
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
               {crumb.section && (
                 <>
-                  <span className="hidden text-slate-500 sm:inline">{crumb.section}</span>
-                  <ChevronRight className="hidden h-4 w-4 shrink-0 text-slate-300 sm:block" aria-hidden="true" />
+                  <span className="hidden text-slate-400 sm:inline">{crumb.section}</span>
+                  <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-slate-300 sm:block" aria-hidden="true" />
                 </>
               )}
               <span className="truncate font-semibold text-slate-900">{crumb.label}</span>
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={cycleTheme}
               title={`Theme: ${themeLabels[theme]} (click for ${themeLabels[nextTheme[theme]]})`}
               aria-label={`Theme: ${themeLabels[theme]}. Switch to ${themeLabels[nextTheme[theme]]}`}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
             >
               <ThemeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
-            <Link
-              href="/admin/notifications"
-              aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
-              className={`relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
-                isActive(pathname, "/admin/notifications") ? "border-brand-blue-200 bg-brand-blue-50 text-brand-blue-700" : "border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
-              {unreadCount > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-brand-orange-600 px-1 text-[11px] font-bold leading-none text-brand-blue-700">
-                  {unreadCount > 99 ? "99+" : unreadCount}
-                </span>
-              )}
-            </Link>
+            <NotificationBell latest={latestNotifications} unreadCount={unreadCount} active={isActive(pathname, "/admin/notifications")} />
+            <span className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true" />
             <Link
               href="/admin/account"
               aria-label={`My account: ${me.name}, ${roleLabel}`}
-              className={`flex items-center gap-2 rounded-lg border py-1 pl-1 pr-1 transition-colors sm:pr-3 ${
-                isActive(pathname, "/admin/account") ? "border-brand-blue-200 bg-brand-blue-50" : "border-slate-200 hover:bg-slate-50"
-              }`}
+              className="flex items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-slate-100 sm:pr-3"
             >
               <Avatar name={me.name} path={me.avatarPath} size="sm" />
-              <span className="hidden min-w-0 text-left leading-tight sm:block">
-                <span className="block max-w-[140px] truncate text-xs font-semibold text-slate-800">{me.name}</span>
-                <span className="block text-xs text-slate-500">{roleLabel}</span>
-              </span>
+              <span className="hidden max-w-[160px] truncate text-sm font-medium text-slate-700 sm:block">{me.name.split(/\s+/)[0]}</span>
             </Link>
           </div>
         </header>
 
-        <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
       </div>
     </div>
   );
