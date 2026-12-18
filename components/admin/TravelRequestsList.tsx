@@ -128,6 +128,24 @@ function money(currency: string | null, value: number) {
 
 
 
+
+function relativeDay(date: string, today: string) {
+  const days = Math.round((Date.parse(date.slice(0, 10) + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 86_400_000);
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days === -1) return "yesterday";
+  return days > 0 ? `in ${days} days` : `${-days} days ago`;
+}
+
+function Initials({ name, small = false }: { name: string; small?: boolean }) {
+  const letters = name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
+  return (
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full bg-slate-100 font-semibold text-slate-600 ${small ? "h-6 w-6 text-[10px]" : "h-9 w-9 text-xs"}`}>
+      {letters || "?"}
+    </span>
+  );
+}
+
 const SAVED_VIEWS = new Set(["all", "attention", "new", "awaiting-payment", "confirmed", "overdue", "past-open"]);
 
 export default function TravelRequestsList({
@@ -290,18 +308,52 @@ export default function TravelRequestsList({
     setAssigneeFilter("all"); setTripDateFrom(""); setTripDateTo(""); setVisibilityFilter("active"); setSavedView("all");
   }
 
-  const views: Array<readonly [string, string, number]> = [
-    ["all", "All", totals.active],
-    ["attention", "Needs attention", totals.needsAttention],
-    ["new", "New", requests.filter((r) => !r.archivedAt && ["new", "pending-review"].includes(r.status)).length],
-    ["awaiting-payment", "Awaiting payment", requests.filter((r) => !r.archivedAt && !["cancelled", "closed", "completed"].includes(r.status) && ["not-requested", "payment-requested", "deposit-requested"].includes(r.paymentStatus)).length],
-    ["confirmed", "Confirmed", requests.filter((r) => !r.archivedAt && ["confirmed", "confirmed-awaiting-deposit", "deposit-paid", "paid", "in-progress"].includes(r.status)).length],
-    ["overdue", "Overdue follow-ups", requests.filter((r) => attentionReasons(r, new Date(now)).includes("follow-up-overdue")).length],
-    ...(totals.stalePastTrips ? [["past-open", "Past trips still open", totals.stalePastTrips] as const] : []),
+  const views: Array<{ value: string; title: string; count: number; hint: string; dot: string; warn?: boolean }> = [
+    { value: "all", title: "All", count: totals.active, hint: "Every active booking", dot: "" },
+    { value: "attention", title: "Needs attention", count: totals.needsAttention, hint: "Something is waiting on us", dot: "bg-red-500", warn: true },
+    { value: "new", title: "New", count: requests.filter((r) => !r.archivedAt && ["new", "pending-review"].includes(r.status)).length, hint: "Not yet reviewed", dot: "bg-brand-orange-500" },
+    { value: "awaiting-payment", title: "Awaiting payment", count: requests.filter((r) => !r.archivedAt && !["cancelled", "closed", "completed"].includes(r.status) && ["not-requested", "payment-requested", "deposit-requested"].includes(r.paymentStatus)).length, hint: "Open, not paid", dot: "bg-amber-500" },
+    { value: "confirmed", title: "Confirmed", count: requests.filter((r) => !r.archivedAt && ["confirmed", "confirmed-awaiting-deposit", "deposit-paid", "paid", "in-progress"].includes(r.status)).length, hint: "Going ahead", dot: "bg-emerald-500" },
+    { value: "overdue", title: "Overdue follow-ups", count: requests.filter((r) => attentionReasons(r, new Date(now)).includes("follow-up-overdue")).length, hint: "Follow-up date passed", dot: "bg-red-500", warn: true },
+    ...(totals.stalePastTrips ? [{ value: "past-open", title: "Past trips still open", count: totals.stalePastTrips, hint: "Trip is over, booking isn't", dot: "bg-violet-500", warn: true }] : []),
   ];
+
+  // Bookings grouped by trip (same trip name and date), newest trip first; custom trips with no date go last.
+  const groups = useMemo(() => {
+    const byKey = new Map<string, { key: string; title: string; date: string | null; kind: string; rows: TravelRequestRecord[] }>();
+    for (const request of filteredRequests) {
+      const key = request.source === "package" ? `${request.summary}|${request.tripDate ?? ""}` : `custom|${request.tripDate ?? ""}|${request.id}`;
+      const groupKey = request.source === "package" ? key : "custom";
+      if (!byKey.has(groupKey)) byKey.set(groupKey, { key: groupKey, title: request.source === "package" ? request.summary : "Custom trip requests", date: request.source === "package" ? request.tripDate : null, kind: request.source, rows: [] });
+      byKey.get(groupKey)!.rows.push(request);
+    }
+    return [...byKey.values()].sort((a, b) => (a.kind === "custom" ? 1 : 0) - (b.kind === "custom" ? 1 : 0) || (b.date ?? "").localeCompare(a.date ?? ""));
+  }, [filteredRequests]);
+
+  const today = todayInAccra(new Date(now));
+  const toggle = (id: string, on: boolean) => setSelectedIds((current) => on ? [...current, id] : current.filter((x) => x !== id));
 
   return (
     <>
+      <section aria-label="Booking views" className="mb-5 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+        <div role="tablist" aria-label="Booking views" className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
+          {views.map((view) => {
+            const active = savedView === view.value;
+            const alarming = view.warn && view.count > 0;
+            return (
+              <button key={view.value} type="button" role="tab" aria-selected={active} onClick={() => setSavedView(view.value)}
+                className={`rounded-xl px-4 py-3 text-left transition-colors ${active ? "bg-slate-900 text-white" : alarming ? "bg-red-50 hover:bg-red-100" : "hover:bg-slate-50"}`}>
+                <span className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wider ${active ? "text-white/70" : alarming ? "text-red-700" : "text-slate-500"}`}>
+                  {view.dot && <span className={`h-2 w-2 rounded-full ${view.dot}`} aria-hidden="true" />}{view.title}
+                </span>
+                <span className={`mt-1 block text-2xl font-semibold tabular-nums ${!active && alarming ? "text-red-800" : ""}`}>{view.count}</span>
+                <span className={`block truncate text-xs ${active ? "text-white/70" : "text-slate-500"}`}>{view.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative flex-1">
           <span className="sr-only">Search bookings</span>
@@ -322,7 +374,7 @@ export default function TravelRequestsList({
       </div>
 
       {showFilters && (
-        <div id="booking-filters" className="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div id="booking-filters" className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <FilterSelect label="Request type" value={kindFilter} onChange={setKindFilter}
               options={[["all", "All request types"], ["custom", "Custom trips"], ["package", "Group trips"]]} />
@@ -347,21 +399,8 @@ export default function TravelRequestsList({
         </div>
       )}
 
-      <div className="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200 [scrollbar-width:none]" role="tablist" aria-label="Booking views">
-        {views.map(([value, title, count]) => {
-          const active = savedView === value;
-          return (
-            <button key={value} type="button" role="tab" aria-selected={active} onClick={() => setSavedView(value)}
-              className={`-mb-px shrink-0 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${active ? "border-brand-blue-600 text-brand-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
-              {title}
-              <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-xs ${active ? "bg-brand-blue-50 text-brand-blue-700" : "bg-slate-100 text-slate-500"}`}>{count}</span>
-            </button>
-          );
-        })}
-      </div>
-
       {selectedIds.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-brand-blue-200 bg-brand-blue-50 px-4 py-3">
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-brand-blue-200 bg-brand-blue-50 px-4 py-3">
           <span className="text-sm font-semibold text-brand-blue-900">{selectedIds.length} selected</span>
           <select value={bulkAssignee} onChange={(event) => setBulkAssignee(event.target.value)} required aria-label="Assign selected bookings to"
             className="h-9 min-w-[220px] rounded-lg border border-brand-blue-200 bg-white px-3 text-sm">
@@ -380,73 +419,128 @@ export default function TravelRequestsList({
       )}
 
       {requests.length === 0 ? (
-        <EmptyMessage
-          title="No bookings yet"
-          body="New custom trip requests and group-trip bookings will appear here."
-        />
+        <EmptyMessage title="No bookings yet" body="New custom trip requests and group-trip bookings will appear here." />
       ) : filteredRequests.length === 0 ? (
         <EmptyMessage
-          title="No bookings match"
-          body="Try another view, or clear the search and filters."
+          title={savedView === "attention" || savedView === "overdue" ? "All caught up" : "No bookings match"}
+          body={savedView === "attention" || savedView === "overdue" ? "Nothing is waiting on the team right now." : "Try another view, or clear the search and filters."}
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[920px] text-left">
-              <thead className="border-b border-slate-200 bg-slate-50">
-                <tr>
-                  <th className="w-10 px-4 py-3"><span className="sr-only">Select</span></th>
-                  {["Traveller", "Booking", "Trip date", "Status", "Payment", "Assigned", "Follow-up"].map((heading) => (
-                    <th key={heading} className="px-3 py-3 text-xs font-semibold text-slate-500">{heading}</th>
-                  ))}
-                  <th className="w-10 px-3 py-3"><span className="sr-only">Open</span></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredRequests.map((request) => (
-                  <tr key={request.id} onClick={() => setSelected(request)} className="cursor-pointer transition-colors hover:bg-slate-50">
-                    <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}>
-                      <input type="checkbox" aria-label={`Select ${request.reference}`} checked={selectedIds.includes(request.id)}
-                        onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, request.id] : current.filter((id) => id !== request.id))}
-                        className="h-4 w-4 rounded border-slate-300 text-brand-blue-600 focus:ring-brand-blue-600" />
-                    </td>
-                    <td className="min-w-[170px] px-3 py-3">
-                      {/* The name is the keyboard-accessible way to open the booking. */}
-                      <button type="button" onClick={(event) => { event.stopPropagation(); setSelected(request); }}
-                        className="text-left text-sm font-medium text-slate-900 hover:text-brand-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-600">
-                        {request.fullName}
+        <div className="space-y-5">
+          {groups.map((group) => {
+            const live = group.rows.filter((r) => r.status !== "cancelled" && !r.isTest);
+            const travellers = live.reduce((sum, r) => sum + (r.travellers || 0), 0);
+            const received = group.rows.filter((r) => !r.isTest && (r.quoteCurrency ?? "GHS") === "GHS").reduce((sum, r) => sum + Number(r.amountPaid || 0), 0);
+            const allIds = group.rows.map((r) => r.id);
+            const allSelected = allIds.every((id) => selectedIds.includes(id));
+            return (
+              <section key={group.key} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <input type="checkbox" aria-label={`Select all in ${group.title}`} checked={allSelected}
+                      onChange={(event) => setSelectedIds((current) => event.target.checked ? [...new Set([...current, ...allIds])] : current.filter((id) => !allIds.includes(id)))}
+                      className="hidden h-4 w-4 rounded border-slate-300 text-brand-blue-600 md:block" />
+                    <div className="min-w-0">
+                      <h2 className="truncate text-sm font-semibold text-slate-900">{group.title}</h2>
+                      <p className="text-xs text-slate-500">{group.date ? `${formatDate(group.date)} · ${relativeDay(group.date, today)}` : "Each one is planned separately"}</p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    <span className="font-semibold text-slate-700">{group.rows.length}</span> booking{group.rows.length === 1 ? "" : "s"}
+                    <span className="mx-1.5 text-slate-300">·</span><span className="font-semibold text-slate-700">{travellers}</span> traveller{travellers === 1 ? "" : "s"}
+                    {received > 0 && <><span className="mx-1.5 text-slate-300">·</span><span className="font-semibold text-emerald-700">{money("GHS", received)}</span> received</>}
+                  </p>
+                </header>
+
+                {/* Phones: one card per booking. */}
+                <ul className="divide-y divide-slate-100 md:hidden">
+                  {group.rows.map((request) => (
+                    <li key={request.id}>
+                      <button type="button" onClick={() => setSelected(request)} className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-slate-50">
+                        <Initials name={request.fullName} />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold text-slate-900">{request.fullName}</span>{request.isTest && <TestBadge />}</span>
+                          <span className="mt-0.5 block text-xs text-slate-500">{request.travellers} traveller{request.travellers === 1 ? "" : "s"} · {statusLabel(request.paymentStatus)}</span>
+                          <span className="mt-1.5 flex flex-wrap items-center gap-1.5"><StatusBadge status={request.status} />{["urgent", "high"].includes(request.priority) && <StatusBadge status="failed" label={label(request.priority)} />}</span>
+                        </span>
+                        <span className={`shrink-0 text-sm font-semibold tabular-nums ${request.amountPaid > 0 ? "text-emerald-700" : "text-slate-400"}`}>{money(request.quoteCurrency, request.amountPaid)}</span>
                       </button>
-                      {request.isTest && <TestBadge />}
-                      <p className="mt-0.5 whitespace-nowrap text-xs text-slate-500">{request.reference}{request.archivedAt ? " · Archived" : ""}</p>
-                    </td>
-                    <td className="max-w-[220px] px-3 py-3">
-                      <p className="truncate text-sm text-slate-700" title={request.summary}>{request.summary}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {request.source === "package" ? "Group trip" : "Custom trip"} · {request.travellers} {request.travellers === 1 ? "traveller" : "travellers"}
-                      </p>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-sm text-slate-600">{request.tripDate ? formatDate(request.tripDate) : "—"}</td>
-                    <td className="px-3 py-3">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <StatusBadge status={request.status} />
-                        {["urgent", "high"].includes(request.priority) && <StatusBadge status="failed" label={label(request.priority)} />}
-                      </div>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3">
-                      <p className="text-sm text-slate-700">{statusLabel(request.paymentStatus)}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">{money(request.quoteCurrency, request.amountPaid)} received</p>
-                    </td>
-                    <td className="px-3 py-3 text-sm text-slate-600">{request.assigneeName ?? <span className="text-brand-orange-800">Unassigned</span>}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-sm text-slate-600" title={request.followUpAt ? formatDateTime(request.followUpAt) : undefined}>{request.followUpAt ? formatDate(request.followUpAt) : "—"}</td>
-                    <td className="px-3 py-3 text-right text-slate-400"><ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Larger screens: table. */}
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full min-w-[860px] text-left">
+                    <thead className="bg-slate-50/70">
+                      <tr>
+                        <th className="w-10 px-4 py-2"><span className="sr-only">Select</span></th>
+                        {["Traveller", group.kind === "custom" ? "Request" : "Travellers", ...(group.kind === "custom" ? ["Trip date"] : []), "Status", "Payment", "Assigned", "Follow-up"].map((heading) => (
+                          <th key={heading} className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{heading}</th>
+                        ))}
+                        <th className="w-10 px-3 py-2"><span className="sr-only">Open</span></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {group.rows.map((request) => {
+                        const followUpOverdue = Boolean(request.followUpAt && new Date(request.followUpAt).getTime() < now && !["completed", "cancelled", "closed"].includes(request.status));
+                        return (
+                          <tr key={request.id} onClick={() => setSelected(request)} className={`cursor-pointer transition-colors hover:bg-slate-50 ${selectedIds.includes(request.id) ? "bg-brand-blue-50/50" : ""}`}>
+                            <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}>
+                              <input type="checkbox" aria-label={`Select ${request.reference}`} checked={selectedIds.includes(request.id)} onChange={(event) => toggle(request.id, event.target.checked)}
+                                className="h-4 w-4 rounded border-slate-300 text-brand-blue-600 focus:ring-brand-blue-600" />
+                            </td>
+                            <td className="min-w-[200px] px-3 py-3">
+                              <div className="flex items-center gap-3">
+                                <Initials name={request.fullName} />
+                                <div className="min-w-0">
+                                  {/* The name is the keyboard-accessible way to open the booking. */}
+                                  <button type="button" onClick={(event) => { event.stopPropagation(); setSelected(request); }}
+                                    className="text-left text-sm font-semibold text-slate-900 hover:text-brand-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-600">
+                                    {request.fullName}
+                                  </button>
+                                  {request.isTest && <TestBadge />}
+                                  <p className="whitespace-nowrap text-xs text-slate-500">{request.reference}{request.archivedAt ? " · Archived" : ""}</p>
+                                </div>
+                              </div>
+                            </td>
+                            {group.kind === "custom" ? (
+                              <>
+                                <td className="max-w-[240px] px-3 py-3"><p className="truncate text-sm text-slate-700" title={request.summary}>{request.summary}</p><p className="text-xs text-slate-500">{request.travellers} traveller{request.travellers === 1 ? "" : "s"}</p></td>
+                                <td className="whitespace-nowrap px-3 py-3 text-sm text-slate-600">{request.tripDate ? formatDate(request.tripDate) : "Not set"}</td>
+                              </>
+                            ) : (
+                              <td className="whitespace-nowrap px-3 py-3 text-sm tabular-nums text-slate-700">{request.travellers}</td>
+                            )}
+                            <td className="px-3 py-3">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <StatusBadge status={request.status} />
+                                {["urgent", "high"].includes(request.priority) && <StatusBadge status="failed" label={label(request.priority)} />}
+                              </div>
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-3">
+                              <p className={`text-sm font-semibold tabular-nums ${request.amountPaid > 0 ? "text-emerald-700" : "text-slate-400"}`}>{money(request.quoteCurrency, request.amountPaid)}</p>
+                              <p className="text-xs text-slate-500">{statusLabel(request.paymentStatus)}</p>
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-3 text-sm">
+                              {request.assigneeName ? <span className="inline-flex items-center gap-2 text-slate-700"><Initials name={request.assigneeName} small />{request.assigneeName.split(" ")[0]}</span> : <span className="text-brand-orange-800">Unassigned</span>}
+                            </td>
+                            <td className={`whitespace-nowrap px-3 py-3 text-sm ${followUpOverdue ? "font-medium text-red-700" : "text-slate-600"}`} title={request.followUpAt ? formatDateTime(request.followUpAt) : undefined}>
+                              {request.followUpAt ? formatDate(request.followUpAt) : <span className="text-slate-400">None</span>}
+                              {followUpOverdue && <span className="block text-xs font-normal">Overdue</span>}
+                            </td>
+                            <td className="px-3 py-3 text-right text-slate-400"><ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" /></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
-
 
       {selected && (
         <RequestDrawer
