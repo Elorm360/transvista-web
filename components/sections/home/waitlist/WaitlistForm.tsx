@@ -9,6 +9,30 @@ import { joinWaitlist } from "@/app/actions/waitlist";
 import { track } from "@/lib/analytics";
 import { WaitlistThankYou } from "./WaitlistThankYou";
 import { cn } from "@/lib/utils";
+import {
+  familyBudgets,
+  familyRegions,
+  familyTravelTimes,
+  familyTravelWith,
+  familyTripLengths,
+  type Option,
+} from "@/lib/family/config";
+
+type Preferences = {
+  regions: string[];
+  tripLength: string;
+  travelTimes: string[];
+  travelWith: string;
+  budget: string;
+};
+
+const emptyPreferences: Preferences = {
+  regions: [],
+  tripLength: "",
+  travelTimes: [],
+  travelWith: "",
+  budget: "",
+};
 
 type WaitlistFormProps = {
   variant?: "full" | "compact";
@@ -29,6 +53,17 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
     interest: "",
   });
   const [intent, setIntent] = useState<"traveler" | "partner" | "">("");
+  const [prefs, setPrefs] = useState<Preferences>(emptyPreferences);
+
+  const toggleMulti = (key: "regions" | "travelTimes", value: string) =>
+    setPrefs((prev) => ({
+      ...prev,
+      [key]: prev[key].includes(value)
+        ? prev[key].filter((v) => v !== value)
+        : [...prev[key], value],
+    }));
+  const toggleSingle = (key: "tripLength" | "travelWith" | "budget", value: string) =>
+    setPrefs((prev) => ({ ...prev, [key]: prev[key] === value ? "" : value }));
 
   const [errors, setErrors] = useState({
     fullName: "",
@@ -115,6 +150,7 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
         phone: form.phone.trim(),
         country: form.country.trim(),
         interest: resolvedInterest,
+        ...(intent === "traveler" ? prefs : {}),
         website: String(new FormData(e.currentTarget).get("website") || ""),
       });
 
@@ -330,6 +366,54 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
           )}
         </div>
 
+        {!compact && intent === "traveler" && (
+          <div className="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-4 text-left">
+            <div>
+              <p className="text-sm font-semibold text-white">
+                Help us send you the right trips
+              </p>
+              <p className="mt-0.5 text-xs leading-5 text-ivory/75">
+                Optional. Tap all that apply.
+              </p>
+            </div>
+            <ChipGroup
+              legend="Where would you like to go?"
+              options={familyRegions}
+              selected={prefs.regions}
+              onToggle={(v) => toggleMulti("regions", v)}
+              disabled={isSubmitting}
+            />
+            <ChipGroup
+              legend="What kind of trips?"
+              options={familyTripLengths}
+              selected={prefs.tripLength ? [prefs.tripLength] : []}
+              onToggle={(v) => toggleSingle("tripLength", v)}
+              disabled={isSubmitting}
+            />
+            <ChipGroup
+              legend="When are you usually free?"
+              options={familyTravelTimes}
+              selected={prefs.travelTimes}
+              onToggle={(v) => toggleMulti("travelTimes", v)}
+              disabled={isSubmitting}
+            />
+            <ChipGroup
+              legend="Who do you travel with?"
+              options={familyTravelWith}
+              selected={prefs.travelWith ? [prefs.travelWith] : []}
+              onToggle={(v) => toggleSingle("travelWith", v)}
+              disabled={isSubmitting}
+            />
+            <ChipGroup
+              legend="Budget per person for a trip"
+              options={familyBudgets}
+              selected={prefs.budget ? [prefs.budget] : []}
+              onToggle={(v) => toggleSingle("budget", v)}
+              disabled={isSubmitting}
+            />
+          </div>
+        )}
+
         {!compact && (
           <div className="text-left">
             <label
@@ -405,5 +489,47 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
         </p>
       </form>
     </>
+  );
+}
+
+function ChipGroup({
+  legend,
+  options,
+  selected,
+  onToggle,
+  disabled,
+}: {
+  legend: string;
+  options: Option[];
+  selected: string[];
+  onToggle: (value: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium text-slate-200">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const on = selected.includes(option.value);
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={on}
+              disabled={disabled}
+              onClick={() => onToggle(option.value)}
+              className={cn(
+                "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                on
+                  ? "border-brand-orange-400 bg-brand-orange-500 text-brand-blue-700"
+                  : "border-white/20 bg-white/10 text-slate-100 hover:border-white/40",
+              )}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }

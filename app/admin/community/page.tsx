@@ -18,7 +18,7 @@ export default async function AdminCommunityPage() {
       <PageHeader
         icon={Users}
         title="Community"
-        description="Everyone who joined the TransVista community through the website."
+        description="Everyone who joined the TransVista Family. Follow up with them, and announce trips by email or WhatsApp."
       />
 
       {/* Table with search + filters */}

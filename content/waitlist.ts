@@ -33,6 +33,8 @@ export interface WaitlistContent {
     emailNote: string;
     nextStepsTitle: string;
     nextSteps: string[];
+    channelCta: string;
+    tripsCta: string;
     shareTitle: string;
     shareBody: string;
     shareCta: string;
@@ -57,18 +59,18 @@ export interface WaitlistContent {
 }
 
 export const waitlistContent: WaitlistContent = {
-  badge: "Join the Community",
+  badge: "TransVista Family",
 
   title: "Join the TransVista Family",
 
   description:
-    "Be first to hear about new group trips, Ghana destination stories, and partnership opportunities.",
+    "Hear about our group trips first: dates, prices and what is included, sent to you as soon as they are confirmed.",
 
   benefits: [
-    "First to hear about new group trips",
-    "Ghana travel ideas and destination stories",
-    "Partner opportunities for guides, stays and transport",
-    "Help shape TransVista through feedback",
+    "New trip dates and prices sent to you first",
+    "Only trips that match where and when you like to travel",
+    "Day trips and weekends across Volta, Eastern, Central and more",
+    "Meet friendly people who love exploring Ghana",
   ],
 
   form: {
@@ -78,7 +80,7 @@ export const waitlistContent: WaitlistContent = {
     emailLabel: "Email Address",
     emailPlaceholder: "you@example.com",
 
-    phoneLabel: "Phone Number (optional)",
+    phoneLabel: "WhatsApp number (optional, for trip updates)",
     phonePlaceholder: "+233 XX XXX XXXX",
 
     countryLabel: "Country",
@@ -93,17 +95,17 @@ export const waitlistContent: WaitlistContent = {
     partnerInterestLabel: "What kind of partner?",
 
     submitLabel: "Join the TransVista Family",
-    compactSubmitLabel: "Get trip updates",
+    compactSubmitLabel: "Get our trips first",
     submittingLabel: "Joining…",
     privacyNote:
-      "We’ll only use your details for TransVista updates. No spam.",
+      "We only use your details for TransVista trips. Unsubscribe any time.",
   },
 
   success: {
-    heading: "You’re on the list. Welcome.",
-    body: "Thank you for joining the TransVista Family. We’ll email you about new group trips, Ghana journeys, and partnership news.",
+    heading: "Welcome to the TransVista Family.",
+    body: "Thank you for joining the TransVista Family. We’ll send you our group trips as soon as dates and prices are confirmed.",
     travelerBody:
-      "You’re in as a traveler. We’ll send new group trips, destination stories, and ideas for planning Ghana with trusted local partners.",
+      "You’re in. When a trip opens, you’ll hear about it first, with dates, prices and what’s included.",
     partnerBody:
       "You’re in as a partner. To start working with us, send a full application at transvistaafrica.com/partners and we’ll call you within 2 working days.",
     emailNote:
@@ -111,11 +113,13 @@ export const waitlistContent: WaitlistContent = {
     nextStepsTitle: "What happens next",
     nextSteps: [
       "Check your inbox for a short welcome from TransVista.",
-      "We’ll email you when new group trips and journeys open.",
-      "No spam — only updates about the platform and Ghana travel.",
+      "When a trip that suits you opens, we’ll email you (and WhatsApp you if you gave a number).",
+      "Want news even sooner? Follow our WhatsApp Channel.",
     ],
+    channelCta: "Follow our WhatsApp Channel",
+    tripsCta: "See upcoming trips",
     shareTitle: "Know someone exploring Ghana?",
-    shareBody: "Share the waitlist with a friend. Group trips are better with friends.",
+    shareBody: "Invite a friend to the Family. Group trips are better with friends.",
     shareCta: "Share on WhatsApp",
     copyLinkCta: "Copy link",
     copiedCta: "Link copied",
@@ -123,10 +127,10 @@ export const waitlistContent: WaitlistContent = {
   },
 
   duplicate: {
-    heading: "You’re already on the waitlist",
+    heading: "You’re already in the Family",
     body: "This email is already part of the TransVista Family. There’s nothing else you need to do — we’ll keep you posted.",
     shareTitle: "Bring a friend along",
-    shareBody: "If someone you know is planning Ghana, send them the waitlist.",
+    shareBody: "If someone you know wants to explore Ghana, invite them to join.",
     shareCta: "Share on WhatsApp",
     copyLinkCta: "Copy link",
     copiedCta: "Link copied",

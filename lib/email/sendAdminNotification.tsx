@@ -23,6 +23,8 @@ export async function sendAdminNotification(data: {
   phone?: string;
   country: string;
   interest: string;
+  /** Travel preferences as [label, value] pairs (travellers only). */
+  preferences?: [string, string][];
 }) {
   try {
     const html = await render(
@@ -32,6 +34,7 @@ export async function sendAdminNotification(data: {
         phone={data.phone}
         country={data.country}
         interest={data.interest}
+        preferences={data.preferences}
       />,
     );
 

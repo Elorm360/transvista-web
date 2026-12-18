@@ -15,6 +15,17 @@ export interface CommunityMember {
   interest: string;
   /** When they joined (ISO string) */
   createdAt: string;
+  /** Follow-up stage: new, contacted, interested, booked, not_interested */
+  status: string;
+  notes: string | null;
+  regions: string[];
+  tripLength: string | null;
+  travelTimes: string[];
+  travelWith: string | null;
+  budget: string | null;
+  statusChangedAt: string | null;
+  lastEmailedAt: string | null;
+  unsubscribedAt: string | null;
 }
 
 /**
@@ -30,7 +41,9 @@ export async function getCommunityMembers(): Promise<CommunityMember[]> {
 
   const { data, error } = await supabase
     .from("leads")
-    .select("id, full_name, email, phone, country, interest, created_at")
+    .select(
+      "id, full_name, email, phone, country, interest, created_at, status, notes, regions, trip_length, travel_times, travel_with, budget, status_changed_at, last_emailed_at, unsubscribed_at",
+    )
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -47,5 +60,15 @@ export async function getCommunityMembers(): Promise<CommunityMember[]> {
     country: row.country ?? "—",
     interest: row.interest ?? "—",
     createdAt: row.created_at,
+    status: row.status ?? "new",
+    notes: row.notes ?? null,
+    regions: row.regions ?? [],
+    tripLength: row.trip_length ?? null,
+    travelTimes: row.travel_times ?? [],
+    travelWith: row.travel_with ?? null,
+    budget: row.budget ?? null,
+    statusChangedAt: row.status_changed_at ?? null,
+    lastEmailedAt: row.last_emailed_at ?? null,
+    unsubscribedAt: row.unsubscribed_at ?? null,
   }));
 }

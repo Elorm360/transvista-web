@@ -7,6 +7,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { addPartner, updatePartner } from "@/app/actions/partners";
 import { unwrapActionResult } from "@/lib/actions/result";
 import type { PartnerRecord } from "@/lib/dashboard/getPartners";
+import { whatsappDigits } from "@/lib/whatsapp";
 import {
   partnerQuestions,
   partnerRegions,
@@ -26,14 +27,6 @@ const inputClass =
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
-/** Ghana numbers → international digits for wa.me links. */
-function whatsappDigits(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("233")) return digits;
-  if (digits.startsWith("0")) return `233${digits.slice(1)}`;
-  return digits;
 }
 
 export default function PartnersBoard({ partners }: { partners: PartnerRecord[] }) {
