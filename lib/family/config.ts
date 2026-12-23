@@ -83,5 +83,8 @@ export function pickValue(options: Option[], value: unknown): string | null {
   return options.some((o) => o.value === v) ? v : null;
 }
 
+/** Interest saved for people who only signed up to the newsletter. */
+export const NEWSLETTER_INTEREST = "Newsletter";
+
 export const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbBchTr0G0XluVpGfy2q";
 export const SITE_URL = "https://www.transvistaafrica.com";

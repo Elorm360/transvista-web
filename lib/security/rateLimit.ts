@@ -32,6 +32,10 @@ export const FORM_RATE_LIMITS = {
     ip: { limit: 5, windowSeconds: TEN_MINUTES },
     email: { limit: 3, windowSeconds: ONE_HOUR },
   },
+  newsletter: {
+    ip: { limit: 5, windowSeconds: TEN_MINUTES },
+    email: { limit: 3, windowSeconds: ONE_HOUR },
+  },
   trip_request: {
     ip: { limit: 5, windowSeconds: TEN_MINUTES },
     email: { limit: 3, windowSeconds: ONE_HOUR },

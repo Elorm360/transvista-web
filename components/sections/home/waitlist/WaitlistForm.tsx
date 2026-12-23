@@ -76,6 +76,7 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [isDuplicate, setIsDuplicate] = useState(false);
+  const [rejoinSent, setRejoinSent] = useState(false);
   const [joinedInterest, setJoinedInterest] = useState("");
   const [emailSent, setEmailSent] = useState(true);
   const [submitError, setSubmitError] = useState("");
@@ -162,6 +163,7 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
       setJoinedInterest(resolvedInterest);
 
       if (result.duplicate) {
+        setRejoinSent("rejoinSent" in result && result.rejoinSent === true);
         setIsDuplicate(true);
         setSubmitSuccess(false);
         setSubmitError("");
@@ -193,7 +195,7 @@ export function WaitlistForm({ variant = "full" }: WaitlistFormProps) {
 
   if (isDuplicate) {
     return (
-      <WaitlistThankYou variant="duplicate" interest={joinedInterest} />
+      <WaitlistThankYou variant="duplicate" interest={joinedInterest} rejoinSent={rejoinSent} />
     );
   }
 

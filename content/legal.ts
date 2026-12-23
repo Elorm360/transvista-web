@@ -9,7 +9,7 @@ export const privacyPolicy: {
   introduction: string;
   sections: PolicySection[];
 } = {
-  effectiveLabel: "Last updated: December 16, 2026",
+  effectiveLabel: "Last updated: December 23, 2026",
   introduction:
     "TransVista Africa Ltd (“TransVista”, “we”, “us”) respects your privacy. This policy explains what personal data we collect through transvistaafrica.com and our booking channels, why we collect it, and the choices you have. We process personal data in line with Ghana’s Data Protection Act, 2012 (Act 843).",
   sections: [
@@ -20,6 +20,7 @@ export const privacyPolicy: {
         "Trip details: destinations, dates, number of travellers, services, interests, budget range, accommodation and transport preferences, and any notes you share.",
         "Group trip registrations: emergency contact name and phone, dietary needs, number of travellers, photo and video consent choices.",
         "Community sign-ups: whether you join as a traveller or partner, and your country.",
+        "Newsletter sign-ups: your name and email address.",
         "Payment records: amounts, references and payment status. We do not store card or mobile money PINs.",
         "Messages: emails, SMS and WhatsApp conversations you have with our team.",
       ],
@@ -63,7 +64,7 @@ export const privacyPolicy: {
     {
       title: "7. How long we keep it",
       paragraphs: [
-        "We keep trip requests and bookings for as long as needed to deliver the service and meet accounting and legal requirements, then delete or anonymise them. Community sign-ups are kept until you unsubscribe or ask us to delete them.",
+        "We keep trip requests and bookings for as long as needed to deliver the service and meet accounting and legal requirements, then delete or anonymise them. Community and newsletter sign-ups are kept until you unsubscribe or ask us to delete them.",
       ],
     },
     {

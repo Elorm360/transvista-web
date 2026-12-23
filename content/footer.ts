@@ -39,6 +39,20 @@ export interface FooterContent {
     location: string;
     whatsappHref: string;
   };
+  newsletter: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    nameLabel: string;
+    emailLabel: string;
+    submit: string;
+    busy: string;
+    note: string;
+    error: string;
+    joined: { title: string; body: string };
+    already: { title: string; body: string };
+    confirm: { title: string; body: string };
+  };
   community: {
     eyebrow: string;
     title: string;
@@ -100,6 +114,24 @@ export const footerContent: FooterContent = {
     whatsappHref: whatsappLink(
       "Hi TransVista Africa, I would like help planning my trip.",
     ),
+  },
+
+  newsletter: {
+    eyebrow: "Newsletter",
+    title: "Get our newsletter",
+    description: "New group trips, ideas for exploring Ghana and TransVista news, by email.",
+    nameLabel: "Your name",
+    emailLabel: "Email address",
+    submit: "Subscribe",
+    busy: "Subscribing…",
+    note: "Unsubscribe any time.",
+    error: "We couldn't sign you up just now. Please try again.",
+    joined: { title: "You're on the list", body: "Thank you for subscribing. We'll email you when there's news to share." },
+    already: { title: "You're already on our list", body: "This email is already signed up, so there's nothing else to do." },
+    confirm: {
+      title: "Check your inbox",
+      body: "You unsubscribed before, so we've emailed you a link to confirm you want our emails again.",
+    },
   },
 
   community: {

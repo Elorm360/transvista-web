@@ -14,12 +14,15 @@ type WaitlistThankYouProps = {
   variant: "success" | "duplicate";
   interest?: string;
   emailSent?: boolean;
+  /** They had unsubscribed, so we emailed them a link to come back. */
+  rejoinSent?: boolean;
 };
 
 export function WaitlistThankYou({
   variant,
   interest = "",
   emailSent = true,
+  rejoinSent = false,
 }: WaitlistThankYouProps) {
   const [copied, setCopied] = useState(false);
   const copy = variant === "success" ? waitlistContent.success : waitlistContent.duplicate;
@@ -29,7 +32,9 @@ export function WaitlistThankYou({
       ? isPartnerInterest(interest)
         ? waitlistContent.success.partnerBody
         : waitlistContent.success.travelerBody
-      : waitlistContent.duplicate.body;
+      : rejoinSent
+        ? waitlistContent.duplicate.rejoinBody
+        : waitlistContent.duplicate.body;
 
   const handleCopy = async () => {
     try {
@@ -74,7 +79,7 @@ export function WaitlistThankYou({
           variant === "success" ? "text-emerald-950" : "text-brand-orange-950",
         )}
       >
-        {copy.heading}
+        {rejoinSent ? waitlistContent.duplicate.rejoinHeading : copy.heading}
       </h3>
 
       <p
