@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { allowFormSubmission } from "@/lib/security/rateLimit";
 import { sendWelcomeEmail } from "@/lib/email/sendWelcomeEmail";
+import { sendRejoinLinkIfUnsubscribed } from "@/lib/family/rejoin";
 import { sendAdminNotification } from "@/lib/email/sendAdminNotification";
 import {
   familyBudgets,
@@ -162,6 +163,8 @@ export async function joinWaitlist(data: {
       return {
         success: false,
         duplicate: true,
+        // Unsubscribed before: they get an email to confirm they want back in.
+        rejoinSent: await sendRejoinLinkIfUnsubscribed(normalizedEmail),
         emailSent: false,
         adminNotified: false,
       };

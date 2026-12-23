@@ -1,5 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { Logo } from "./Logo";
+import { NewsletterSignup } from "./NewsletterSignup";
 
 import {
   SiFacebook,
@@ -67,6 +68,24 @@ export function Footer() {
               {footerContent.community.cta}
               <span aria-hidden="true">↗</span>
             </a>
+          </div>
+
+          <div
+            id="newsletter"
+            className="grid scroll-mt-24 gap-6 border-t border-white/10 p-6 sm:p-8 lg:grid-cols-[2fr_3fr] lg:gap-10 lg:p-10"
+          >
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+                {footerContent.newsletter.eyebrow}
+              </p>
+              <h3 className="font-display mt-2 text-xl font-semibold tracking-tight text-ivory sm:text-2xl">
+                {footerContent.newsletter.title}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-ivory/85 sm:text-base">
+                {footerContent.newsletter.description}
+              </p>
+            </div>
+            <NewsletterSignup />
           </div>
         </div>
 

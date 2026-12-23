@@ -44,6 +44,8 @@ export interface WaitlistContent {
   };
   duplicate: {
     heading: string;
+    rejoinHeading: string;
+    rejoinBody: string;
     body: string;
     shareTitle: string;
     shareBody: string;
@@ -128,6 +130,8 @@ export const waitlistContent: WaitlistContent = {
 
   duplicate: {
     heading: "You’re already in the Family",
+    rejoinHeading: "Check your inbox",
+    rejoinBody: "You unsubscribed before, so we’ve emailed you a link to confirm you want our emails again.",
     body: "This email is already part of the TransVista Family. There’s nothing else you need to do — we’ll keep you posted.",
     shareTitle: "Bring a friend along",
     shareBody: "If someone you know wants to explore Ghana, invite them to join.",

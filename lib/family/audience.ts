@@ -1,8 +1,8 @@
-import { familyStatuses, type FamilyStatus } from "@/lib/family/config";
+import { familyStatuses, NEWSLETTER_INTEREST, type FamilyStatus } from "@/lib/family/config";
 
 /** Who an announcement goes to. Unsubscribed members are always left out. */
 export type FamilyAudience = {
-  /** "travellers" = people who joined as travellers; "everyone" = all sign-ups. */
+  /** "travellers" = people who joined as travellers or for the newsletter, which promises new trips; "everyone" = all sign-ups. */
   who: "travellers" | "everyone";
   /** Empty = any region. */
   regions: string[];
@@ -49,7 +49,7 @@ export function cleanAudience(input: Partial<FamilyAudience> | null | undefined)
 export function inAudience(member: AudienceMember, audience: FamilyAudience) {
   if (!member.email || member.unsubscribedAt) return false;
   if (!audience.statuses.includes(member.status as FamilyStatus)) return false;
-  if (audience.who === "travellers" && member.interest !== "Traveler") return false;
+  if (audience.who === "travellers" && member.interest !== "Traveler" && member.interest !== NEWSLETTER_INTEREST) return false;
 
   if (audience.regions.length) {
     const mine = member.regions ?? [];

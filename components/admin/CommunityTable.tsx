@@ -61,7 +61,7 @@ export default function CommunityTable({ members }: { members: CommunityMember[]
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const countries = useMemo(() => Array.from(new Set(members.map((m) => m.country).filter(Boolean))).sort(), [members]);
+  const countries = useMemo(() => Array.from(new Set(members.map((m) => m.country).filter((c) => c && c !== "—"))).sort(), [members]);
   const interests = useMemo(() => Array.from(new Set(members.map((m) => m.interest).filter(Boolean))).sort(), [members]);
 
   const stageCounts = useMemo(() => {
