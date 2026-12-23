@@ -12,7 +12,7 @@ interface NavLinksProps {
 export function NavLinks({ className, onNavigate, tone = "light" }: NavLinksProps) {
   return (
     <nav
-      className={cn("items-center gap-0.5 xl:gap-8", className)}
+      className={cn("items-center gap-0.5 xl:gap-5", className)}
       aria-label="Primary Navigation"
     >
       {navigation.map((item) => (
