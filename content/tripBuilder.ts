@@ -4,7 +4,7 @@ import { transportTrips, tripLabel } from "@/content/transport";
 export type ServiceKind = "place" | "guide" | "tour" | "food" | "media" | "stay" | "extra";
 export type TripService = {
   id: string; kind: ServiceKind; name: string; description: string | null; packages: string[];
-  unit: "person" | "group"; unitLabel: string | null; covers: number | null; price: number; priceVisitor: number | null;
+  unit: "person" | "group"; unitLabel: string | null; covers: number | null; hours: number | null; price: number; priceVisitor: number | null;
 };
 
 export const builderTrips = transportTrips.filter((t) => t.value !== "airport");
@@ -21,6 +21,18 @@ export const serviceKinds: { kind: ServiceKind; title: string; short: string; hi
   { kind: "extra", title: "Extras", short: "Extras", pick: "many" },
 ];
 export const kindTitle = (kind: string) => serviceKinds.find((k) => k.kind === kind)?.title ?? kind;
+
+/** Rough time for activities on each trip, after the drive there and back. */
+const activityHours: Record<string, number> = {
+  "accra-day": 8, "aburi-day": 6, "akosombo-day": 5.5, "cape-coast-day": 5, "cape-coast-weekend": 12, "volta-day": 5, "volta-weekend": 12,
+};
+/** How full a trip is. Hours are rounded to the nearest half. */
+export function dayLoad(trip: string, items: { hours: number | null }[]) {
+  const hours = Math.round(items.reduce((sum, i) => sum + Number(i.hours ?? 0), 0) * 2) / 2;
+  const room = activityHours[trip] ?? 24;
+  return { hours, room, tooFull: hours > room };
+}
+export const hoursLabel = (hours: number) => `${hours} ${hours === 1 ? "hour" : "hours"}`;
 
 /** Ready-made starting points. The slug matches trip_services.packages. */
 export const tripStarts = [

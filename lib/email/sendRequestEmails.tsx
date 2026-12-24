@@ -17,6 +17,8 @@ type SendRequestEmailsInput = {
   details: EmailDetail[];
   /** "partner" for partner applications, "interest" for planned packages. */
   variant?: "request" | "partner" | "interest";
+  /** Team test: marks the email as a test and does not email the office. */
+  test?: boolean;
 };
 
 export async function sendRequestEmails({
@@ -28,6 +30,7 @@ export async function sendRequestEmails({
   adminTitle,
   details,
   variant = "request",
+  test = false,
 }: SendRequestEmailsInput) {
   const partner = variant === "partner";
   // A partner may apply without an email address; the team is still told.
@@ -37,7 +40,7 @@ export async function sendRequestEmails({
       fullName={fullName}
       reference={reference}
       title={customerTitle}
-      intro={customerIntro}
+      intro={test ? `This is a team test. Nobody is travelling. ${customerIntro}` : customerIntro}
       details={details}
       variant={variant}
     />,
@@ -65,11 +68,11 @@ export async function sendRequestEmails({
           to: email,
           subject: partner
             ? `${reference} — we received your partner application`
-            : `${reference} — we received your request`,
+            : `${test ? "[Test] " : ""}${reference} — we received your request`,
           html: customerHtml,
         })
       : Promise.reject(new Error("No applicant email")),
-    resend.emails.send({
+    test ? null : resend.emails.send({
       from: "TransVista Africa <welcome@transvistaafrica.com>",
       to: "info@transvistaafrica.com",
       subject: partner ? `New partner application: ${reference}` : `New request: ${reference}`,

@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { seoConfig } from "@/constants/config/seo";
 import { cedis, travelDay } from "@/content/transport";
 import { builderTrips, serviceKinds, tripLabel } from "@/content/tripBuilder";
 import { hasAdminArea, NO_ACCESS_MESSAGE } from "@/lib/auth/access";
@@ -9,7 +8,8 @@ import { toActionResult } from "@/lib/actions/result";
 import { logAudit } from "@/lib/audit";
 import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
-import { assertTransportAccess, isUuid, transportRpc } from "@/lib/transport/server";
+import { emailConfirmedTrips, mayEmail } from "@/lib/transport/notify";
+import { assertTransportAccess, isUuid, linkOrigin, transportRpc } from "@/lib/transport/server";
 import type { TripCatalog } from "@/lib/transport/trips";
 
 const clean = (value: unknown, max: number) => String(value ?? "").trim().replace(/\s+/g, " ").slice(0, max);
@@ -39,7 +39,7 @@ export async function getTripCatalog(input: TripBasics) {
 }
 
 export type TripBookingInput = TripBasics & {
-  vehicle: string; items: string[]; total: number; time: string; pickup: string; request: string;
+  children: number; vehicle: string; items: string[]; total: number; time: string; pickup: string; request: string;
   fullName: string; email: string; phone: string; agreed: boolean; website?: string;
 };
 
@@ -48,6 +48,8 @@ export async function bookTrip(input: TripBookingInput) {
     if (input.website) throw new Error("Something went wrong. Please try again.");
     const mode = await assertTransportAccess();
     const basics = tripBasics(input);
+    const children = Math.trunc(Number(input.children) || 0);
+    if (children < 0 || children > basics.residents + basics.visitors) throw new Error("The number of children can’t be more than the number of people.");
     const fullName = clean(input.fullName, 120);
     const email = clean(input.email, 254).toLowerCase();
     const phone = clean(input.phone, 30);
@@ -64,16 +66,18 @@ export async function bookTrip(input: TripBookingInput) {
     if (!(await allowFormSubmission("transport_booking", { email }))) throw new Error(RATE_LIMIT_MESSAGE);
 
     const result = await transportRpc<{ error?: string; reference: string; token: string }>("trip_book", {
-      p: { ...basics, vehicle, items, total: Number(input.total), time: input.time, pickup, request: clean(input.request, 1000), fullName, email, phone },
+      p: { ...basics, children, vehicle, items, total: Number(input.total), time: input.time, pickup, request: clean(input.request, 1000), fullName, email, phone },
       p_test: mode !== "live",
     });
     if (result.error === "empty") throw new Error("Choose at least one thing, or tell us what you’d like.");
     if (result.error === "price_changed") throw new Error("A price has just changed. Press “See choices and prices” again to get the new total.");
     if (result.error) throw new Error("One of your choices is no longer available. Press “See choices and prices” again.");
 
-    if (mode === "live") {
+    // In the team test this only reaches a team member’s own address.
+    if (await mayEmail(email)) {
+      const test = mode !== "live";
       await sendRequestEmails({
-        fullName, email, reference: result.reference, variant: "interest",
+        fullName, email, reference: result.reference, variant: "interest", test,
         customerTitle: "We’re confirming your trip",
         customerIntro: "We’re checking each part of your trip with our partners. You can follow it with the link below. There is nothing to pay yet.",
         adminTitle: "New custom trip",
@@ -82,10 +86,11 @@ export async function bookTrip(input: TripBookingInput) {
           { label: "When", value: `${travelDay(basics.date)}, ${input.time}` },
           { label: "People", value: String(basics.residents + basics.visitors) },
           { label: "Total", value: cedis(Number(input.total)) },
-          { label: "Follow your trip", value: `${seoConfig.url}/my-trip/${result.token}` },
+          { label: "Follow your trip", value: `${await linkOrigin()}/my-trip/${result.token}` },
         ],
       }).catch((error) => console.error("[bookTrip] Email failed:", error));
     }
+    await emailConfirmedTrips();
     return { token: result.token };
   });
 }
@@ -97,6 +102,7 @@ export async function answerTripQuote(token: string, itemId: string, accept: boo
     if (!(await transportRpc<boolean>("trip_quote_respond", { p_token: token, p_item: itemId, p_accept: Boolean(accept) }))) {
       throw new Error("This has already been answered. Refresh the page to see the latest.");
     }
+    await emailConfirmedTrips();
     revalidatePath(`/my-trip/${token}`);
     return true;
   });
@@ -113,6 +119,7 @@ export async function updateTripPlan(planId: string, action: PlanAction, targetI
       throw new Error("This trip has changed. Refresh the page and try again.");
     }
     await logAudit(`custom_trip.${action}`, `Custom trip: ${action.replace("_", " ")}`, { type: "trip_plan", id: planId });
+    await emailConfirmedTrips();
     revalidatePath("/admin/custom-trips");
     return true;
   });
@@ -143,7 +150,7 @@ export async function sendTripQuote(planId: string, quote: { name: string; cost:
 
 export type ServiceInput = {
   id: string; kind: string; name: string; description: string; partner: string; phone: string; trips: string[];
-  unit: string; unitLabel: string; covers: string; cost: string; price: string; costVisitor: string; priceVisitor: string;
+  unit: string; unitLabel: string; covers: string; hours: string; cost: string; price: string; costVisitor: string; priceVisitor: string;
   notice: string; active: boolean;
 };
 
@@ -161,6 +168,8 @@ export async function saveTripService(input: ServiceInput) {
     const perGroup = input.unit === "group";
     const covers = perGroup && input.covers.trim() ? Math.trunc(Number(input.covers)) : null;
     if (covers !== null && !(covers >= 1 && covers <= 60)) throw new Error("“One is enough for” must be between 1 and 60 people.");
+    const hours = input.hours.trim() ? Number(input.hours) : null;
+    if (hours !== null && !(hours > 0 && hours <= 24)) throw new Error("Hours must be between 0.5 and 24, or blank.");
     const notice = Math.trunc(Number(input.notice));
     if (!(notice >= 0 && notice <= 60)) throw new Error("Notice must be between 0 and 60 days.");
     const [cost, price] = [amount(input.cost), amount(input.price)];
@@ -170,7 +179,7 @@ export async function saveTripService(input: ServiceInput) {
 
     if (!(await transportRpc<boolean>("trip_admin_service", {
       p: { id: input.id, kind: input.kind, name, description: clean(input.description, 300), partner, phone: clean(input.phone, 30), trips,
-        unit: input.unit, unitLabel: perGroup ? clean(input.unitLabel, 30).toLowerCase() : "", covers, cost, price, costVisitor, priceVisitor,
+        unit: input.unit, unitLabel: perGroup ? clean(input.unitLabel, 30).toLowerCase() : "", covers, hours, cost, price, costVisitor, priceVisitor,
         notice, active: Boolean(input.active) },
     }))) throw new Error("This price could not be saved.");
     await logAudit("custom_trip.price", `Saved a trip builder price: ${name}`, { type: "trip_service", id: input.id || name }, { cost, price, active: Boolean(input.active) });

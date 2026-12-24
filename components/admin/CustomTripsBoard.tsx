@@ -8,7 +8,7 @@ import { saveTripService, sendTripQuote, updateTripPlan, type PlanAction, type S
 import { buttonClass, Card, StatCard, TestBadge, type Tone } from "@/components/admin/ui";
 import { AutoRefresh } from "@/components/transport/AutoRefresh";
 import { cedis, travelDay, vehicleLabel } from "@/content/transport";
-import { builderTrips, kindTitle, quantityLabel, serviceKinds, tripLabel } from "@/content/tripBuilder";
+import { builderTrips, dayLoad, hoursLabel, kindTitle, quantityLabel, serviceKinds, tripLabel } from "@/content/tripBuilder";
 import { unwrapActionResult } from "@/lib/actions/result";
 import type { AdminPlan, AdminService, JobStatus, PlanState } from "@/lib/transport/trips";
 import { cn } from "@/lib/utils";
@@ -105,6 +105,7 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
   const people = p.residents + p.visitors;
   const { costs, keeps } = money(p);
   const ours = p.items.filter((i) => i.status === "active" && !i.job_id);
+  const load = dayLoad(p.trip, p.items.filter((i) => i.status === "active"));
   const quotes = p.items.filter((i) => i.status === "quoted");
   const ride = p.transport?.status === "cancelled" && open ? null : p.transport;
   const rideJob = ride?.jobs.find((j) => ["accepted", "offered"].includes(j.status));
@@ -137,12 +138,14 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
     <li className="space-y-3 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="text-sm text-slate-600">
-          <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">{tripLabel(p.trip)}<span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[states[p.state].tone])}>{states[p.state].label}</span>{p.is_test && <TestBadge />}</p>
-          <p className="mt-1">{travelDay(p.travel_date)}, {p.start_time.slice(0, 5)}. {people} {people === 1 ? "person" : "people"}{p.visitors > 0 && `, ${p.visitors} non-Ghanaian`}</p>
+          <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">{tripLabel(p.trip)}<span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[states[p.state].tone])}>{states[p.state].label}</span>{p.payment !== "none" && <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tones.green)}>{p.payment === "paid" ? "Paid in full" : "Part paid"}</span>}{p.is_test && <TestBadge />}</p>
+          <p className="mt-1">{travelDay(p.travel_date)}, {p.start_time.slice(0, 5)}. {people} {people === 1 ? "person" : "people"}{p.visitors > 0 && `, ${p.visitors} non-Ghanaian`}{p.children > 0 && `, ${p.children} under 12`}</p>
           <p className="mt-1">{p.full_name}, {p.phone}. {p.reference}</p>
         </div>
-        {seesMoney && <div className="text-right text-sm text-slate-600"><p>Customer pays <strong className="text-slate-900">{cedis(p.total)}</strong></p><p>Partners and costs {cedis(costs)}</p><p className="font-semibold text-emerald-700">TransVista keeps {cedis(keeps)}</p></div>}
+        {seesMoney && <div className="text-right text-sm text-slate-600"><p>Customer pays <strong className="text-slate-900">{cedis(p.total)}</strong></p>{p.amount_paid > 0 && <p>Paid so far {cedis(p.amount_paid)}</p>}{p.due > 0 && <p>Due now {cedis(p.due)}</p>}{p.amount_paid > p.total && <p className="font-semibold text-red-700">Overpaid by {cedis(p.amount_paid - p.total)}</p>}<p>Partners and costs {cedis(costs)}</p><p className="font-semibold text-emerald-700">TransVista keeps {cedis(keeps)}</p></div>}
       </div>
+      {open && load.tooFull && <p className="rounded-lg bg-brand-orange-50 p-3 text-sm text-slate-800"><strong>Very full trip:</strong> about {hoursLabel(load.hours)} of activities, with time for about {load.room}. Agree with the customer what to move or take off.</p>}
+      {p.state === "cancelled" && p.payment !== "none" && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800"><strong>Cancelled after paying.</strong> Check what to refund under the refund policy.</p>}
       {p.request && <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-800"><strong>Asked for:</strong> {p.request}{p.request_done && " (dealt with)"}</p>}
 
       <ul className="divide-y divide-slate-100 text-sm text-slate-700">
@@ -177,8 +180,8 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
         {open && seesMoney && !quoting && <button type="button" onClick={() => setQuoting(true)} className={buttonClass(p.request && !p.request_done ? "primary" : "secondary")}>Offer an extra</button>}
         {open && p.request && !p.request_done && <button type="button" disabled={busy} onClick={() => run("request_done")} className={buttonClass("secondary")}>Request dealt with</button>}
         <a href={`/my-trip/${p.token}`} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>See customer’s page</a>
-        {p.state === "confirmed" && <button type="button" disabled={busy} onClick={() => run("complete", undefined, "Mark this trip as completed?")} className={buttonClass("secondary")}>Mark completed</button>}
-        {open && <button type="button" disabled={busy} onClick={() => run("cancel", undefined, `Cancel ${p.reference}? Tell the customer and any partner who accepted.`)} className={buttonClass("danger")}>Cancel trip</button>}
+        {p.state === "confirmed" && <button type="button" disabled={busy} onClick={() => run("complete", undefined, p.payment === "paid" ? "Mark this trip as completed?" : "This trip isn’t paid in full. Mark it as completed anyway?")} className={buttonClass("secondary")}>Mark completed</button>}
+        {open && <button type="button" disabled={busy} onClick={() => run("cancel", undefined, `Cancel ${p.reference}? Tell the customer and any partner who accepted.${p.payment !== "none" ? " They have already paid, so check what to refund." : ""}`)} className={buttonClass("danger")}>Cancel trip</button>}
       </div>
       {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
     </li>
@@ -234,7 +237,7 @@ function ServiceForm({ service: s, onClose }: { service: AdminService | null; on
     const text = (key: string) => String(form.get(key) ?? "");
     const input: ServiceInput = {
       id: s?.id ?? "", kind: text("kind"), name: text("name"), description: text("description"), partner: text("partner"), phone: text("phone"),
-      trips: form.getAll("trips").map(String), unit, unitLabel: text("unitLabel"), covers: text("covers"), cost: text("cost"), price: text("price"),
+      trips: form.getAll("trips").map(String), unit, unitLabel: text("unitLabel"), covers: text("covers"), hours: text("hours"), cost: text("cost"), price: text("price"),
       costVisitor: text("costVisitor"), priceVisitor: text("priceVisitor"), notice: text("notice"), active: form.get("active") === "on",
     };
     setBusy(true);
@@ -260,6 +263,7 @@ function ServiceForm({ service: s, onClose }: { service: AdminService | null; on
         <label className={label}>Partner’s WhatsApp<input name="phone" type="tel" maxLength={30} defaultValue={str(s?.partner_phone)} className={field} /></label>
         <label className={label}>Charged<select value={unit} onChange={(e) => setUnit(e.target.value)} className={field}><option value="person">Per person</option><option value="group">Per group, room or guide</option></select></label>
         <label className={label}>Days’ notice needed<input name="notice" type="number" required min={0} max={60} defaultValue={s?.min_notice_days ?? 2} className={field} /></label>
+        <label className={label}>Hours it takes (optional)<input name="hours" type="number" step={0.5} min={0.5} max={24} defaultValue={str(s?.hours)} className={field} /></label>
         <label className={label}>We pay (GH₵)<input name="cost" required inputMode="decimal" defaultValue={str(s?.cost)} className={field} /></label>
         <label className={label}>Customer pays (GH₵)<input name="price" required inputMode="decimal" defaultValue={str(s?.price)} className={field} /></label>
         {unit === "person" ? (

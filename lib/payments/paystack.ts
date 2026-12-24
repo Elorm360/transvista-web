@@ -5,7 +5,7 @@
  * the payment reference.
  */
 export type PaymentQuote = {
-  kind: "package" | "custom";
+  kind: "package" | "custom" | "plan";
   reference: string;
   title: string;
   name: string;
@@ -15,6 +15,8 @@ export type PaymentQuote = {
   amountDue: number;
   payable: boolean;
   reason: string | null;
+  /** A made-up trip from the team test: no real money is taken. */
+  test?: boolean;
 };
 
 export type PaymentCheck = {

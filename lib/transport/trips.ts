@@ -5,7 +5,7 @@ export type TripCatalog = { transport: { vehicle: string; seats: number; price: 
 export type PlanState = "waiting" | "attention" | "quoted" | "confirmed" | "cancelled" | "completed";
 
 export type TripView = {
-  reference: string; state: PlanState; trip: string; date: string; time: string; people: number;
+  reference: string; state: PlanState; trip: string; date: string; time: string; people: number; children: number; paid: number; due: number;
   request: string | null; total: number; isTest: boolean;
   transport: (BookingView & { driver: Driver | null }) | null;
   items: { id: string; name: string; quantity: number; unitLabel: string; price: number; state: "quoted" | "ours" | "asked" | "confirmed" | "changing" }[];
@@ -14,24 +14,24 @@ export type TripView = {
 export type JobStatus = "offered" | "accepted" | "declined" | "expired" | "withdrawn";
 export type ServiceJobView = {
   reference: string; partner: string; status: JobStatus; planStatus: "open" | "cancelled" | "completed";
-  trip: string; date: string; time: string; residents: number; visitors: number; expiresAt: string; isTest: boolean; payout: number;
+  trip: string; date: string; time: string; residents: number; visitors: number; children: number; expiresAt: string; isTest: boolean; payout: number;
   items: { name: string; quantity: number; unitLabel: string; pay: number }[];
   customer: { name: string; phone: string } | null;
 };
 
 export type AdminPlanItem = {
   id: string; job_id: string | null; kind: ServiceKind; name: string; partner_name: string | null; quantity: number;
-  unit_label: string; cost: number; price: number; status: "active" | "quoted" | "refused" | "removed";
+  unit_label: string; hours: number | null; cost: number; price: number; status: "active" | "quoted" | "refused" | "removed";
 };
 export type AdminPlanJob = { id: string; token: string; partner_name: string; partner_phone: string | null; status: JobStatus; decline_reason: string | null };
 export type AdminPlan = {
-  id: string; reference: string; token: string; trip: string; travel_date: string; start_time: string; residents: number; visitors: number;
+  id: string; reference: string; token: string; trip: string; travel_date: string; start_time: string; residents: number; visitors: number; children: number;
   full_name: string; email: string; phone: string; request: string | null; request_done: boolean; is_test: boolean;
-  state: PlanState; total: number; items: AdminPlanItem[]; jobs: AdminPlanJob[]; transport: AdminBooking | null;
+  state: PlanState; total: number; amount_paid: number; due: number; payment: "none" | "deposit" | "paid"; items: AdminPlanItem[]; jobs: AdminPlanJob[]; transport: AdminBooking | null;
 };
 export type AdminService = {
   id: string; kind: ServiceKind; name: string; description: string | null; partner_name: string | null; partner_phone: string | null;
-  trips: string[]; unit: "person" | "group"; unit_label: string | null; covers: number | null; cost: number; price: number;
+  trips: string[]; unit: "person" | "group"; unit_label: string | null; covers: number | null; hours: number | null; cost: number; price: number;
   cost_visitor: number | null; price_visitor: number | null; min_notice_days: number; active: boolean; is_test: boolean;
 };
 export type TripOverview = { plans: AdminPlan[]; services: AdminService[] };

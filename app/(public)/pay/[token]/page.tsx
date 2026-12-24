@@ -47,6 +47,7 @@ export default async function PayPage({ params, searchParams }: Props) {
   const q = quote.data;
   return (
     <PayShell title={q.payable ? `Hi ${q.name}, pay for your trip` : "Nothing to pay online right now"}>
+      {q.test && <p className="mb-4 text-sm font-semibold text-brand-orange-800">Test payment. No real money is taken.</p>}
       <dl className="grid gap-3 rounded-2xl bg-ivory p-5 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-body/70">Trip</dt>
@@ -94,8 +95,14 @@ export default async function PayPage({ params, searchParams }: Props) {
       )}
 
       <p className="mt-8 text-sm text-body/80">
-        Prefer to pay by transfer? Use the Mobile Money details in your payment email, or{" "}
-        <Link href="/contact" className="font-semibold text-indigo underline">contact us</Link>.
+        {q.kind === "plan" ? (
+          <Link href={`/my-trip/${token}`} className="font-semibold text-indigo underline">Back to your trip</Link>
+        ) : (
+          <>
+            Prefer to pay by transfer? Use the Mobile Money details in your payment email, or{" "}
+            <Link href="/contact" className="font-semibold text-indigo underline">contact us</Link>.
+          </>
+        )}
       </p>
     </PayShell>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PayShell } from "@/components/payments/PayShell";
 import { AutoRefresh } from "@/components/transport/AutoRefresh";
@@ -16,7 +17,7 @@ const copy: Record<PlanState, { title: string; body: string }> = {
   waiting: { title: "We’re confirming your trip", body: "We’re asking each partner. They usually answer between 8 am and 6 pm. This page updates by itself, so keep the link." },
   attention: { title: "We’re working on your trip", body: "Our team is sorting out one or more parts and will contact you. You can see each part below." },
   quoted: { title: "We have a price for you", body: "Please say yes or no below. Nothing is added unless you say yes." },
-  confirmed: { title: "Your trip is confirmed", body: "Every part is confirmed. We’ll contact you with how to pay the deposit. Please don’t pay anyone else." },
+  confirmed: { title: "Your trip is confirmed", body: "Every part is confirmed. Please pay only here on this page, never to a driver or guide." },
   cancelled: { title: "This trip is cancelled", body: "If you didn’t expect this, please message us." },
   completed: { title: "Thank you for travelling with us", body: "We hope you had a great time." },
 };
@@ -33,6 +34,8 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
   const open = !["cancelled", "completed"].includes(t.state);
   const items = t.items.filter((i) => i.state !== "quoted");
   const quotes = open ? t.items.filter((i) => i.state === "quoted") : [];
+  const fullDue = t.due > 0 && t.due >= t.total - t.paid;
+  const balance = Math.max(t.total - t.paid, 0);
   const row = "flex items-start justify-between gap-4 py-3";
 
   return (
@@ -49,8 +52,18 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
         </div>
       ))}
 
+      {t.due > 0 && (
+        <section className="mt-6 rounded-2xl border border-brand-orange-200 bg-brand-orange-50 p-5" aria-label="Payment">
+          <p className="text-base font-semibold text-ink">{t.paid > 0 ? "Left to pay" : fullDue ? "Pay now to hold your trip" : "Pay the deposit to hold your trip"}</p>
+          <p className="mt-1 font-display text-3xl font-semibold text-ink">{cedis(t.due)}</p>
+          <p className="mt-1 text-sm leading-6 text-body">{t.paid > 0 ? "Due 7 days before you travel. You can pay it any time before then." : fullDue ? "You travel within 7 days, so the full amount is due now." : `The other ${cedis(balance - t.due)} is due 7 days before you travel.`} Pay with Mobile Money or a card.</p>
+          <Link href={`/pay/${token}`} className="mt-4 inline-flex h-12 items-center justify-center rounded-full bg-sunrise px-[26px] text-base font-semibold text-indigo-deep transition-colors hover:bg-sunrise-hover">Pay {cedis(t.due)}</Link>
+        </section>
+      )}
+      {t.state === "confirmed" && t.paid > 0 && balance === 0 && <p className="mt-6 rounded-2xl bg-ivory p-5 text-base font-semibold text-ink">Paid in full. Thank you!</p>}
+
       <h2 className="mt-8 font-display text-xl font-semibold text-ink">{tripLabel(t.trip)}</h2>
-      <p className="mt-1 text-base text-body">{travelDay(t.date)}, {t.time}. {t.people} {t.people === 1 ? "person" : "people"}.</p>
+      <p className="mt-1 text-base text-body">{travelDay(t.date)}, {t.time}. {t.people} {t.people === 1 ? "person" : "people"}{t.children > 0 && `, including ${t.children} ${t.children === 1 ? "child" : "children"}`}.</p>
       <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
         {t.transport && (
           <li className={row}>
@@ -70,6 +83,7 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
           </li>
         ))}
         <li className={row}><p className="text-base font-semibold text-ink">Total</p><p className="shrink-0 text-right"><strong className="text-xl text-ink">{cedis(t.total)}</strong>{t.people > 1 && t.total > 0 && <span className="block text-sm text-slate-600">About {cedis(Math.ceil(t.total / t.people))} per person</span>}</p></li>
+        {t.paid > 0 && <li className={row}><p className="text-base text-ink">Paid</p><p className="shrink-0 text-base font-semibold text-ink">{cedis(t.paid)}</p></li>}
       </ul>
       {t.request && <p className="mt-4 text-base leading-7 text-body"><strong>You also asked for:</strong> {t.request}</p>}
       <p className="mt-4 text-sm text-slate-600">Reference {t.reference}</p>

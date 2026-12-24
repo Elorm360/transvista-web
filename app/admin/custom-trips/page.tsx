@@ -14,11 +14,14 @@ export default async function CustomTripsPage() {
   const mode = transportMode();
   const seesMoney = await hasAdminArea("payments");
   const data = mode === "off" ? null : await transportRpc<TripOverview>("trip_admin_overview");
+  for (const plan of data?.plans ?? []) plan.payment = !(Number(plan.amount_paid) > 0) ? "none" : plan.amount_paid >= plan.total ? "paid" : "deposit";
   // People without payment access never receive prices, costs or partner pay.
   if (data && !seesMoney) {
     data.services = [];
     for (const plan of data.plans) {
       plan.total = 0;
+      plan.amount_paid = 0;
+      plan.due = 0;
       for (const item of plan.items) { item.cost = 0; item.price = 0; }
       if (plan.transport) {
         plan.transport.price = 0;
