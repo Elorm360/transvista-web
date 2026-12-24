@@ -24,8 +24,8 @@ type RequestReceivedEmailProps = {
   intro: string;
   details: Detail[];
   admin?: boolean;
-  /** "partner" swaps the booking wording for partner-application wording. */
-  variant?: "request" | "partner";
+  /** "partner" and "interest" swap the booking wording for their own. */
+  variant?: "request" | "partner" | "interest";
 };
 
 export default function RequestReceivedEmail({
@@ -96,9 +96,9 @@ export default function RequestReceivedEmail({
           {!admin && !partner && (
             <>
               <Text style={paragraph}>
-                Our team will review the details and respond within 48 hours.
-                Please do not make a payment until TransVista confirms your
-                request and sends official payment instructions.
+                {variant === "interest"
+                  ? "There is nothing to pay now. Please do not make a payment until you have booked and TransVista sends official payment instructions."
+                  : "Our team will review the details and respond within 48 hours. Please do not make a payment until TransVista confirms your request and sends official payment instructions."}
               </Text>
               <Section style={buttonSection}>
                 <Button

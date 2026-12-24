@@ -19,11 +19,16 @@ export async function proxy(request: NextRequest) {
  * Only run the proxy on routes that need it:
  * - `/admin/:path*` — the protected admin area
  * - `/login` — redirects signed-in users straight to `/admin`
+ * - transport and trip builder pages — team-only while in test mode, so the
+ *   team's sign-in must stay fresh there
  *
  * This keeps the proxy efficient by skipping public pages, static
  * assets, images, fonts, and API routes entirely.
  */
 export const config = {
-  matcher: ["/admin/:path*", "/login", "/invite/:path*", "/auth/callback"],
+  matcher: [
+    "/admin/:path*", "/login", "/invite/:path*", "/auth/callback",
+    "/transport/:path*", "/build-trip", "/my-trip/:path*", "/job/:path*",
+  ],
 };
 
