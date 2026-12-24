@@ -32,7 +32,9 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
 
   const people = (basics.residents || 0) + (basics.visitors || 0);
   const car = catalog?.transport.find((o) => o.vehicle === vehicle);
-  const chosen = serviceKinds.flatMap(({ kind }) => (catalog?.services ?? []).filter((s) => s.kind === kind && picked.includes(s.id)));
+  // A tour operator brings their own guide, so a separate one is never charged as well.
+  const hasTour = (catalog?.services ?? []).some((s) => s.kind === "tour" && picked.includes(s.id));
+  const chosen = serviceKinds.filter(({ kind }) => !(hasTour && kind === "guide")).flatMap(({ kind }) => (catalog?.services ?? []).filter((s) => s.kind === kind && picked.includes(s.id)));
   const priceOf = (s: (typeof chosen)[number]) => servicePrice(s, basics.residents || 0, basics.visitors || 0);
   const total = (car?.price ?? 0) + chosen.reduce((sum, s) => sum + priceOf(s), 0);
 
@@ -75,7 +77,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
     setError("");
     try {
       const { token } = unwrapActionResult(await bookTrip({
-        ...basics, vehicle, items: picked, total, request, time: text("time"), pickup: text("pickup"),
+        ...basics, vehicle, items: chosen.map((s) => s.id), total, request, time: text("time"), pickup: text("pickup"),
         fullName: text("fullName"), email: text("email"), phone: text("phone"), agreed: form.get("agreed") === "on", website: text("website"),
       }));
       router.push(`/my-trip/${token}`);
@@ -142,6 +144,12 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
               {serviceKinds.map(({ kind, title, hint, pick, none }) => {
                 const services = catalog.services.filter((s) => s.kind === kind);
                 if (!services.length) return null;
+                if (kind === "guide" && hasTour) return (
+                  <section key={kind} className={cardClass}>
+                    <h2 className={heading}>{title}</h2>
+                    <p className="mt-3 text-base leading-7 text-slate-600" role="status">Your tour operator brings their own guide, so you don’t need to pay for another. If you’d still like one, ask under “Anything else?”.</p>
+                  </section>
+                );
                 return (
                   <fieldset key={kind} className={cardClass}>
                     <legend className={`float-left ${heading}`}>{title}</legend>
