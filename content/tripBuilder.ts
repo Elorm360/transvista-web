@@ -13,7 +13,7 @@ export { tripLabel };
 /** Order on the page. `pick: "one"` shows a "no thanks" choice. */
 export const serviceKinds: { kind: ServiceKind; title: string; short: string; hint?: string; pick: "one" | "many"; none?: string }[] = [
   { kind: "place", title: "Places and activities", short: "Places", hint: "Pick as many as you like. We’ll tell you if the day is too full.", pick: "many" },
-  { kind: "tour", title: "Tour operator", short: "Tour", hint: "A local company that runs the tour for you.", pick: "one", none: "No tour operator" },
+  { kind: "tour", title: "Tour operator", short: "Tour", hint: "A local company that runs the tour for you, with their own guide.", pick: "one", none: "No tour operator" },
   { kind: "guide", title: "Guide", short: "Guide", pick: "one", none: "No guide" },
   { kind: "food", title: "Food", short: "Food", pick: "many" },
   { kind: "media", title: "Photos and video", short: "Photos", pick: "one", none: "No photographer" },
