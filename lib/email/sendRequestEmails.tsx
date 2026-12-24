@@ -15,8 +15,8 @@ type SendRequestEmailsInput = {
   customerIntro: string;
   adminTitle: string;
   details: EmailDetail[];
-  /** "partner" for partner applications: different wording and subjects. */
-  variant?: "request" | "partner";
+  /** "partner" for partner applications, "interest" for planned packages. */
+  variant?: "request" | "partner" | "interest";
 };
 
 export async function sendRequestEmails({

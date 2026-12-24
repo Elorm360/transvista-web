@@ -1,0 +1,61 @@
+import { transportTrips, tripLabel } from "@/content/transport";
+
+/** Build-your-own trips. Prices and choices live in the database. */
+export type ServiceKind = "place" | "guide" | "tour" | "food" | "media" | "stay" | "extra";
+export type TripService = {
+  id: string; kind: ServiceKind; name: string; description: string | null; packages: string[];
+  unit: "person" | "group"; unitLabel: string | null; covers: number | null; price: number; priceVisitor: number | null;
+};
+
+export const builderTrips = transportTrips.filter((t) => t.value !== "airport");
+export { tripLabel };
+
+/** Order on the page. `pick: "one"` shows a "no thanks" choice. */
+export const serviceKinds: { kind: ServiceKind; title: string; short: string; hint?: string; pick: "one" | "many"; none?: string }[] = [
+  { kind: "place", title: "Places and activities", short: "Places", hint: "Pick as many as you like. We’ll tell you if the day is too full.", pick: "many" },
+  { kind: "tour", title: "Tour operator", short: "Tour", hint: "A local company that runs the tour for you.", pick: "one", none: "No tour operator" },
+  { kind: "guide", title: "Guide", short: "Guide", pick: "one", none: "No guide" },
+  { kind: "food", title: "Food", short: "Food", pick: "many" },
+  { kind: "media", title: "Photos and video", short: "Photos", pick: "one", none: "No photographer" },
+  { kind: "stay", title: "Place to stay", short: "Stay", pick: "one", none: "I’ll arrange my own" },
+  { kind: "extra", title: "Extras", short: "Extras", pick: "many" },
+];
+export const kindTitle = (kind: string) => serviceKinds.find((k) => k.kind === kind)?.title ?? kind;
+
+/** Ready-made starting points. The slug matches trip_services.packages. */
+export const tripStarts = [
+  { slug: "accra-highlights", name: "Accra Highlights", length: "1 day", trip: "accra-day" },
+  { slug: "volta-weekend", name: "Volta Weekend", length: "2 days, 1 night", trip: "volta-weekend" },
+  { slug: "kakum-cape-coast-castle", name: "Kakum & Cape Coast Castle", length: "1 day", trip: "cape-coast-day" },
+];
+
+export const notInTotal = [
+  "Shopping, tips and personal spending",
+  "Food and drinks you haven’t chosen here",
+  "Getting to your pickup place",
+  "Extra hours with the vehicle or photographer. We agree the price with you first.",
+];
+
+const quantity = (s: TripService, people: number) => (s.unit === "person" ? people : s.covers ? Math.ceil(people / s.covers) : 1);
+
+/** Must match private.trip_line in the database, which checks the total again. */
+export function servicePrice(s: TripService, residents: number, visitors: number) {
+  return s.unit === "person"
+    ? residents * s.price + visitors * (s.priceVisitor ?? s.price)
+    : quantity(s, residents + visitors) * s.price;
+}
+
+export function quantityLabel(count: number, unitLabel: string) {
+  if (unitLabel === "group") return "";
+  return `${count} ${count === 1 ? unitLabel : unitLabel === "person" ? "people" : `${unitLabel}s`}`;
+}
+
+export function unitPriceLabel(s: TripService, money: (n: number) => string) {
+  if (s.unit === "person") {
+    return s.priceVisitor !== null && s.priceVisitor !== s.price
+      ? `${money(s.price)} per Ghanaian, ${money(s.priceVisitor)} per non-Ghanaian`
+      : `${money(s.price)} per person`;
+  }
+  const label = s.unitLabel ?? "group";
+  return s.covers ? `${money(s.price)} per ${label}, for up to ${s.covers} people` : `${money(s.price)} for the group`;
+}

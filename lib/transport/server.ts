@@ -1,0 +1,91 @@
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { seoConfig } from "@/constants/config/seo";
+import { resolveAdminAccess } from "@/lib/auth/access";
+import { getAdminSession } from "@/lib/auth/requireAdminArea";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * Pre-booked transport, server side only.
+ *
+ * TRANSPORT_MODE: "off" = pages return 404, "test" (or unset) = made-up
+ * companies only, no emails, and only signed-in team members can open the
+ * pages, "live" = real partner rates, open to everyone.
+ */
+export function transportMode(): "off" | "test" | "live" {
+  const mode = process.env.TRANSPORT_MODE;
+  return mode === "off" || mode === "live" ? mode : "test";
+}
+
+/** For pages: 404 when switched off, team sign-in required while testing. */
+export async function requireTransportAccess() {
+  const mode = transportMode();
+  if (mode === "off") notFound();
+  if (mode === "test") await getAdminSession();
+  return mode;
+}
+
+/** For actions: the same rule, as an error the person can read. */
+export async function assertTransportAccess() {
+  const mode = transportMode();
+  if (mode === "off") throw new Error("Booking is not open yet.");
+  if (mode === "test" && (await resolveAdminAccess()).status !== "ok") {
+    throw new Error("Only signed-in team members can use this during the test. Please sign in again.");
+  }
+  return mode;
+}
+
+/** Where partner links point: the real site when live, this address in a test. */
+export async function linkOrigin() {
+  if (transportMode() === "live") return seoConfig.url;
+  const h = await headers();
+  const host = h.get("host") ?? "localhost:3000";
+  return `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}`;
+}
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (value: string) => uuid.test(value);
+
+export async function transportRpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+  const { data, error } = await createAdminClient().rpc(name, args);
+  if (error) {
+    console.error(`[transport] ${name}:`, error.code, error.message);
+    throw new Error("Something went wrong. Please try again.");
+  }
+  return data as T;
+}
+
+export type Driver = { name: string; phone: string; plate: string };
+export type TransportOption = { vehicle: string; seats: number; price: number };
+
+export type BookingView = {
+  reference: string;
+  status: "searching" | "accepted" | "no_partner" | "cancelled" | "completed";
+  trip: string; vehicle: string; date: string; time: string; pickup: string; dropoff: string | null;
+  passengers: number; price: number; isTest: boolean; driver: Driver | null;
+};
+
+export type JobView = {
+  reference: string; partner: string;
+  status: "offered" | "accepted" | "declined" | "expired" | "withdrawn";
+  bookingStatus: BookingView["status"];
+  trip: string; vehicle: string; date: string; time: string; pickup: string; dropoff: string | null;
+  passengers: number; notes: string | null; payout: number; weCoverExtras: boolean; expiresAt: string;
+  isTest: boolean; driver: Driver | null; customer: { name: string; phone: string } | null;
+};
+
+export type AdminJob = {
+  id: string; token: string; position: number; partner_name: string; partner_phone: string | null;
+  payout: number; extras: number; status: JobView["status"] | "waiting"; expires_at: string | null;
+  decline_reason: string | null; driver_name: string | null; vehicle_plate: string | null;
+};
+export type AdminBooking = {
+  id: string; reference: string; trip: string; vehicle: string; travel_date: string; pickup_time: string;
+  pickup: string; passengers: number; full_name: string; phone: string; price: number;
+  status: BookingView["status"]; is_test: boolean; jobs: AdminJob[];
+};
+export type AdminRate = {
+  id: string; partner_name: string; trip: string; vehicle: string; seats: number; partner_cost: number;
+  extras_cost: number; margin_pct: number; note: string | null; active: boolean; is_test: boolean; price: number;
+};
+export type TransportOverview = { bookings: AdminBooking[]; rates: AdminRate[] };
