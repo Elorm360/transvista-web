@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { PayShell } from "@/components/payments/PayShell";
-import { JobResponse } from "@/components/transport/JobResponse";
+import { JobContactForm, JobResponse } from "@/components/transport/JobResponse";
+import { PhoneLink } from "@/components/transport/PhoneLink";
 import { answerBy, cedis, travelDay } from "@/content/transport";
 import { quantityLabel, tripLabel } from "@/content/tripBuilder";
 import { transportRpc } from "@/lib/transport/server";
@@ -43,7 +44,10 @@ export async function ServiceJob({ token }: { token: string }) {
       ) : <p className="text-base leading-7 text-body">There is nothing more to do. We’ll send you the next job that suits you.</p>}
       {open && <JobResponse token={token} answerBy={answerBy(job.expiresAt)} />}
       {ours && job.customer && (
-        <p className="mt-6 text-base leading-7 text-body">Your customer is <strong>{job.customer.name}</strong>, phone <a className="font-semibold text-indigo underline" href={`tel:${job.customer.phone.replace(/[^+\d]/g, "")}`}>{job.customer.phone}</a>. Please don’t take payment from them: TransVista pays you.</p>
+        <>
+        <p className="mt-6 text-base leading-7 text-body">Your customer is <strong>{job.customer.name}</strong>, phone <PhoneLink phone={job.customer.phone} />. Please don’t take payment from them: TransVista pays you.</p>
+        <JobContactForm token={token} contact={job.contact} startTime={job.time} pickup={job.customer.pickup} />
+        </>
       )}
     </PayShell>
   );

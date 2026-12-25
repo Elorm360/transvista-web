@@ -8,7 +8,7 @@ import { toActionResult } from "@/lib/actions/result";
 import { logAudit } from "@/lib/audit";
 import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
-import { emailConfirmedTrips } from "@/lib/transport/notify";
+import { emailConfirmedTrips, emailTripDetails } from "@/lib/transport/notify";
 import { assertTransportAccess, isUuid, transportMode, transportRpc, type TransportOption } from "@/lib/transport/server";
 
 const clean = (value: unknown, max: number) => String(value ?? "").trim().replace(/\s+/g, " ").slice(0, max);
@@ -102,19 +102,41 @@ export async function respondToJob(token: string, accept: boolean, reason = "") 
   });
 }
 
-export async function saveJobDriver(token: string, driver: { name: string; phone: string; plate: string }) {
+export async function saveJobDriver(token: string, driver: { name: string; phone: string; plate: string; car: string }) {
   return toActionResult(async () => {
     await assertTransportAccess();
     const name = clean(driver.name, 120);
     const phone = clean(driver.phone, 30);
     const plate = clean(driver.plate, 20).toUpperCase();
+    const car = clean(driver.car, 80);
     if (!isUuid(token)) throw new Error("This link is not valid.");
-    if (name.length < 2 || plate.length < 4 || !/^[+\d][\d\s()-]{6,24}$/.test(phone)) {
-      throw new Error("Enter the driver’s name, phone number and the car’s number plate.");
+    if (name.length < 2 || plate.length < 4 || car.length < 3 || !/^[+\d][\d\s()-]{6,24}$/.test(phone)) {
+      throw new Error("Enter the driver’s name and phone number, and the car’s make, colour and number plate.");
     }
-    if (!(await transportRpc<boolean>("transport_job_driver", { p_token: token, p_name: name, p_phone: phone, p_plate: plate }))) {
+    if (!(await transportRpc<boolean>("transport_job_driver", { p_token: token, p_name: name, p_phone: phone, p_plate: plate, p_car: car }))) {
       throw new Error("This job is no longer open.");
     }
+    await emailTripDetails();
+    revalidatePath(`/job/${token}`);
+    return true;
+  });
+}
+
+/** A guide, kitchen, photographer, lodge or tour operator says who is coming. */
+export async function saveJobContact(token: string, contact: { name: string; phone: string; place: string; time: string }) {
+  return toActionResult(async () => {
+    await assertTransportAccess();
+    const name = clean(contact.name, 120);
+    const phone = clean(contact.phone, 30);
+    const place = clean(contact.place, 200);
+    if (!isUuid(token)) throw new Error("This link is not valid.");
+    if (name.length < 2 || !/^[+\d][\d\s()-]{6,24}$/.test(phone)) throw new Error("Enter the name and phone number of the person the customer will meet.");
+    if (place.length < 3) throw new Error("Say where you will meet the customer.");
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(contact.time))) throw new Error("Choose a meeting time.");
+    if (!(await transportRpc<boolean>("trip_job_contact", { p_token: token, p_name: name, p_phone: phone, p_place: place, p_time: contact.time }))) {
+      throw new Error("This job is no longer open.");
+    }
+    await emailTripDetails();
     revalidatePath(`/job/${token}`);
     return true;
   });

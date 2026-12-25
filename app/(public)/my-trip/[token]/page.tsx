@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PayShell } from "@/components/payments/PayShell";
 import { AutoRefresh } from "@/components/transport/AutoRefresh";
+import { PhoneLink } from "@/components/transport/PhoneLink";
 import { QuoteAnswer } from "@/components/trip-builder/QuoteAnswer";
 import { cedis, travelDay, vehicleLabel } from "@/content/transport";
 import { quantityLabel, tripLabel } from "@/content/tripBuilder";
@@ -36,6 +37,8 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
   const quotes = open ? t.items.filter((i) => i.state === "quoted") : [];
   const fullDue = t.due > 0 && t.due >= t.total - t.paid;
   const balance = Math.max(t.total - t.paid, 0);
+  const driver = t.transport?.driver ?? null;
+  const showPeople = ["confirmed", "completed"].includes(t.state) && (t.transport !== null || t.hosts.length > 0);
   const row = "flex items-start justify-between gap-4 py-3";
 
   return (
@@ -62,6 +65,34 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
       )}
       {t.state === "confirmed" && t.paid > 0 && balance === 0 && <p className="mt-6 rounded-2xl bg-ivory p-5 text-base font-semibold text-ink">Paid in full. Thank you!</p>}
 
+      {showPeople && (
+        <section className="mt-8" aria-labelledby="who">
+          <h2 id="who" className="font-display text-xl font-semibold text-ink">Who you’ll meet</h2>
+          {t.paid <= 0 && <p className="mt-1 text-base leading-7 text-body">Phone numbers appear here once you have paid.</p>}
+          <ul className="mt-3 divide-y divide-slate-200 rounded-2xl bg-ivory px-5">
+            {t.transport && (
+              <li className="py-4 text-base leading-7 text-body">
+                <p className="font-semibold text-ink">Your driver{driver && `: ${driver.name}`}</p>
+                {driver ? (
+                  <>
+                    <p>{driver.car ? `${driver.car}, number plate ` : "Number plate "}<strong className="text-ink">{driver.plate}</strong>. Check the plate before you get in.</p>
+                    <p>Picks you up at {t.transport.time} from {t.transport.pickup}.</p>
+                    {driver.phone && <p>Phone <PhoneLink phone={driver.phone} /></p>}
+                  </>
+                ) : <p>The driver’s name, car and number plate will appear here before your trip.</p>}
+              </li>
+            )}
+            {t.hosts.map((h) => (
+              <li key={h.partner} className="py-4 text-base leading-7 text-body">
+                <p className="font-semibold text-ink">{h.items}: {h.name ? `${h.name}, ${h.partner}` : h.partner}</p>
+                {h.name ? <p>Meet at {h.time}, {h.place}.</p> : <p>Who you’ll meet, where and when will appear here before your trip.</p>}
+                {h.phone && <p>Phone <PhoneLink phone={h.phone} /></p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <h2 className="mt-8 font-display text-xl font-semibold text-ink">{tripLabel(t.trip)}</h2>
       <p className="mt-1 text-base text-body">{travelDay(t.date)}, {t.time}. {t.people} {t.people === 1 ? "person" : "people"}{t.children > 0 && `, including ${t.children} ${t.children === 1 ? "child" : "children"}`}.</p>
       <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
@@ -70,7 +101,6 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
             <div><p className="text-base font-semibold text-ink">{vehicleLabel(t.transport.vehicle)}</p>
               <p className="text-sm text-slate-600">Pickup: {t.transport.pickup}</p>
               {open && <p className="text-sm text-slate-600">{rideState[t.transport.status]}</p>}
-              {t.transport.driver && <p className="mt-1 text-sm leading-6 text-body">Driver: {t.transport.driver.name}, number plate <strong>{t.transport.driver.plate}</strong>, <a className="font-semibold text-indigo underline" href={`tel:${t.transport.driver.phone.replace(/[^+\d]/g, "")}`}>{t.transport.driver.phone}</a>. Check the plate before you get in.</p>}
             </div>
             <p className="shrink-0 text-base font-semibold text-ink">{cedis(t.transport.price)}</p>
           </li>

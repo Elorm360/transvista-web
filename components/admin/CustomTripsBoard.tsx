@@ -10,7 +10,7 @@ import { AutoRefresh } from "@/components/transport/AutoRefresh";
 import { cedis, travelDay, vehicleLabel } from "@/content/transport";
 import { builderTrips, dayLoad, hoursLabel, kindTitle, quantityLabel, serviceKinds, tripLabel } from "@/content/tripBuilder";
 import { unwrapActionResult } from "@/lib/actions/result";
-import type { AdminPlan, AdminService, JobStatus, PlanState } from "@/lib/transport/trips";
+import type { AdminPlan, AdminPlanJob, AdminService, JobStatus, PlanState } from "@/lib/transport/trips";
 import { cn } from "@/lib/utils";
 import { whatsappChatLink, whatsappLink } from "@/lib/whatsapp";
 
@@ -108,6 +108,10 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
   const load = dayLoad(p.trip, p.items.filter((i) => i.status === "active"));
   const quotes = p.items.filter((i) => i.status === "quoted");
   const ride = p.transport?.status === "cancelled" && open ? null : p.transport;
+  // Who is coming: asked for once a partner has accepted.
+  const rideMissing = open && ride?.status === "accepted" && ride.jobs.some((j) => j.status === "accepted" && !(j.driver_name && j.vehicle_details));
+  const hostMissing = (j: AdminPlanJob) => open && j.status === "accepted" && !j.contact_name;
+  const missing = rideMissing || p.jobs.some((j) => hostMissing(j) && p.items.some((i) => i.job_id === j.id && i.status === "active"));
   const rideJob = ride?.jobs.find((j) => ["accepted", "offered"].includes(j.status));
 
   async function run(action: PlanAction, target?: string, confirmText?: string) {
@@ -126,9 +130,10 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
   const small = (variant: "secondary" | "ghost" | "danger") => buttonClass(variant, "px-3 py-1.5");
   // Test jobs only ever open a chat with our own number, never a partner.
   const jobMessage = (phone: string, text: string) => (p.is_test ? whatsappLink(text) : whatsappChatLink(phone, text));
-  const jobLinks = (name: string, phone: string | null, token: string, offered: boolean) => (
+  const jobLinks = (name: string, phone: string | null, token: string, offered: boolean, ask = false) => (
     <>
       {offered && phone && <a href={jobMessage(phone, `Hello ${name}, TransVista Africa has a job for you: ${tripLabel(p.trip)}, ${travelDay(p.travel_date)}. See the details and accept or decline here: ${siteUrl}/job/${token}`)} target="_blank" rel="noopener noreferrer" className={small("secondary")}><FaWhatsapp className="h-4 w-4" aria-hidden="true" />Send job</a>}
+      {ask && phone && <a href={jobMessage(phone, `Hello ${name}, thank you for accepting the TransVista Africa job on ${travelDay(p.travel_date)}. Please tell us who is coming, using this link: ${siteUrl}/job/${token}`)} target="_blank" rel="noopener noreferrer" className={small("secondary")}><FaWhatsapp className="h-4 w-4" aria-hidden="true" />Ask for details</a>}
       <a href={`/job/${token}`} target="_blank" rel="noopener noreferrer" className={small("ghost")}>Open link</a>
     </>
   );
@@ -138,7 +143,7 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
     <li className="space-y-3 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="text-sm text-slate-600">
-          <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">{tripLabel(p.trip)}<span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[states[p.state].tone])}>{states[p.state].label}</span>{p.payment !== "none" && <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tones.green)}>{p.payment === "paid" ? "Paid in full" : "Part paid"}</span>}{p.is_test && <TestBadge />}</p>
+          <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">{tripLabel(p.trip)}<span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[states[p.state].tone])}>{states[p.state].label}</span>{p.payment !== "none" && <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tones.green)}>{p.payment === "paid" ? "Paid in full" : "Part paid"}</span>}{missing && <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tones.orange)}>Details missing</span>}{p.is_test && <TestBadge />}</p>
           <p className="mt-1">{travelDay(p.travel_date)}, {p.start_time.slice(0, 5)}. {people} {people === 1 ? "person" : "people"}{p.visitors > 0 && `, ${p.visitors} non-Ghanaian`}{p.children > 0 && `, ${p.children} under 12`}</p>
           <p className="mt-1">{p.full_name}, {p.phone}. {p.reference}</p>
         </div>
@@ -151,8 +156,8 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
       <ul className="divide-y divide-slate-100 text-sm text-slate-700">
         {ride && (
           <li className={part}>
-            <span><strong className="font-medium">{vehicleLabel(ride.vehicle)}</strong> from {rideJob?.partner_name ?? "nobody yet"}: {rideStates[ride.status]}</span>
-            <span className="flex flex-wrap gap-1">{rideJob && jobLinks(rideJob.partner_name, rideJob.partner_phone, rideJob.token, rideJob.status === "offered")}
+            <span><strong className="font-medium">{vehicleLabel(ride.vehicle)}</strong> from {rideJob?.partner_name ?? "nobody yet"}: {rideStates[ride.status]}{rideJob?.status === "accepted" && <Who missing={Boolean(rideMissing)} text={[rideJob.driver_name, rideJob.driver_phone, rideJob.vehicle_details, rideJob.vehicle_plate].filter(Boolean).join(", ")} />}</span>
+            <span className="flex flex-wrap gap-1">{rideJob && jobLinks(rideJob.partner_name, rideJob.partner_phone, rideJob.token, rideJob.status === "offered", rideMissing)}
               {open && ride.status === "no_partner" && <button type="button" disabled={busy} onClick={() => run("remove_transport", undefined, "Take transport off this trip? The customer’s total goes down.")} className={small("danger")}>Take off trip</button>}</span>
           </li>
         )}
@@ -162,9 +167,9 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
           if (!items.length) return null;
           return (
             <li key={j.id} className={part}>
-              <span><strong className="font-medium">{items.map((i) => [i.name, quantityLabel(i.quantity, i.unit_label)].filter(Boolean).join(", ")).join("; ")}</strong> from {j.partner_name}: <span className={failed ? "font-semibold text-red-700" : ""}>{jobStates[j.status]}</span>{j.decline_reason && ` (${j.decline_reason})`}</span>
+              <span><strong className="font-medium">{items.map((i) => [i.name, quantityLabel(i.quantity, i.unit_label)].filter(Boolean).join(", ")).join("; ")}</strong> from {j.partner_name}: <span className={failed ? "font-semibold text-red-700" : ""}>{jobStates[j.status]}</span>{j.decline_reason && ` (${j.decline_reason})`}{j.status === "accepted" && <Who missing={hostMissing(j)} text={j.contact_name ? `${j.contact_name}, ${j.contact_phone}. ${j.meet_place}, ${j.meet_time?.slice(0, 5)}` : ""} />}</span>
               <span className="flex flex-wrap gap-1">
-                {["offered", "accepted"].includes(j.status) && jobLinks(j.partner_name, j.partner_phone, j.token, j.status === "offered")}
+                {["offered", "accepted"].includes(j.status) && jobLinks(j.partner_name, j.partner_phone, j.token, j.status === "offered", hostMissing(j))}
                 {open && failed && <button type="button" disabled={busy} onClick={() => run("ask_again", j.id)} className={small("secondary")}>Ask again</button>}
                 {open && failed && items.map((i) => <button key={i.id} type="button" disabled={busy} onClick={() => run("remove", i.id, `Take “${i.name}” off this trip? The customer’s total goes down.`)} className={small("danger")}>Take {items.length > 1 ? i.name : "off trip"}{items.length > 1 && " off"}</button>)}
               </span>
@@ -186,6 +191,11 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
       {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
     </li>
   );
+}
+
+function Who({ missing, text }: { missing: boolean; text: string }) {
+  if (!missing && !text) return null;
+  return <span className={cn("block text-xs", missing ? "font-semibold text-brand-orange-800" : "text-slate-500")}>{text}{missing && `${text ? ". " : ""}Still to say who is coming`}</span>;
 }
 
 function QuoteForm({ planId, onClose }: { planId: string; onClose: () => void }) {
