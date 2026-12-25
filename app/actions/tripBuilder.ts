@@ -8,7 +8,7 @@ import { toActionResult } from "@/lib/actions/result";
 import { logAudit } from "@/lib/audit";
 import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
-import { emailConfirmedTrips, mayEmail } from "@/lib/transport/notify";
+import { emailConfirmedTrips, emailTripDetails, mayEmail } from "@/lib/transport/notify";
 import { assertTransportAccess, isUuid, linkOrigin, transportRpc } from "@/lib/transport/server";
 import type { TripCatalog } from "@/lib/transport/trips";
 
@@ -120,6 +120,7 @@ export async function updateTripPlan(planId: string, action: PlanAction, targetI
     }
     await logAudit(`custom_trip.${action}`, `Custom trip: ${action.replace("_", " ")}`, { type: "trip_plan", id: planId });
     await emailConfirmedTrips();
+    await emailTripDetails();
     revalidatePath("/admin/custom-trips");
     return true;
   });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PayShell } from "@/components/payments/PayShell";
 import { AutoRefresh } from "@/components/transport/AutoRefresh";
+import { PhoneLink } from "@/components/transport/PhoneLink";
 import { TripFacts } from "@/components/transport/TripFacts";
 import { cedis } from "@/content/transport";
 import { isUuid, requireTransportAccess, transportRpc, type BookingView } from "@/lib/transport/server";
@@ -35,7 +36,7 @@ export default async function TransportBookingPage({ params }: { params: Promise
         <div className="mt-6">
           <h2 className="font-display text-xl font-semibold text-ink">Your driver</h2>
           {b.driver ? (
-            <p className="mt-2 text-base leading-7 text-body">{b.driver.name}, number plate <strong>{b.driver.plate}</strong>. Phone <a className="font-semibold text-indigo underline" href={`tel:${b.driver.phone.replace(/[^+\d]/g, "")}`}>{b.driver.phone}</a>. Check the number plate before you get in.</p>
+            <p className="mt-2 text-base leading-7 text-body">{b.driver.name}, {b.driver.car && `${b.driver.car}, `}number plate <strong>{b.driver.plate}</strong>.{b.driver.phone && <> Phone <PhoneLink phone={b.driver.phone} />.</>} Check the number plate before you get in.</p>
           ) : (
             <p className="mt-2 text-base leading-7 text-body">The driver’s name and number plate will appear here before your trip.</p>
           )}

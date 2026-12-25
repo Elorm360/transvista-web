@@ -2,8 +2,10 @@ import "server-only";
 import { cedis, travelDay } from "@/content/transport";
 import { tripLabel } from "@/content/tripBuilder";
 import { sendTripConfirmedEmail } from "@/lib/email/sendTripConfirmedEmail";
+import { sendTripDetailsEmail } from "@/lib/email/sendTripDetailsEmail";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { linkOrigin, transportMode, transportRpc } from "@/lib/transport/server";
+import { linkOrigin, transportMode, transportRpc, type Driver } from "@/lib/transport/server";
+import type { TripHost } from "@/lib/transport/trips";
 
 /** In the team test, only an active team member's own address gets an email. */
 export async function mayEmail(email: string) {
@@ -42,5 +44,41 @@ export async function emailConfirmedTrips() {
     }));
   } catch (error) {
     console.error("[emailConfirmedTrips]", error);
+  }
+}
+
+type Details = {
+  token: string; reference: string; name: string; email: string; trip: string; date: string; time: string;
+  pickup: string | null; driver: Driver | null; hosts: TripHost[];
+};
+
+/**
+ * Tells customers who they will meet, once they have paid and every partner has
+ * filled in their part, and again if a partner changes it. Never throws.
+ */
+export async function emailTripDetails() {
+  try {
+    const test = transportMode() !== "live";
+    const trips = await transportRpc<Details[]>("trip_claim_details", { p_test: test });
+    if (!trips.length) return;
+    const origin = await linkOrigin();
+    await Promise.all(trips.map(async (t) => {
+      try {
+        if (!(await mayEmail(t.email))) return;
+        const d = t.driver;
+        const sent = await sendTripDetailsEmail({
+          fullName: t.name, email: t.email, reference: t.reference, test, link: `${origin}/my-trip/${t.token}`,
+          trip: tripLabel(t.trip), when: `${travelDay(t.date)}, ${t.time}`,
+          driver: d && { name: d.name, car: d.car ?? "", plate: d.plate, phone: d.phone ?? "", pickup: `${t.time}, ${t.pickup ?? ""}` },
+          hosts: t.hosts.map((h) => ({ items: h.items, partner: h.partner, name: h.name ?? "", place: h.place ?? "", time: h.time ?? "", phone: h.phone ?? "" })),
+        });
+        if (!sent) throw new Error("Resend refused the email");
+      } catch (error) {
+        console.error("[emailTripDetails]", t.reference, error);
+        await transportRpc("trip_unclaim_details", { p_token: t.token });
+      }
+    }));
+  } catch (error) {
+    console.error("[emailTripDetails]", error);
   }
 }

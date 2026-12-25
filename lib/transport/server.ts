@@ -55,7 +55,8 @@ export async function transportRpc<T>(name: string, args: Record<string, unknown
   return data as T;
 }
 
-export type Driver = { name: string; phone: string; plate: string };
+/** The phone is null until the customer has paid; the car is null on older jobs. */
+export type Driver = { name: string; phone: string | null; plate: string; car: string | null };
 export type TransportOption = { vehicle: string; seats: number; price: number };
 
 export type BookingView = {
@@ -77,7 +78,7 @@ export type JobView = {
 export type AdminJob = {
   id: string; token: string; position: number; partner_name: string; partner_phone: string | null;
   payout: number; extras: number; status: JobView["status"] | "waiting"; expires_at: string | null;
-  decline_reason: string | null; driver_name: string | null; vehicle_plate: string | null;
+  decline_reason: string | null; driver_name: string | null; driver_phone: string | null; vehicle_plate: string | null; vehicle_details: string | null;
 };
 export type AdminBooking = {
   id: string; reference: string; trip: string; vehicle: string; travel_date: string; pickup_time: string;
