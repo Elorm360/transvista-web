@@ -29,7 +29,7 @@ export async function ServiceJob({ token }: { token: string }) {
           <p className="mt-1 font-display text-4xl font-semibold text-ink">{cedis(job.payout)}</p>
           <dl className="mt-6 grid gap-4 rounded-2xl bg-ivory p-5 sm:grid-cols-2">
             {[["When", `${travelDay(job.date)}. The trip starts at ${job.time}.`], ["Trip", tripLabel(job.trip)],
-              ["People", job.visitors ? `${people} (${job.residents} Ghanaian, ${job.visitors} non-Ghanaian)` : String(people)], ["Reference", job.reference]].map(([label, value]) => (
+              ["People", job.visitors ? `${people} (${job.residents} Ghanaian, ${job.visitors} non-Ghanaian)` : String(people)], ...(job.children ? [["Children", `${job.children} of the ${people}`]] : []), ["Reference", job.reference]].map(([label, value]) => (
               <div key={label}><dt className="text-sm text-slate-600">{label}</dt><dd className="mt-0.5 text-base font-semibold text-ink">{value}</dd></div>
             ))}
           </dl>

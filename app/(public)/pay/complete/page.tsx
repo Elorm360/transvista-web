@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { PayShell } from "@/components/payments/PayShell";
 import { brand } from "@/constants/config/brand";
-import { checkPayment, formatAmount } from "@/lib/payments/paystack";
+import { checkPayment, formatAmount, isPayToken } from "@/lib/payments/paystack";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +12,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Paystack sends people back here with ?reference=…&trxref=…
-type Props = { searchParams: Promise<{ reference?: string; trxref?: string }> };
+// Paystack sends people back here with ?reference=…&trxref=… and, for a trip
+// they built themselves, ?trip=… so they can go back to it.
+type Props = { searchParams: Promise<{ reference?: string; trxref?: string; trip?: string }> };
 
 export default async function PaymentCompletePage({ searchParams }: Props) {
   const params = await searchParams;
@@ -33,6 +34,10 @@ export default async function PaymentCompletePage({ searchParams }: Props) {
   }
 
   const { status, receipt, amount, currency, reference } = result.data;
+  const trip = typeof params.trip === "string" && isPayToken(params.trip) ? params.trip : null;
+  const tripButton = trip && (
+    <Link href={`/my-trip/${trip}`} className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-indigo px-[26px] text-base font-semibold text-ivory">Back to my trip</Link>
+  );
   if (status === "success") {
     return (
       <PayShell title="Payment received. Thank you!">
@@ -43,9 +48,10 @@ export default async function PaymentCompletePage({ searchParams }: Props) {
           payment receipt.
         </p>
         <p className="mt-4 text-body">
-          Booked in the TransVista app? Go back to it to see your updated trip. Questions?{" "}
+          {trip ? "Your trip page shows what you have paid." : "Booked in the TransVista app? Go back to it to see your updated trip."} Questions?{" "}
           <Link href="/contact" className="font-semibold text-indigo underline">Contact us</Link>.
         </p>
+        {tripButton}
       </PayShell>
     );
   }
@@ -58,6 +64,7 @@ export default async function PaymentCompletePage({ searchParams }: Props) {
           You have not been charged for booking <strong>{reference}</strong>. Please go back to your payment link and
           try again, or use a different Mobile Money number or card.
         </p>
+        {tripButton}
       </PayShell>
     );
   }
@@ -68,7 +75,7 @@ export default async function PaymentCompletePage({ searchParams }: Props) {
       <p className="mt-4 text-body">
         We have not received the payment for booking <strong>{reference}</strong> yet. If you chose Mobile Money,
         approve the prompt on your phone, then{" "}
-        <Link href={`/pay/complete?reference=${encodeURIComponent(payment)}`} className="font-semibold text-indigo underline">
+        <Link href={`/pay/complete?reference=${encodeURIComponent(payment)}${trip ? `&trip=${trip}` : ""}`} className="font-semibold text-indigo underline">
           check again
         </Link>
         .

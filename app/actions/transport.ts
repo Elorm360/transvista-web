@@ -8,6 +8,7 @@ import { toActionResult } from "@/lib/actions/result";
 import { logAudit } from "@/lib/audit";
 import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
+import { emailConfirmedTrips } from "@/lib/transport/notify";
 import { assertTransportAccess, isUuid, transportMode, transportRpc, type TransportOption } from "@/lib/transport/server";
 
 const clean = (value: unknown, max: number) => String(value ?? "").trim().replace(/\s+/g, " ").slice(0, max);
@@ -95,6 +96,7 @@ export async function respondToJob(token: string, accept: boolean, reason = "") 
     // The link is either a transport job or a trip builder job.
     let outcome = await transportRpc<string>("transport_job_respond", args);
     if (outcome === "closed") outcome = await transportRpc<string>("trip_job_respond", args);
+    if (accept) await emailConfirmedTrips();
     revalidatePath(`/job/${token}`);
     return outcome;
   });

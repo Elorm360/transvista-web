@@ -7,7 +7,7 @@ import { bookTrip, getTripCatalog } from "@/app/actions/tripBuilder";
 import { cardClass, errorClass, fieldClass, labelClass } from "@/components/transport/fields";
 import { Button } from "@/components/ui/button";
 import { cedis, vehicleLabel } from "@/content/transport";
-import { builderTrips, notInTotal, serviceKinds, servicePrice, unitPriceLabel, type ServiceKind } from "@/content/tripBuilder";
+import { builderTrips, dayLoad, hoursLabel, notInTotal, serviceKinds, servicePrice, unitPriceLabel, type ServiceKind } from "@/content/tripBuilder";
 import { unwrapActionResult } from "@/lib/actions/result";
 import type { TripCatalog } from "@/lib/transport/trips";
 
@@ -23,6 +23,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
   const choicesRef = useRef<HTMLDivElement>(null);
   const [start, setStart] = useState(initialStart);
   const [basics, setBasics] = useState({ trip: starts.find((s) => s.slug === initialStart)?.trip ?? "", date: "", residents: 2, visitors: 0 });
+  const [children, setChildren] = useState(0);
   const [catalog, setCatalog] = useState<TripCatalog | null>(null);
   const [vehicle, setVehicle] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
@@ -36,6 +37,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
   const hasTour = (catalog?.services ?? []).some((s) => s.kind === "tour" && picked.includes(s.id));
   const chosen = serviceKinds.filter(({ kind }) => !(hasTour && kind === "guide")).flatMap(({ kind }) => (catalog?.services ?? []).filter((s) => s.kind === kind && picked.includes(s.id)));
   const priceOf = (s: (typeof chosen)[number]) => servicePrice(s, basics.residents || 0, basics.visitors || 0);
+  const load = dayLoad(basics.trip, chosen);
   const total = (car?.price ?? 0) + chosen.reduce((sum, s) => sum + priceOf(s), 0);
 
   function change(next: Partial<typeof basics>) {
@@ -77,7 +79,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
     setError("");
     try {
       const { token } = unwrapActionResult(await bookTrip({
-        ...basics, vehicle, items: chosen.map((s) => s.id), total, request, time: text("time"), pickup: text("pickup"),
+        ...basics, children: children || 0, vehicle, items: chosen.map((s) => s.id), total, request, time: text("time"), pickup: text("pickup"),
         fullName: text("fullName"), email: text("email"), phone: text("phone"), agreed: form.get("agreed") === "on", website: text("website"),
       }));
       router.push(`/my-trip/${token}`);
@@ -93,7 +95,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
     <div>
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-6">
-        {testMode && <p className="rounded-xl border border-brand-orange-200 bg-brand-orange-50 p-4 text-sm text-slate-800"><strong>Team test.</strong> The companies and prices are made up, and nobody is contacted.</p>}
+        {testMode && <p className="rounded-xl border border-brand-orange-200 bg-brand-orange-50 p-4 text-sm text-slate-800"><strong>Team test.</strong> The companies and prices are made up, and no partner is contacted. Use your own team email address to get the emails.</p>}
 
         <form onSubmit={loadChoices} className={cardClass}>
           <fieldset>
@@ -119,6 +121,8 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
             <label className={labelClass}>Non-Ghanaians<input type="number" required min={0} max={60} value={Number.isNaN(basics.visitors) ? "" : basics.visitors} onChange={(e) => change({ visitors: e.target.valueAsNumber })} className={fieldClass} /></label>
           </div>
           <p className="mt-2 text-sm leading-6 text-slate-600">We ask because many sites in Ghana charge different entry fees.</p>
+          <label className={`mt-5 sm:max-w-[calc(50%-10px)] ${labelClass}`}>How many of them are under 12?<input type="number" min={0} max={people || 60} value={Number.isNaN(children) ? "" : children} onChange={(e) => setChildren(e.target.valueAsNumber)} className={fieldClass} /></label>
+          {children > 0 && <p className="mt-2 text-sm leading-6 text-slate-600" role="status">The total uses adult prices. We’ll tell the partners that children are coming. Ask us about child prices before you pay.</p>}
           <Button type="submit" disabled={busy} className="mt-6 w-full sm:w-auto">{busy && !catalog ? "Checking…" : "See choices and prices"}</Button>
         </form>
         {error && !catalog && <p role="alert" className={errorClass}>{error}</p>}
@@ -162,7 +166,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
                           <span className="min-w-0 flex-1">
                             <span className="block text-base font-semibold text-slate-900">{s.name}</span>
                             {s.description && <span className="block text-sm leading-6 text-slate-600">{s.description}</span>}
-                            <span className="block text-sm leading-6 text-slate-600">{unitPriceLabel(s, cedis)}</span>
+                            <span className="block text-sm leading-6 text-slate-600">{unitPriceLabel(s, cedis)}{s.hours ? `. About ${hoursLabel(Number(s.hours))}` : ""}</span>
                           </span>
                           <strong className="shrink-0 text-base text-brand-blue-600">{cedis(priceOf(s))}</strong>
                         </label>
@@ -180,6 +184,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
               </div>
             </div>
 
+            <div role="status">{load.tooFull && <p className="rounded-xl border border-brand-orange-200 bg-brand-orange-50 p-4 text-base leading-7 text-slate-800"><strong>This may be too much for one trip.</strong> Your choices take about {hoursLabel(load.hours)}, and there’s time for about {load.room}. Take something off or choose a longer trip. You can still send it, and our team will help you fit it in.</p>}</div>
             <form onSubmit={book} className={cardClass}>
               <h2 className={heading}>Your details</h2>
               <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
@@ -196,7 +201,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
               </label>
               {error && <p role="alert" className={`mt-5 ${errorClass}`}>{error}</p>}
               <Button type="submit" size="lg" disabled={busy || (!lines.length && !request.trim())} className="mt-6 w-full sm:w-auto">{busy ? "Sending…" : total ? `Request this trip for ${cedis(total)}` : "Send my request"}</Button>
-              <p className="mt-3 text-sm text-slate-600">Nothing to pay until every part is confirmed.</p>
+              <p className="mt-3 text-sm text-slate-600">Nothing to pay until every part is confirmed. Then you pay half to hold the trip, and the rest 7 days before you travel.</p>
             </form>
           </>
         )}
