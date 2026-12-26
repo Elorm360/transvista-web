@@ -46,6 +46,37 @@ async function ask(body: Record<string, unknown>) {
   return { status: response.status, data: await response.json().catch(() => null) };
 }
 
+export type RoadLine = { line: [number, number][]; km: number; minutes: number };
+
+/** Up to 6 points: the car or pickup, then at most 4 places, with room to spare. */
+export function readPoints(value: unknown): [number, number][] | null {
+  if (!Array.isArray(value) || value.length < 2 || value.length > 6) return null;
+  const ok = value.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === "number" && Number.isFinite(n)) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180);
+  return ok ? (value as [number, number][]) : null;
+}
+
+/** The road through the points in the order given, for the ride maps in the app. Nothing is stored. */
+export async function roadLine(points: [number, number][]): Promise<RoadLine> {
+  const at = ([latitude, longitude]: [number, number]) => ({ location: { latLng: { latitude, longitude } } });
+  const body = {
+    origin: at(points[0]), destination: at(points[points.length - 1]), intermediates: points.slice(1, -1).map(at),
+    travelMode: "DRIVE", regionCode: "GH", languageCode: "en-GB", polylineEncoding: "GEO_JSON_LINESTRING",
+  };
+  let answer = await ask({ ...body, routingPreference: "TRAFFIC_AWARE" });
+  if (answer.status === 400 || answer.status === 403) answer = await ask(body);
+  const route = answer.data?.routes?.[0] as GoogleRoute | undefined;
+  if (answer.status !== 200 || !route?.polyline) {
+    console.error("[roadLine]", answer.status, answer.data?.error?.message ?? "no route");
+    throw new Error("The road could not be shown.");
+  }
+  const round = (n: number) => Math.round(n * 1e5) / 1e5;
+  return {
+    line: route.polyline.geoJsonLinestring.coordinates.map(([lng, lat]) => [round(lat), round(lng)]),
+    km: route.distanceMeters / 1000,
+    minutes: route.legs.reduce((sum, l) => sum + parseInt(l.duration, 10), 0) / 60,
+  };
+}
+
 /** Google's terms don't let us store routes, so this runs each time someone opens the map. */
 export async function planRoute(input: RouteInput): Promise<TripRouteView> {
   const placed = input.items.filter((i) => i.lat !== null && i.lng !== null);
