@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PayShell } from "@/components/payments/PayShell";
 import { AutoRefresh } from "@/components/transport/AutoRefresh";
 import { PhoneLink } from "@/components/transport/PhoneLink";
+import { TripRoute } from "@/components/trip-builder/TripRoute";
 import { QuoteAnswer } from "@/components/trip-builder/QuoteAnswer";
 import { cedis, travelDay, vehicleLabel } from "@/content/transport";
 import { quantityLabel, tripLabel } from "@/content/tripBuilder";
@@ -90,6 +91,14 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {open && t.transport && t.transport.status !== "cancelled" && (
+        <section className="mt-8" aria-labelledby="route">
+          <h2 id="route" className="font-display text-xl font-semibold text-ink">Your route</h2>
+          <p className="mb-3 mt-1 text-base leading-7 text-body">See your stops on a map, with driving times.</p>
+          <TripRoute token={token} />
         </section>
       )}
 

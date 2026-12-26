@@ -9,6 +9,7 @@ import { logAudit } from "@/lib/audit";
 import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
 import { emailConfirmedTrips, emailTripDetails, mayEmail } from "@/lib/transport/notify";
+import { planRoute, type RouteInput } from "@/lib/transport/route";
 import { assertTransportAccess, isUuid, linkOrigin, transportRpc } from "@/lib/transport/server";
 import type { TripCatalog } from "@/lib/transport/trips";
 
@@ -35,6 +36,17 @@ export async function getTripCatalog(input: TripBasics) {
     const { trip, date, residents, visitors } = tripBasics(input);
     if (date <= new Date().toISOString().slice(0, 10)) throw new Error("Choose a date after today.");
     return transportRpc<TripCatalog>("trip_catalog", { p_trip: trip, p_people: residents + visitors, p_date: date, p_test: mode !== "live" });
+  });
+}
+
+export async function getTripRoute(token: string) {
+  return toActionResult(async () => {
+    await assertTransportAccess();
+    if (!isUuid(String(token))) throw new Error("This trip can’t be found.");
+    if (!(await allowFormSubmission("trip_route"))) throw new Error("You’ve opened the map many times. Please wait a few minutes and try again.");
+    const input = await transportRpc<RouteInput | null>("trip_route", { p_token: token });
+    if (!input) throw new Error("There is no route for this trip.");
+    return planRoute(input);
   });
 }
 
@@ -152,7 +164,7 @@ export async function sendTripQuote(planId: string, quote: { name: string; cost:
 export type ServiceInput = {
   id: string; kind: string; name: string; description: string; partner: string; phone: string; trips: string[];
   unit: string; unitLabel: string; covers: string; hours: string; cost: string; price: string; costVisitor: string; priceVisitor: string;
-  notice: string; active: boolean;
+  notice: string; active: boolean; location: string;
 };
 
 export async function saveTripService(input: ServiceInput) {
@@ -173,6 +185,10 @@ export async function saveTripService(input: ServiceInput) {
     if (hours !== null && !(hours > 0 && hours <= 24)) throw new Error("Hours must be between 0.5 and 24, or blank.");
     const notice = Math.trunc(Number(input.notice));
     if (!(notice >= 0 && notice <= 60)) throw new Error("Notice must be between 0 and 60 days.");
+    const place = input.location.trim() ? input.location.split(",").map((n) => (n.trim() ? Number(n) : NaN)) : null;
+    if (place && !(place.length === 2 && place[0] >= 4 && place[0] <= 12 && place[1] >= -4 && place[1] <= 2)) {
+      throw new Error("The map location should be two numbers in Ghana, like 5.5447, -0.2030.");
+    }
     const [cost, price] = [amount(input.cost), amount(input.price)];
     const visitor = !perGroup && Boolean(input.costVisitor.trim() || input.priceVisitor.trim());
     const [costVisitor, priceVisitor] = visitor ? [amount(input.costVisitor), amount(input.priceVisitor)] : [null, null];
@@ -181,7 +197,7 @@ export async function saveTripService(input: ServiceInput) {
     if (!(await transportRpc<boolean>("trip_admin_service", {
       p: { id: input.id, kind: input.kind, name, description: clean(input.description, 300), partner, phone: clean(input.phone, 30), trips,
         unit: input.unit, unitLabel: perGroup ? clean(input.unitLabel, 30).toLowerCase() : "", covers, hours, cost, price, costVisitor, priceVisitor,
-        notice, active: Boolean(input.active) },
+        notice, active: Boolean(input.active), lat: place?.[0] ?? null, lng: place?.[1] ?? null },
     }))) throw new Error("This price could not be saved.");
     await logAudit("custom_trip.price", `Saved a trip builder price: ${name}`, { type: "trip_service", id: input.id || name }, { cost, price, active: Boolean(input.active) });
     revalidatePath("/admin/custom-trips");

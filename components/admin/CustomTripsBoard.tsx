@@ -6,6 +6,7 @@ import { AlertTriangle, Banknote, CheckCircle2, Clock } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { saveTripService, sendTripQuote, updateTripPlan, type PlanAction, type ServiceInput } from "@/app/actions/tripBuilder";
 import { buttonClass, Card, StatCard, TestBadge, type Tone } from "@/components/admin/ui";
+import { TripRoute } from "@/components/trip-builder/TripRoute";
 import { AutoRefresh } from "@/components/transport/AutoRefresh";
 import { cedis, travelDay, vehicleLabel } from "@/content/transport";
 import { builderTrips, dayLoad, hoursLabel, kindTitle, quantityLabel, serviceKinds, tripLabel } from "@/content/tripBuilder";
@@ -180,6 +181,7 @@ function PlanRow({ plan: p, seesMoney, siteUrl }: { plan: AdminPlan; seesMoney: 
         {quotes.map((i) => <li key={i.id} className={part}><span><strong className="font-medium">{i.name}</strong>{seesMoney && `, ${cedis(i.price)}`}: waiting for the customer to say yes</span><button type="button" disabled={busy} onClick={() => run("remove", i.id)} className={small("ghost")}>Take back</button></li>)}
       </ul>
 
+      {open && ride && <TripRoute token={p.token} team />}
       {quoting && <QuoteForm planId={p.id} onClose={() => setQuoting(false)} />}
       <div className="flex flex-wrap gap-2">
         {open && seesMoney && !quoting && <button type="button" onClick={() => setQuoting(true)} className={buttonClass(p.request && !p.request_done ? "primary" : "secondary")}>Offer an extra</button>}
@@ -248,7 +250,7 @@ function ServiceForm({ service: s, onClose }: { service: AdminService | null; on
     const input: ServiceInput = {
       id: s?.id ?? "", kind: text("kind"), name: text("name"), description: text("description"), partner: text("partner"), phone: text("phone"),
       trips: form.getAll("trips").map(String), unit, unitLabel: text("unitLabel"), covers: text("covers"), hours: text("hours"), cost: text("cost"), price: text("price"),
-      costVisitor: text("costVisitor"), priceVisitor: text("priceVisitor"), notice: text("notice"), active: form.get("active") === "on",
+      costVisitor: text("costVisitor"), priceVisitor: text("priceVisitor"), notice: text("notice"), location: text("location"), active: form.get("active") === "on",
     };
     setBusy(true);
     setError("");
@@ -274,6 +276,7 @@ function ServiceForm({ service: s, onClose }: { service: AdminService | null; on
         <label className={label}>Charged<select value={unit} onChange={(e) => setUnit(e.target.value)} className={field}><option value="person">Per person</option><option value="group">Per group, room or guide</option></select></label>
         <label className={label}>Days’ notice needed<input name="notice" type="number" required min={0} max={60} defaultValue={s?.min_notice_days ?? 2} className={field} /></label>
         <label className={label}>Hours it takes (optional)<input name="hours" type="number" step={0.5} min={0.5} max={24} defaultValue={str(s?.hours)} className={field} /></label>
+        <label className={label}>Map location (optional)<input name="location" maxLength={60} defaultValue={s?.lat != null && s.lng != null ? `${s.lat}, ${s.lng}` : ""} placeholder="5.5447, -0.2030" aria-describedby="location-help" className={field} /><span id="location-help" className="mt-1 block text-xs font-normal text-slate-600">In Google Maps, right-click the place and click the two numbers to copy them.</span></label>
         <label className={label}>We pay (GH₵)<input name="cost" required inputMode="decimal" defaultValue={str(s?.cost)} className={field} /></label>
         <label className={label}>Customer pays (GH₵)<input name="price" required inputMode="decimal" defaultValue={str(s?.price)} className={field} /></label>
         {unit === "person" ? (
