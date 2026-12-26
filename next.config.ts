@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // The app in a browser asks for your location to set the pickup.
+        source: "/app/:path*",
+        headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=()" }],
+      },
     ];
   },
   async redirects() {
