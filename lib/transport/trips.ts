@@ -39,5 +39,6 @@ export type AdminService = {
   id: string; kind: ServiceKind; name: string; description: string | null; partner_name: string | null; partner_phone: string | null;
   trips: string[]; unit: "person" | "group"; unit_label: string | null; covers: number | null; hours: number | null; cost: number; price: number;
   cost_visitor: number | null; price_visitor: number | null; min_notice_days: number; active: boolean; is_test: boolean;
+  lat: number | null; lng: number | null;
 };
 export type TripOverview = { plans: AdminPlan[]; services: AdminService[] };
