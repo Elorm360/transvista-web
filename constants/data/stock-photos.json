@@ -1,0 +1,312 @@
+{
+  "elmina-castle": {
+    "src": "/images/stock/elmina-castle.jpg",
+    "alt": "Elmina Castle seen from the shore, with palm trees beside its white walls",
+    "author": "Damien Halleux Radermecker",
+    "title": "Elmina Castle - Ghana",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Elmina_Castle_-_Ghana.jpg",
+    "changes": "Resized"
+  },
+  "assin-manso": {
+    "src": "/images/stock/assin-manso.jpg",
+    "alt": "Bamboo and a shaded stream at Assin Manso",
+    "author": "Caupolicaningles",
+    "title": "Memorial to the captives marched to the coast at Assim Manso, Ghana",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Memorial_to_the_captives_marched_to_the_coast_at_Assim_Manso,_Ghana.jpg",
+    "changes": "Cropped and resized"
+  },
+  "hans-cottage-crocodile": {
+    "src": "/images/stock/hans-cottage-crocodile.jpg",
+    "alt": "A crocodile’s snout above the water among fallen leaves at Hans Cottage Botel",
+    "author": "Adam Jones",
+    "title": "Still Life with Crocodile Snout - Hans Cottage Botel - Near Cape Coast - Ghana (4737827547)",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Still_Life_with_Crocodile_Snout_-_Hans_Cottage_Botel_-_Near_Cape_Coast_-_Ghana_(4737827547).jpg",
+    "changes": "Resized"
+  },
+  "anomabo": {
+    "src": "/images/stock/anomabo.jpg",
+    "alt": "Fishing boats on the beach below the old fort wall at Anomabo",
+    "author": "Loek Tangel",
+    "title": "Overzicht boten met buitenmuur rechts - Anomabu - 20373067 - RCE",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Overzicht_boten_met_buitenmuur_rechts_-_Anomabu_-_20373067_-_RCE.jpg",
+    "changes": "Resized"
+  },
+  "tafi-atome": {
+    "src": "/images/stock/tafi-atome.jpg",
+    "alt": "A sunlit forest path at Tafi Atome",
+    "author": "Peterfitzgerald",
+    "title": "Tafi Atome woods",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Tafi_Atome_woods.JPG",
+    "changes": "Resized"
+  },
+  "kente-weaving": {
+    "src": "/images/stock/kente-weaving.jpg",
+    "alt": "Hands weaving a bright strip of kente cloth",
+    "author": "Kwameghana",
+    "title": "The shuttle being used to weave the kente 1",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:The_shuttle_being_used_to_weave_the_kente_1.jpg",
+    "changes": "Resized"
+  },
+  "keta-lagoon": {
+    "src": "/images/stock/keta-lagoon.jpg",
+    "alt": "Thatched huts on stilts over Keta Lagoon",
+    "author": "Owula kpakpo",
+    "title": "Keta Lagoon-5",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Keta_Lagoon-5.jpg",
+    "changes": "Resized"
+  },
+  "jamestown-lighthouse": {
+    "src": "/images/stock/jamestown-lighthouse.jpg",
+    "alt": "The red and white Jamestown Lighthouse in Accra",
+    "author": "Albgoess",
+    "title": "1620 James Town Leuchtturm",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:1620_James_Town_Leuchtturm.jpg",
+    "changes": "Resized"
+  },
+  "accra-view": {
+    "src": "/images/stock/accra-view.jpg",
+    "alt": "Accra rooftops seen from Jamestown Lighthouse",
+    "author": "Mike Norton",
+    "title": "Jamestown View from Lighthouse 2011 B003",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Jamestown_View_from_Lighthouse_2011_B003.jpg",
+    "changes": "Resized"
+  },
+  "accra-jamestown": {
+    "src": "/images/stock/accra-jamestown.jpg",
+    "alt": "Sunday football on Cleland Road, seen from above Jamestown, Accra",
+    "author": "Fiona Graham",
+    "title": "Jamestown ClelandRd 2016-05-15 B002",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Jamestown_ClelandRd_2016-05-15_B002.jpg",
+    "changes": "Resized"
+  },
+  "accra-coast": {
+    "src": "/images/stock/accra-coast.jpg",
+    "alt": "The Accra coast seen from Jamestown Lighthouse",
+    "author": "Shannon Kwabi",
+    "title": "View from light house in Ghana",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:View_from_light_house_in_Ghana.jpg",
+    "changes": "Resized"
+  },
+  "makola-market": {
+    "src": "/images/stock/makola-market.jpg",
+    "alt": "A busy market street at Makola, Accra, from above",
+    "author": "JustSwanzy",
+    "title": "Makola martket street",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Makola_martket_street.jpg",
+    "changes": "Resized"
+  },
+  "labadi-beach": {
+    "src": "/images/stock/labadi-beach.jpg",
+    "alt": "Labadi Beach, Accra",
+    "author": "Ghassan Mroue",
+    "title": "Labadi Beach - Accra - panoramio",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Labadi_Beach_-_Accra_-_panoramio.jpg",
+    "changes": "Resized"
+  },
+  "shai-hills": {
+    "src": "/images/stock/shai-hills.jpg",
+    "alt": "A track through grassland below the Shai Hills",
+    "author": "Nipah Dennis",
+    "title": "Wiki loves earth shia hills nipah dennis 2019 031",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Wiki_loves_earth_shia_hills_nipah_dennis_2019_031.jpg",
+    "changes": "Resized"
+  },
+  "aburi-gardens": {
+    "src": "/images/stock/aburi-gardens.jpg",
+    "alt": "The avenue of tall palms at Aburi Botanical Gardens",
+    "author": "Nkansahrexford",
+    "title": "Aburi Botanical Gardens 08",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Aburi_Botanical_Gardens_08.jpg",
+    "changes": "Resized"
+  },
+  "boti-falls": {
+    "src": "/images/stock/boti-falls.jpg",
+    "alt": "The twin streams of Boti Falls",
+    "author": "magwanwagwan",
+    "title": "Boti Falls, Eastern Region",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Boti_Falls,_Eastern_Region.JPG",
+    "changes": "Resized"
+  },
+  "manhyia-palace-museum": {
+    "src": "/images/stock/manhyia-palace-museum.jpg",
+    "alt": "The front of Manhyia Palace Museum in Kumasi",
+    "author": "Dan Sloan",
+    "title": "Manhyia Palace Museum (Kumasi, Ghana 2017)",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Manhyia_Palace_Museum_(Kumasi,_Ghana_2017).jpg",
+    "changes": "Resized"
+  },
+  "kejetia-market": {
+    "src": "/images/stock/kejetia-market.jpg",
+    "alt": "Kejetia Market and its traffic from above, Kumasi",
+    "author": "Afus199620",
+    "title": "Kejetia-Markt",
+    "licence": "CC0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Kejetia-Markt.jpg",
+    "changes": "Resized"
+  },
+  "kumasi-market-roofs": {
+    "src": "/images/stock/kumasi-market-roofs.jpg",
+    "alt": "Market rooftops across Kumasi",
+    "author": "Adam Jones",
+    "title": "View over Kejetia Market - Largest in West Africa - Kumasi - Ghana - 01 (4755555789)",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:View_over_Kejetia_Market_-_Largest_in_West_Africa_-_Kumasi_-_Ghana_-_01_(4755555789).jpg",
+    "changes": "Resized"
+  },
+  "ashanti-brass-beads": {
+    "src": "/images/stock/ashanti-brass-beads.jpg",
+    "alt": "Ashanti brass beads made near Kumasi",
+    "author": "ZSM",
+    "title": "Bronze beads, Ghana",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Bronze_beads,_Ghana.jpg",
+    "changes": "Resized"
+  },
+  "bonwire-kente": {
+    "src": "/images/stock/bonwire-kente.jpg",
+    "alt": "A kente loom at work in Bonwire",
+    "author": "Sadads",
+    "title": "Bonwire man weaving",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Bonwire_man_weaving.jpg",
+    "changes": "Cropped and resized"
+  },
+  "lake-bosomtwe": {
+    "src": "/images/stock/lake-bosomtwe.jpg",
+    "alt": "Lake Bosomtwe with green hills behind",
+    "author": "Stig Nygaard",
+    "title": "Lake Bosumtwi, Ghana",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_Bosumtwi,_Ghana.jpg",
+    "changes": "Resized"
+  },
+  "nzulezo": {
+    "src": "/images/stock/nzulezo.jpg",
+    "alt": "Houses on stilts at Nzulezo",
+    "author": "Luke Bosman",
+    "title": "Nzulezo stilt village",
+    "licence": "CC BY-SA 1.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Nzulezo_stilt_village.jpg",
+    "changes": "Resized"
+  },
+  "busua-beach": {
+    "src": "/images/stock/busua-beach.jpg",
+    "alt": "Busua Beach lined with palm trees",
+    "author": "Tom Lubbe",
+    "title": "Busua Beach on rainy day 04",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Busua_Beach_on_rainy_day_04.jpg",
+    "changes": "Resized"
+  },
+  "ankasa": {
+    "src": "/images/stock/ankasa.jpg",
+    "alt": "A pool in the Ankasa rainforest",
+    "author": "Francesco Veronesi",
+    "title": "Untouched pool in Ankasa - Ghana 14 IMG 0830 (16010557179)",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Untouched_pool_in_Ankasa_-_Ghana_14_IMG_0830_(16010557179).jpg",
+    "changes": "Resized"
+  },
+  "cape-three-points": {
+    "src": "/images/stock/cape-three-points.jpg",
+    "alt": "Palm trees on the rocky shore at Cape Three Points",
+    "author": "Friedmut Abel",
+    "title": "Cape Three Points Lighthouse 1875",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Cape_Three_Points_Lighthouse_1875.jpg",
+    "changes": "Resized"
+  },
+  "mole-elephant": {
+    "src": "/images/stock/mole-elephant.jpg",
+    "alt": "An elephant at the water’s edge in Mole National Park",
+    "author": "Kradolferp",
+    "title": "Elephant running out of the water",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Elephant_running_out_of_the_water.jpg",
+    "changes": "Resized"
+  },
+  "mole-elephants": {
+    "src": "/images/stock/mole-elephants.jpg",
+    "alt": "A family of elephants in Mole National Park",
+    "author": "Kradolferp",
+    "title": "Elephants family",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Elephants_family.jpg",
+    "changes": "Resized"
+  },
+  "larabanga-mosque": {
+    "src": "/images/stock/larabanga-mosque.jpg",
+    "alt": "The mud-and-stick walls of Larabanga Mosque",
+    "author": "Danieljatuat",
+    "title": "The Larabanga mosque",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Larabanga_mosque.jpg",
+    "changes": "Resized"
+  },
+  "paga-crocodile-pond": {
+    "src": "/images/stock/paga-crocodile-pond.jpg",
+    "alt": "A crocodile on the bank of the pond at Paga",
+    "author": "Dieu-Donné Gameli",
+    "title": "Paga Crocodile Pond 2",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Paga_Crocodile_Pond_2.jpg",
+    "changes": "Resized"
+  },
+  "tamale": {
+    "src": "/images/stock/tamale.jpg",
+    "alt": "A street in Tamale",
+    "author": "Matti Blume",
+    "title": "Street, Tamale (P1100294)",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Street,_Tamale_(P1100294).jpg",
+    "changes": "Resized"
+  }
+}

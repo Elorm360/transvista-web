@@ -14,6 +14,8 @@ export type Experience = {
   image: string | null;
   imageAlt: string;
   photoNote: string;
+  /** Photographer, when the photo is borrowed. */
+  photoCredit?: string;
   featured: boolean;
 };
 

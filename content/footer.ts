@@ -160,6 +160,7 @@ export const footerContent: FooterContent = {
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms of Service", href: "/terms" },
       { label: "Cookies", href: "/privacy#cookies" },
+      { label: "Photo Credits", href: "/photo-credits" },
     ],
   },
 };

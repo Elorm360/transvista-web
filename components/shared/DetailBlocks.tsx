@@ -12,10 +12,12 @@ export function FeatureImage({
   image,
   imageAlt,
   photoNote,
+  photoCredit,
 }: {
   image: string | null;
   imageAlt: string;
   photoNote: string;
+  photoCredit?: string;
 }) {
   return (
     <figure>
@@ -41,7 +43,17 @@ export function FeatureImage({
         )}
       </div>
       {image && (
-        <figcaption className="mt-3 text-xs text-slate-500">{photoNote}</figcaption>
+        <figcaption className="mt-3 text-xs text-slate-500">
+          {photoNote}
+          {photoCredit ? (
+            <>
+              {" "}
+              <Link href="/photo-credits" className="underline underline-offset-4">
+                Photo credits
+              </Link>
+            </>
+          ) : null}
+        </figcaption>
       )}
     </figure>
   );

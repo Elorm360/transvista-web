@@ -33,8 +33,8 @@ export async function generateMetadata({
     title: experience.name,
     description: experience.description,
     path: `/experiences/${experience.slug}`,
-    image: experience.image,
-    imageAlt: experience.imageAlt,
+    // A link preview can't show a photographer's credit, so only use our own.
+    ...(experience.photoCredit ? {} : { image: experience.image, imageAlt: experience.imageAlt }),
   });
 }
 

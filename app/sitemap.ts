@@ -67,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.7,
     },
-    ...["/destinations", "/experiences", "/trips", "/contact", "/privacy", "/terms"].map(
+    ...["/destinations", "/experiences", "/trips", "/contact", "/privacy", "/terms", "/photo-credits"].map(
       (path) => ({
         url: `${seoConfig.url}${path}`,
         lastModified,

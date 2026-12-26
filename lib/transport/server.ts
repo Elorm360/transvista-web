@@ -1,3 +1,5 @@
+import { cache } from "react";
+import type { User } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { seoConfig } from "@/constants/config/seo";
@@ -25,11 +27,27 @@ export async function requireTransportAccess() {
   return mode;
 }
 
+/** The person signed in to the phone app, from the sign-in it sends with each request. */
+export const appUser = cache(async (): Promise<User | null> => {
+  const token = (await headers()).get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  if (!token) return null;
+  const { data } = await createAdminClient().auth.getUser(token);
+  return data.user?.email && data.user.email_confirmed_at ? data.user : null;
+});
+
+/** An active team member using the phone app. It only opens customer screens, never admin ones. */
+async function isTeamAppUser() {
+  const user = await appUser();
+  if (!user) return false;
+  const { data } = await createAdminClient().from("admin_team_members").select("id").eq("user_id", user.id).eq("status", "active").maybeSingle();
+  return Boolean(data);
+}
+
 /** For actions: the same rule, as an error the person can read. */
 export async function assertTransportAccess() {
   const mode = transportMode();
   if (mode === "off") throw new Error("Booking is not open yet.");
-  if (mode === "test" && (await resolveAdminAccess()).status !== "ok") {
+  if (mode === "test" && !(await isTeamAppUser()) && (await resolveAdminAccess()).status !== "ok") {
     throw new Error("Only signed-in team members can use this during the test. Please sign in again.");
   }
   return mode;

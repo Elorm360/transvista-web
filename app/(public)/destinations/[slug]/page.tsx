@@ -32,8 +32,8 @@ export async function generateMetadata({
     title: `${destination.name}, Ghana`,
     description: destination.description,
     path: `/destinations/${destination.slug}`,
-    image: destination.image,
-    imageAlt: destination.imageAlt,
+    // A link preview can't show a photographer's credit, so only use our own.
+    ...(destination.photoCredit ? {} : { image: destination.image, imageAlt: destination.imageAlt }),
   });
 }
 

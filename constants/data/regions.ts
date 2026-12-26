@@ -1,12 +1,13 @@
 import { destinations, type Destination } from "./destinations";
 import { experiences, type Experience } from "./experiences";
+import { stockPhotoFor } from "./stockPhotos";
 
 /**
  * Ghana's regions, in the order the Destinations page shows them, with the
  * places worth visiting in each.
  *
- * Photos: only our own trip photography is used. A place without one shows
- * "Original photography coming soon" until we have shot it ourselves.
+ * Photos: `image` is always our own. A place without one shows a borrowed,
+ * credited photo from stockPhotos.ts until we have shot it ourselves.
  */
 
 export type Place = {
@@ -15,6 +16,8 @@ export type Place = {
   /** Our own photo, or null while we don't have one yet. */
   image: string | null;
   imageAlt?: string;
+  /** Photographer, when the photo is borrowed. Filled in below. */
+  photoCredit?: string;
   /** CSS object-position so the subject stays in frame, e.g. "50% 20%". */
   imageFocus?: string;
   /** Slug of the destination page that covers this place, if any. */
@@ -307,9 +310,17 @@ export type RegionWithContent = Region & {
   experiences: Experience[];
 };
 
+function withStockPhoto(place: Place): Place {
+  const stock = place.image ? undefined : stockPhotoFor("places", place.name);
+  return stock
+    ? { ...place, image: stock.src, imageAlt: stock.alt, photoCredit: stock.author }
+    : place;
+}
+
 /** Regions with their destination pages and experiences attached. */
 export const regions: RegionWithContent[] = regionsData.map((region) => ({
   ...region,
+  places: region.places.map(withStockPhoto),
   destinations: region.destinationIds
     .map((id) => destinations.find((item) => item.id === id))
     .filter((item): item is Destination => Boolean(item)),

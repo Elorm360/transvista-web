@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import type { Destination } from "@/constants/data/destinations";
+import { PhotoCredit } from "@/components/media/PhotoCredit";
 import { PhotoPlaceholder } from "@/components/media/PhotoPlaceholder";
 
 type DestinationCardProps = {
@@ -31,6 +32,7 @@ export function DestinationCard({ destination }: DestinationCardProps) {
           <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-slate-800 backdrop-blur">
             {destination.category}
           </span>
+          <PhotoCredit author={destination.photoCredit} />
         </div>
 
         <div className="pt-5">

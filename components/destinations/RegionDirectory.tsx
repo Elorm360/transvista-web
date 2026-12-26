@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Camera, MapPin } from "lucide-react";
 import { regions, type Place } from "@/constants/data/regions";
+import { nearbyPhotoPlaces } from "@/constants/data/stockPhotos";
+import { PhotoCredit } from "@/components/media/PhotoCredit";
 import { PhotoPlaceholder } from "@/components/media/PhotoPlaceholder";
 
 function PlaceCard({ place }: { place: Place }) {
@@ -21,7 +23,13 @@ function PlaceCard({ place }: { place: Place }) {
         ) : (
           <PhotoPlaceholder label="Photos coming soon" caption={place.name} />
         )}
-        {place.image ? (
+        <PhotoCredit author={place.photoCredit} />
+        {place.photoCredit && nearbyPhotoPlaces.has(place.name) ? (
+          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-800">
+            Nearby view
+          </span>
+        ) : null}
+        {place.image && !place.photoCredit ? (
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-800 backdrop-blur">
             <Camera aria-hidden="true" className="h-3 w-3" />
             Our trip photo
