@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The built browser version of the app.
+    "public/app/**",
   ]),
 ]);
 
