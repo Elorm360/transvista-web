@@ -1,4 +1,5 @@
 import generated from "./photos.generated.json";
+import { stockPhotoFor } from "./stockPhotos";
 
 /**
  * Original TransVista photos added with `npm run photos`.
@@ -22,12 +23,24 @@ type HasPhoto = {
   image: string | null;
   imageAlt: string;
   photoNote: string;
+  /** Photographer, when the photo is borrowed. */
+  photoCredit?: string;
 };
 
-/** Use the original photo for this item when one has been added. */
+/** Our own photo when one has been added, otherwise a borrowed one if there is no photo. */
 export function withOriginalPhoto<T extends HasPhoto>(kind: PhotoKind, item: T): T {
   const photo = photos[kind]?.[item.slug];
-  if (!photo) return item;
+  if (!photo) {
+    const stock = item.image ? undefined : stockPhotoFor(kind, item.slug);
+    if (!stock) return item;
+    return {
+      ...item,
+      image: stock.src,
+      imageAlt: stock.alt,
+      photoNote: `Photo: ${stock.author}, ${stock.licence}. ${stock.changes} by us.`,
+      photoCredit: stock.author,
+    };
+  }
 
   return {
     ...item,

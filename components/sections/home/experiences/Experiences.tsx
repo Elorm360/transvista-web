@@ -40,6 +40,7 @@ export function Experiences() {
                 category={destination.category}
                 location={destination.region}
                 image={destination.image}
+                photoCredit={destination.photoCredit}
                 href={`/destinations/${destination.slug}`}
               />
             </Reveal>

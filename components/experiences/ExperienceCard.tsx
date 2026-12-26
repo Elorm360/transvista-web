@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Experience } from "@/constants/data/experiences";
+import { PhotoCredit } from "@/components/media/PhotoCredit";
 import { PhotoPlaceholder } from "@/components/media/PhotoPlaceholder";
 
 type ExperienceCardProps = {
@@ -24,6 +25,8 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
           ) : (
             <PhotoPlaceholder />
           )}
+
+          <PhotoCredit author={experience.photoCredit} />
 
           {experience.featured && (
             <span className="absolute left-4 top-4 rounded-full border border-white/70 bg-white/95 px-3 py-1 text-xs font-semibold text-brand-orange-800 shadow-sm">

@@ -1,7 +1,17 @@
 # Replacing placeholder photos with TransVista originals
 
-Several destination and experience pages have no photo yet, or use an
-illustrative one.
+Spots without our own photo show a borrowed one from Wikimedia Commons. The
+files are in `public/images/stock/`, their credits in
+`constants/data/stock-photos.json`, and `constants/data/stockPhotos.ts` says
+which photo fills which spot. Our own photo always replaces a borrowed one:
+
+- destination and experience pages: follow the steps below;
+- places on the Destinations page: save the photo in `public/images/places/`
+  and set `image` and `imageAlt` for that place in `constants/data/regions.ts`.
+
+While a borrowed photo is in use, its credit must stay (the name on the photo
+and the `/photo-credits` page). Only add photos marked CC0, CC BY or CC BY-SA,
+never NC or ND, and avoid modern monuments and recognisable people.
 
 ## Destinations and experiences: drop in and run one command
 

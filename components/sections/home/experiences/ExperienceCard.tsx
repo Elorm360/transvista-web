@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { PhotoCredit } from "@/components/media/PhotoCredit";
 import { PhotoPlaceholder } from "@/components/media/PhotoPlaceholder";
 
 interface ExperienceCardProps {
@@ -10,6 +11,7 @@ interface ExperienceCardProps {
   category: string;
   location: string;
   image: string | null;
+  photoCredit?: string;
   href: string;
 }
 
@@ -18,6 +20,7 @@ export function ExperienceCard({
   category,
   location,
   image,
+  photoCredit,
   href,
 }: ExperienceCardProps) {
   const imageWrapRef = useRef<HTMLDivElement>(null);
@@ -68,6 +71,8 @@ export function ExperienceCard({
           {image && (
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-indigo-deep/60 via-indigo-deep/10 to-transparent" />
           )}
+
+          <PhotoCredit author={photoCredit} />
 
           <div className="pointer-events-none absolute left-4 top-4 flex flex-wrap gap-2">
             <span className="rounded-full bg-ivory px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand-blue-600">

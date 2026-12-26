@@ -29,9 +29,11 @@ const activityHours: Record<string, number> = {
 /** How full a trip is. Hours are rounded to the nearest half. */
 export function dayLoad(trip: string, items: { hours: number | null }[]) {
   const hours = Math.round(items.reduce((sum, i) => sum + Number(i.hours ?? 0), 0) * 2) / 2;
-  const room = activityHours[trip] ?? 24;
+  const room = dayRoom(trip);
   return { hours, room, tooFull: hours > room };
 }
+/** Hours for activities on this trip. */
+export const dayRoom = (trip: string) => activityHours[trip] ?? 24;
 export const hoursLabel = (hours: number) => `${hours} ${hours === 1 ? "hour" : "hours"}`;
 
 /** Ready-made starting points. The slug matches trip_services.packages. */

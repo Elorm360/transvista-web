@@ -14,6 +14,8 @@ export type Destination = {
   image: string | null;
   imageAlt: string;
   photoNote: string;
+  /** Photographer, when the photo is borrowed. */
+  photoCredit?: string;
   category: string;
   featured: boolean;
 };

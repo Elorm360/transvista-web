@@ -37,6 +37,7 @@ export function ExperienceDetail({ experience, destination }: ExperienceDetailPr
             image={experience.image}
             imageAlt={experience.imageAlt}
             photoNote={experience.photoNote}
+            photoCredit={experience.photoCredit}
           />
         </Container>
       </section>

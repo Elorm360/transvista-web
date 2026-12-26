@@ -37,6 +37,7 @@ export function DestinationDetail({ destination }: DestinationDetailProps) {
             image={destination.image}
             imageAlt={destination.imageAlt}
             photoNote={destination.photoNote}
+            photoCredit={destination.photoCredit}
           />
         </Container>
       </section>
