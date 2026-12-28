@@ -25,7 +25,7 @@ export default async function AdminLayout({
   const [{ unreadCount, notifications }, profile, counts] = await Promise.all([
     getAdminNotifications(user.id, access.areas, { limit: 150 }),
     getMyProfile(user.id),
-    getSidebarCounts(access.areas, access.memberId ?? null),
+    getSidebarCounts(access.areas, access.memberId ?? null, access.role === "owner"),
   ]);
 
   return (
