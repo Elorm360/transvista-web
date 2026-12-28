@@ -7,7 +7,7 @@ import {
   LayoutDashboard, ClipboardList, CreditCard, MessageSquareText, CalendarDays, CalendarPlus,
   Users, Star, MessageSquareHeart, BarChart3, Settings, Menu, X, LogOut, ChevronRight,
   type LucideIcon,
-  Sun, Moon, Monitor, ScrollText, ListChecks, Stamp, Activity, Bus, Car, Route, FlaskConical, Handshake,
+  Sun, Moon, Monitor, ScrollText, ListChecks, Stamp, Activity, Bus, Car, Route, FlaskConical, Handshake, FileSignature,
 } from "lucide-react";
 import { signOut } from "@/app/actions/signout";
 import type { AdminArea } from "@/lib/auth/permissions";
@@ -32,6 +32,7 @@ const sections: NavSection[] = [
     items: [
       { label: "Tasks", href: "/admin/tasks", icon: ListChecks, area: "tasks" },
       { label: "Approvals", href: "/admin/approvals", icon: Stamp, area: "tasks" },
+      { label: "My file", href: "/admin/my-file", icon: FileSignature, area: "tasks" },
       { label: "Team activity", href: "/admin/team-activity", icon: Activity, area: "team_activity" },
       { label: "Tester feedback", href: "/admin/tester-feedback", icon: FlaskConical, area: "team_tasks" },
     ],
@@ -264,6 +265,15 @@ export default function AdminShell({ roleLabel, areas, children, unreadCount = 0
             </Link>
           </div>
         </header>
+
+        {/* Documents to sign: easy to miss in the menu on a phone. */}
+        {(counts["/admin/my-file"] ?? 0) > 0 && !isActive(pathname, "/admin/my-file") && (
+          <Link href="/admin/my-file" className="flex min-h-12 items-center gap-3 border-b border-brand-orange-200 bg-brand-orange-50 px-4 py-2 text-sm font-semibold text-brand-orange-900 hover:underline sm:px-6 lg:px-10">
+            <FileSignature className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1">You have documents to sign</span>
+            <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+          </Link>
+        )}
 
         <main className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
       </div>

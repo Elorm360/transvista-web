@@ -5,7 +5,7 @@ import type { AdminArea } from "@/lib/auth/permissions";
  * Small "waiting for you" numbers beside sidebar links. Only real, open work is
  * counted, and only for areas the person can open. A failed count shows nothing.
  */
-export async function getSidebarCounts(areas: AdminArea[], memberId: string | null): Promise<Record<string, number>> {
+export async function getSidebarCounts(areas: AdminArea[], memberId: string | null, isOwner = false): Promise<Record<string, number>> {
   const supabase = await createClient();
   const jobs: Array<Promise<[string, number]>> = [];
   const count = (href: string, query: PromiseLike<{ count: number | null; error: unknown }>) =>
@@ -21,6 +21,12 @@ export async function getSidebarCounts(areas: AdminArea[], memberId: string | nu
   }
   if (areas.includes("tasks") && memberId) {
     count("/admin/tasks", supabase.from("admin_tasks").select("id", { count: "exact", head: true }).eq("assigned_to", memberId).neq("status", "done"));
+  }
+  if (isOwner) {
+    // Files signed and witnessed, waiting for the owner. One document per person is enough to count.
+    count("/admin/my-file", supabase.from("staff_documents").select("id", { count: "exact", head: true }).eq("position", 1).not("witnessed_at", "is", null).is("company_signed_at", null));
+  } else if (memberId) {
+    count("/admin/my-file", supabase.from("staff_documents").select("id", { count: "exact", head: true }).eq("member_id", memberId).eq("kind", "agreement").is("signed_at", null));
   }
   if (areas.includes("approvals") && memberId) {
     count("/admin/approvals", supabase.from("approval_requests").select("id", { count: "exact", head: true }).eq("status", "pending").neq("requested_by", memberId));
