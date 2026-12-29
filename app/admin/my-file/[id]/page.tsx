@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Download } from "lucide-react";
 import { signMyDocument } from "@/app/actions/staff-documents";
 import DocumentBody from "@/components/admin/documents/DocumentBody";
 import SignDocument from "@/components/admin/documents/SignDocument";
@@ -32,6 +32,11 @@ export default async function StaffDocumentPage({ params }: { params: Promise<{ 
       <article className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
         {doc.kind === "agreement" && <p className="text-sm text-slate-500">Document {agreements.findIndex((d) => d.id === doc.id) + 1} of {agreements.length}</p>}
         <h1 className="mb-4 mt-1 text-2xl font-semibold tracking-tight text-slate-900">{doc.title}</h1>
+        {canSign && doc.company_signed_at && (
+          <p className="mb-4 flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+            <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {doc.company_name} has already signed this for TransVista. You&apos;ll see the signature at the end.
+          </p>
+        )}
         <DocumentBody body={doc.body} schedule={doc.signer_schedule} />
         <Signatures doc={doc} />
       </article>

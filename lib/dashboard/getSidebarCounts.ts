@@ -23,8 +23,8 @@ export async function getSidebarCounts(areas: AdminArea[], memberId: string | nu
     count("/admin/tasks", supabase.from("admin_tasks").select("id", { count: "exact", head: true }).eq("assigned_to", memberId).neq("status", "done"));
   }
   if (isOwner) {
-    // Files signed and witnessed, waiting for the owner. One document per person is enough to count.
-    count("/admin/my-file", supabase.from("staff_documents").select("id", { count: "exact", head: true }).eq("position", 1).not("witnessed_at", "is", null).is("company_signed_at", null));
+    // Files the owner still has to sign. One document per person is enough to count.
+    count("/admin/my-file", supabase.from("staff_documents").select("id", { count: "exact", head: true }).eq("position", 1).is("company_signed_at", null));
   } else if (memberId) {
     count("/admin/my-file", supabase.from("staff_documents").select("id", { count: "exact", head: true }).eq("member_id", memberId).eq("kind", "agreement").is("signed_at", null));
   }
