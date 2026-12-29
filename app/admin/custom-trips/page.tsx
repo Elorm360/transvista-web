@@ -4,7 +4,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import { buttonClass, EmptyState } from "@/components/admin/ui";
 import { hasAdminArea } from "@/lib/auth/access";
 import { requireAdminArea } from "@/lib/auth/requireAdminArea";
-import { linkOrigin, transportMode, transportRpc } from "@/lib/transport/server";
+import { linkOrigin, requestTime, transportMode, transportRpc } from "@/lib/transport/server";
 import type { TripOverview } from "@/lib/transport/trips";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +34,7 @@ export default async function CustomTripsPage() {
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Custom trips" description="Trips customers build themselves, and the choices they can pick from."
         actions={data ? <Link href="/build-trip" target="_blank" className={buttonClass("primary")}>Open the trip builder</Link> : undefined} />
-      {data ? <CustomTripsBoard plans={data.plans} services={data.services} seesMoney={seesMoney} testMode={mode === "test"} siteUrl={await linkOrigin()} />
+      {data ? <CustomTripsBoard plans={data.plans} services={data.services} seesMoney={seesMoney} testMode={mode === "test"} siteUrl={await linkOrigin()} now={requestTime()} />
         : <EmptyState title="The trip builder is switched off" description="It will appear here once it is turned on for the website." />}
     </div>
   );

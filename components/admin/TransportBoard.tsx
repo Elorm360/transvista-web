@@ -7,7 +7,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { saveTransportRate, updateTransportBooking } from "@/app/actions/transport";
 import { buttonClass, Card, StatCard, TestBadge, type Tone } from "@/components/admin/ui";
 import { AutoRefresh } from "@/components/transport/AutoRefresh";
-import { cedis, travelDay, tripLabel, vehicleLabel } from "@/content/transport";
+import { answerLabel, cedis, minutesLeft, SOON_MINUTES, travelDay, tripLabel, vehicleLabel } from "@/content/transport";
 import { unwrapActionResult } from "@/lib/actions/result";
 import type { AdminBooking, AdminJob, AdminRate } from "@/lib/transport/server";
 import { cn } from "@/lib/utils";
@@ -39,8 +39,8 @@ const earned = (b: AdminBooking) => {
   return job ? keeps(b.price, job.payout, job.extras) : 0;
 };
 
-export default function TransportBoard({ bookings, rates, seesMoney, testMode, siteUrl }: {
-  bookings: AdminBooking[]; rates: AdminRate[]; seesMoney: boolean; testMode: boolean; siteUrl: string;
+export default function TransportBoard({ bookings, rates, seesMoney, testMode, siteUrl, now }: {
+  bookings: AdminBooking[]; rates: AdminRate[]; seesMoney: boolean; testMode: boolean; siteUrl: string; now: number;
 }) {
   const count = (status: AdminBooking["status"]) => bookings.filter((b) => b.status === status).length;
   const completed = bookings.filter((b) => b.status === "completed");
@@ -60,7 +60,7 @@ export default function TransportBoard({ bookings, rates, seesMoney, testMode, s
 
       <Card title="Bookings" description="Newest first. If a partner doesn’t answer in time, the job moves to the next one.">
         {bookings.length ? (
-          <ul className="divide-y divide-slate-100">{bookings.map((b) => <BookingRow key={b.id} booking={b} seesMoney={seesMoney} siteUrl={siteUrl} />)}</ul>
+          <ul className="divide-y divide-slate-100">{bookings.map((b) => <BookingRow key={b.id} booking={b} seesMoney={seesMoney} siteUrl={siteUrl} now={now} />)}</ul>
         ) : <p className="p-5 text-sm text-slate-600">No transport bookings yet.</p>}
       </Card>
 
@@ -69,19 +69,19 @@ export default function TransportBoard({ bookings, rates, seesMoney, testMode, s
   );
 }
 
-function BookingRow({ booking: b, seesMoney, siteUrl }: { booking: AdminBooking; seesMoney: boolean; siteUrl: string }) {
+function BookingRow({ booking: b, seesMoney, siteUrl, now }: { booking: AdminBooking; seesMoney: boolean; siteUrl: string; now: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const job = liveJob(b);
   const status = bookingStatus[b.status];
 
-  async function run(action: "next" | "cancel" | "complete", confirmText?: string) {
+  async function run(action: "next" | "cancel" | "complete" | "ask_again", confirmText?: string, jobId?: string) {
     if (confirmText && !window.confirm(confirmText)) return;
     setBusy(true);
     setError("");
     try {
-      unwrapActionResult(await updateTransportBooking(b.id, action));
+      unwrapActionResult(await updateTransportBooking(b.id, action, jobId));
       router.refresh();
     } catch (e) {
       setError(messageOf(e));
@@ -110,13 +110,14 @@ function BookingRow({ booking: b, seesMoney, siteUrl }: { booking: AdminBooking;
       </div>
       <ol className="space-y-1 text-sm text-slate-700">
         {b.jobs.map((j) => (
-          <li key={j.id}><span className="font-medium">{j.position}. {j.partner_name}</span>: {jobStatus[j.status]}{j.decline_reason ? ` (${j.decline_reason})` : ""}{j.driver_name ? `. Driver ${j.driver_name}, ${j.vehicle_plate}` : ""}</li>
+          <li key={j.id}><span className="font-medium">{j.position}. {j.partner_name}</span>: {j.status === "offered" ? <span className={(minutesLeft(j.expires_at, now) ?? 99) <= SOON_MINUTES ? "font-semibold text-red-700" : ""}>{answerLabel(j.expires_at, now)}</span> : jobStatus[j.status]}{j.decline_reason ? ` (${j.decline_reason})` : ""}{j.driver_name ? `. Driver ${j.driver_name}, ${j.vehicle_plate}` : ""}</li>
         ))}
       </ol>
       <div className="flex flex-wrap gap-2">
         {job?.status === "offered" && job.partner_phone && <a href={b.is_test ? whatsappLink(jobMessage ?? "") : whatsappChatLink(job.partner_phone, jobMessage)} target="_blank" rel="noopener noreferrer" className={buttonClass("primary")}><FaWhatsapp className="h-4 w-4" aria-hidden="true" />Send job on WhatsApp</a>}
         {job && <a href={`/job/${job.token}`} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>Open partner link</a>}
         {b.status === "searching" && <button type="button" disabled={busy} onClick={() => run("next")} className={buttonClass("secondary")}>Ask the next partner</button>}
+        {b.status === "no_partner" && b.jobs.filter((j) => ["declined", "expired", "withdrawn"].includes(j.status)).map((j) => <button key={j.id} type="button" disabled={busy} onClick={() => run("ask_again", undefined, j.id)} className={buttonClass("secondary")}>Ask {j.partner_name} again</button>)}
         {b.status === "accepted" && <button type="button" disabled={busy} onClick={() => run("complete", "Mark this trip as completed?")} className={buttonClass("secondary")}>Mark completed</button>}
         {["searching", "accepted", "no_partner"].includes(b.status) && <button type="button" disabled={busy} onClick={() => run("cancel", `Cancel ${b.reference}? Tell the customer and the partner yourself.`)} className={buttonClass("danger")}>Cancel booking</button>}
       </div>

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cedis, travelDay } from "@/content/transport";
-import { builderTrips, serviceKinds, tripLabel } from "@/content/tripBuilder";
+import { builderTrips, realRequest, serviceKinds, tripLabel } from "@/content/tripBuilder";
 import { hasAdminArea, NO_ACCESS_MESSAGE } from "@/lib/auth/access";
 import { toActionResult } from "@/lib/actions/result";
 import { logAudit } from "@/lib/audit";
@@ -78,7 +78,7 @@ export async function bookTrip(input: TripBookingInput) {
     if (!(await allowFormSubmission("transport_booking", { email }))) throw new Error(RATE_LIMIT_MESSAGE);
 
     const result = await transportRpc<{ error?: string; reference: string; token: string }>("trip_book", {
-      p: { ...basics, children, vehicle, items, total: Number(input.total), time: input.time, pickup, request: clean(input.request, 1000), fullName, email, phone },
+      p: { ...basics, children, vehicle, items, total: Number(input.total), time: input.time, pickup, request: realRequest(clean(input.request, 1000)), fullName, email, phone },
       p_test: mode !== "live",
     });
     if (result.error === "empty") throw new Error("Choose at least one thing, or tell us what you’d like.");
@@ -120,7 +120,7 @@ export async function answerTripQuote(token: string, itemId: string, accept: boo
   });
 }
 
-const planActions = ["cancel", "complete", "ask_again", "remove", "remove_transport", "request_done"] as const;
+const planActions = ["cancel", "complete", "ask_again", "ask_car_again", "remove", "remove_transport", "request_done"] as const;
 export type PlanAction = (typeof planActions)[number];
 
 export async function updateTripPlan(planId: string, action: PlanAction, targetId?: string) {
@@ -130,7 +130,7 @@ export async function updateTripPlan(planId: string, action: PlanAction, targetI
     if (!(await transportRpc<boolean>("trip_admin_action", { p_plan: planId, p_action: action, p_id: targetId ?? null }))) {
       throw new Error("This trip has changed. Refresh the page and try again.");
     }
-    await logAudit(`custom_trip.${action}`, `Custom trip: ${action.replace("_", " ")}`, { type: "trip_plan", id: planId });
+    await logAudit(`custom_trip.${action}`, `Custom trip: ${action.replaceAll("_", " ")}`, { type: "trip_plan", id: planId });
     await emailConfirmedTrips();
     await emailTripDetails();
     revalidatePath("/admin/custom-trips");

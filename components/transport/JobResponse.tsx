@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { unwrapActionResult } from "@/lib/actions/result";
 import type { Driver } from "@/lib/transport/server";
 import type { JobContact } from "@/lib/transport/trips";
+import { carColours, splitCar, vehicleLabel } from "@/content/transport";
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong. Please try again.");
 
@@ -53,9 +54,11 @@ export function JobResponse({ token, answerBy }: { token: string; answerBy: stri
   );
 }
 
-export function JobDriver({ token, driver }: { token: string; driver: Driver | null }) {
+export function JobDriver({ token, driver, vehicle, passengers }: { token: string; driver: Driver | null; vehicle: string; passengers: number }) {
   const router = useRouter();
   const [editing, setEditing] = useState(!driver?.car);
+  const car = splitCar(driver?.car);
+  const booked = vehicleLabel(vehicle);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -66,7 +69,7 @@ export function JobDriver({ token, driver }: { token: string; driver: Driver | n
     setBusy(true);
     setError("");
     try {
-      unwrapActionResult(await saveJobDriver(token, { name: text("name"), phone: text("phone"), plate: text("plate"), car: text("car") }));
+      unwrapActionResult(await saveJobDriver(token, { name: text("name"), phone: text("phone"), plate: text("plate"), colour: text("colour"), make: text("make"), matches: form.get("rightVehicle") === "on" }));
       setEditing(false);
       router.refresh();
     } catch (e) {
@@ -79,7 +82,7 @@ export function JobDriver({ token, driver }: { token: string; driver: Driver | n
   return (
     <div className="mt-6 border-t border-slate-200 pt-6">
       <h2 className="font-display text-xl font-semibold text-ink">Driver and car</h2>
-      <p className="mt-1 text-base leading-7 text-body">The customer sees this so they know who to look for.</p>
+      <p className="mt-1 text-base leading-7 text-body">The customer sees this so they know who to look for. They booked: <strong>{booked}</strong>, for {passengers} {passengers === 1 ? "person" : "people"}.</p>
       {!editing ? (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <p className="text-base text-body" role="status">{driver ? [driver.name, driver.phone, driver.car, driver.plate].filter(Boolean).join(", ") : "Saved."}</p>
@@ -90,7 +93,9 @@ export function JobDriver({ token, driver }: { token: string; driver: Driver | n
           <label className={`${labelClass} sm:col-span-2`}>Driver’s name<input name="name" required minLength={2} maxLength={120} defaultValue={driver?.name} className={fieldClass} /></label>
           <label className={labelClass}>Driver’s phone<input name="phone" type="tel" required minLength={7} maxLength={30} defaultValue={driver?.phone ?? ""} className={fieldClass} /></label>
           <label className={labelClass}>Number plate<input name="plate" required minLength={4} maxLength={20} defaultValue={driver?.plate} className={fieldClass} /></label>
-          <label className={`${labelClass} sm:col-span-2`}>Car make and colour<input name="car" required minLength={3} maxLength={80} placeholder="For example: white Toyota Corolla" defaultValue={driver?.car ?? ""} className={fieldClass} /></label>
+          <label className={labelClass}>Make and model<input name="make" required minLength={3} maxLength={60} placeholder="For example: Toyota Corolla" defaultValue={car.make} className={fieldClass} /></label>
+          <label className={labelClass}>Colour<select name="colour" required defaultValue={car.colour} className={fieldClass}><option value="">Choose a colour</option>{carColours.map((c) => <option key={c}>{c}</option>)}</select></label>
+          <label className="flex items-start gap-3 text-base leading-7 text-body sm:col-span-2"><input name="rightVehicle" type="checkbox" required className="mt-1 h-5 w-5 shrink-0 accent-brand-blue-600" /><span>This is the vehicle they booked ({booked}) or a bigger one, with a seat for {passengers === 1 ? "the passenger" : `all ${passengers} people`}.</span></label>
           <Button type="submit" disabled={busy} className="sm:col-span-2 sm:w-fit">{busy ? "Saving…" : "Save driver"}</Button>
         </form>
       )}

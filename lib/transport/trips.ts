@@ -29,7 +29,7 @@ export type AdminPlanItem = {
   id: string; job_id: string | null; kind: ServiceKind; name: string; partner_name: string | null; quantity: number;
   unit_label: string; hours: number | null; cost: number; price: number; status: "active" | "quoted" | "refused" | "removed";
 };
-export type AdminPlanJob = { id: string; token: string; partner_name: string; partner_phone: string | null; status: JobStatus; decline_reason: string | null; contact_name: string | null; contact_phone: string | null; meet_place: string | null; meet_time: string | null };
+export type AdminPlanJob = { id: string; token: string; partner_name: string; partner_phone: string | null; status: JobStatus; expires_at: string; decline_reason: string | null; contact_name: string | null; contact_phone: string | null; meet_place: string | null; meet_time: string | null };
 export type AdminPlan = {
   id: string; reference: string; token: string; trip: string; travel_date: string; start_time: string; residents: number; visitors: number; children: number;
   full_name: string; email: string; phone: string; request: string | null; request_done: boolean; is_test: boolean;
