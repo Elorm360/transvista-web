@@ -40,7 +40,7 @@ export default async function JobPage({ params }: { params: Promise<{ token: str
       {ours && job.customer && (
         <>
           <p className="mt-6 text-base leading-7 text-body">Your customer is <strong>{job.customer.name}</strong>, phone <a className="font-semibold text-indigo underline" href={`tel:${job.customer.phone.replace(/[^+\d]/g, "")}`}>{job.customer.phone}</a>. Please don’t take payment from them: TransVista pays you.</p>
-          <JobDriver token={token} driver={job.driver} />
+          <JobDriver token={token} driver={job.driver} vehicle={job.vehicle} passengers={job.passengers} />
         </>
       )}
       {!open && !ours && <p className="text-base leading-7 text-body">There is nothing more to do. We’ll send you the next job that suits you.</p>}

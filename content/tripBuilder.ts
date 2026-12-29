@@ -43,6 +43,10 @@ export const tripStarts = [
   { slug: "kakum-cape-coast-castle", name: "Kakum & Cape Coast Castle", length: "1 day", trip: "cape-coast-day" },
 ];
 
+/** "No" or "nothing" is not a request, so it must not hold up a trip. */
+export const realRequest = (text: string) =>
+  /^(no+|none|nope|nah|nil|null|n\/?a|not applicable|nothing( else| more)?|not( really)?|that(['’]s| is) (all|it)|no thing)?[\s,]*(for now|at the moment)?[\s,]*(thanks|thank you)?[\s.!,-]*$/i.test(text.trim()) ? "" : text.trim();
+
 export const notInTotal = [
   "Shopping, tips and personal spending",
   "Food and drinks you haven’t chosen here",

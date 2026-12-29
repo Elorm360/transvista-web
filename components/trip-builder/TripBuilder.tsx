@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { bookTrip, getTripCatalog } from "@/app/actions/tripBuilder";
 import { cardClass, errorClass, fieldClass, labelClass } from "@/components/transport/fields";
 import { Button } from "@/components/ui/button";
-import { cedis, vehicleLabel } from "@/content/transport";
-import { builderTrips, dayLoad, hoursLabel, notInTotal, serviceKinds, servicePrice, unitPriceLabel, type ServiceKind } from "@/content/tripBuilder";
+import { cedis, travelDay, vehicleLabel } from "@/content/transport";
+import { builderTrips, dayLoad, hoursLabel, notInTotal, realRequest, serviceKinds, servicePrice, unitPriceLabel, type ServiceKind } from "@/content/tripBuilder";
 import { unwrapActionResult } from "@/lib/actions/result";
 import type { TripCatalog } from "@/lib/transport/trips";
 
@@ -116,7 +116,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
                 {builderTrips.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
               </select>
             </label>
-            <label className={labelClass}>Travel date<input type="date" required value={basics.date} onChange={(e) => change({ date: e.target.value })} className={fieldClass} /></label>
+            <label className={labelClass}>Travel date<input type="date" required value={basics.date} onChange={(e) => change({ date: e.target.value })} className={fieldClass} />{/^20\d\d-\d\d-\d\d$/.test(basics.date) && <span className="mt-2 block text-sm font-normal text-slate-600" role="status">{travelDay(basics.date)}</span>}</label>
             <label className={labelClass}>Ghanaians<input type="number" required min={0} max={60} value={Number.isNaN(basics.residents) ? "" : basics.residents} onChange={(e) => change({ residents: e.target.valueAsNumber })} className={fieldClass} /></label>
             <label className={labelClass}>Non-Ghanaians<input type="number" required min={0} max={60} value={Number.isNaN(basics.visitors) ? "" : basics.visitors} onChange={(e) => change({ visitors: e.target.valueAsNumber })} className={fieldClass} /></label>
           </div>
@@ -177,8 +177,8 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
               })}
 
               <div className={cardClass}>
-                <label className="block"><span className={heading}>Anything else?</span>
-                  <span className="mt-2 block text-base leading-7 text-slate-600">Tell us about anything that isn’t listed, such as another stop or a birthday surprise. We’ll send you a price, and it’s only added if you say yes.</span>
+                <label className="block"><span className={heading}>Anything else? (optional)</span>
+                  <span className="mt-2 block text-base leading-7 text-slate-600">Tell us about anything that isn’t listed, such as another stop or a birthday surprise. We’ll send you a price, and it’s only added if you say yes. Leave it empty if there’s nothing.</span>
                   <textarea value={request} onChange={(e) => setRequest(e.target.value)} maxLength={1000} rows={3} className={`${fieldClass} h-auto py-3`} />
                 </label>
               </div>
@@ -200,7 +200,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
                 <span>I accept the <Link href="/policies/payment-booking-refunds" target="_blank" className={link}>Payment, Booking & Refund Policy</Link>. TransVista may share my trip details with the partners I’ve chosen, as set out in the <Link href="/privacy" target="_blank" className={link}>Privacy Policy</Link>.</span>
               </label>
               {error && <p role="alert" className={`mt-5 ${errorClass}`}>{error}</p>}
-              <Button type="submit" size="lg" disabled={busy || (!lines.length && !request.trim())} className="mt-6 w-full sm:w-auto">{busy ? "Sending…" : total ? `Request this trip for ${cedis(total)}` : "Send my request"}</Button>
+              <Button type="submit" size="lg" disabled={busy || (!lines.length && !realRequest(request))} className="mt-6 w-full sm:w-auto">{busy ? "Sending…" : total ? `Request this trip for ${cedis(total)}` : "Send my request"}</Button>
               <p className="mt-3 text-sm text-slate-600">Nothing to pay until every part is confirmed. Then you pay half to hold the trip, and the rest 7 days before you travel.</p>
             </form>
           </>
@@ -217,7 +217,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
             <div className="border-t border-slate-200 pt-4" aria-live="polite">
               <p className="flex items-baseline justify-between gap-4"><span className="text-base text-slate-700">Total for {people}</span><strong className="text-2xl text-brand-blue-600">{cedis(total)}</strong></p>
               {people > 1 && <p className="mt-1 text-right text-sm text-slate-600">About {cedis(Math.ceil(total / people))} per person</p>}
-              {request.trim() && <p className="mt-2 text-sm text-slate-600">Plus your request, once we’ve priced it and you agree.</p>}
+              {realRequest(request) && <p className="mt-2 text-sm text-slate-600">Plus your request, once we’ve priced it and you agree.</p>}
             </div>
           </>
         )}

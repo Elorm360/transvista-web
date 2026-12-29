@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { transportTrips, tripLabel, vehicleLabel, cedis, travelDay } from "@/content/transport";
+import { carColours, carTooSmall, transportTrips, tripLabel, vehicleLabel, cedis, travelDay } from "@/content/transport";
 import { seoConfig } from "@/constants/config/seo";
 import { hasAdminArea, NO_ACCESS_MESSAGE } from "@/lib/auth/access";
 import { toActionResult } from "@/lib/actions/result";
@@ -9,7 +9,7 @@ import { logAudit } from "@/lib/audit";
 import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
 import { emailConfirmedTrips, emailTripDetails } from "@/lib/transport/notify";
-import { assertTransportAccess, isUuid, transportMode, transportRpc, type TransportOption } from "@/lib/transport/server";
+import { assertTransportAccess, isUuid, transportMode, transportRpc, type JobView, type TransportOption } from "@/lib/transport/server";
 
 const clean = (value: unknown, max: number) => String(value ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 
@@ -102,17 +102,24 @@ export async function respondToJob(token: string, accept: boolean, reason = "") 
   });
 }
 
-export async function saveJobDriver(token: string, driver: { name: string; phone: string; plate: string; car: string }) {
+export async function saveJobDriver(token: string, driver: { name: string; phone: string; plate: string; colour: string; make: string; matches: boolean }) {
   return toActionResult(async () => {
     await assertTransportAccess();
     const name = clean(driver.name, 120);
     const phone = clean(driver.phone, 30);
     const plate = clean(driver.plate, 20).toUpperCase();
-    const car = clean(driver.car, 80);
+    const colour = carColours.find((c) => c === driver.colour);
+    const make = clean(driver.make, 60);
     if (!isUuid(token)) throw new Error("This link is not valid.");
-    if (name.length < 2 || plate.length < 4 || car.length < 3 || !/^[+\d][\d\s()-]{6,24}$/.test(phone)) {
+    if (name.length < 2 || plate.length < 4 || !colour || make.length < 3 || !/^[+\d][\d\s()-]{6,24}$/.test(phone)) {
       throw new Error("Enter the driver’s name and phone number, and the car’s make, colour and number plate.");
     }
+    const job = await transportRpc<JobView | null>("transport_job_view", { p_token: token });
+    if (!job) throw new Error("This job is no longer open.");
+    const tooSmall = carTooSmall(make, job.vehicle);
+    if (tooSmall) throw new Error(`The customer booked: ${vehicleLabel(job.vehicle)}. A ${make} is ${tooSmall}. Please send the right vehicle, or call TransVista.`);
+    if (driver.matches !== true) throw new Error("Please tick the box to confirm this is the right vehicle.");
+    const car = `${colour} ${make}`;
     if (!(await transportRpc<boolean>("transport_job_driver", { p_token: token, p_name: name, p_phone: phone, p_plate: plate, p_car: car }))) {
       throw new Error("This job is no longer open.");
     }
@@ -142,14 +149,17 @@ export async function saveJobContact(token: string, contact: { name: string; pho
   });
 }
 
-export async function updateTransportBooking(id: string, action: "next" | "cancel" | "complete") {
+export async function updateTransportBooking(id: string, action: "next" | "cancel" | "complete" | "ask_again", jobId?: string) {
   return toActionResult(async () => {
     if (!(await hasAdminArea("departures"))) throw new Error(NO_ACCESS_MESSAGE);
-    if (!isUuid(id) || !["next", "cancel", "complete"].includes(action)) throw new Error("This booking could not be found.");
-    if (!(await transportRpc<boolean>("transport_admin_booking", { p_id: id, p_action: action }))) {
+    if (!isUuid(id) || !["next", "cancel", "complete", "ask_again"].includes(action) || (action === "ask_again" && !isUuid(String(jobId)))) throw new Error("This booking could not be found.");
+    const done = action === "ask_again"
+      ? await transportRpc<boolean>("transport_ask_again", { p_booking: id, p_job: jobId })
+      : await transportRpc<boolean>("transport_admin_booking", { p_id: id, p_action: action });
+    if (!done) {
       throw new Error("This booking has changed. Refresh the page and try again.");
     }
-    await logAudit(`transport.${action}`, `Transport booking: ${action}`, { type: "transport_booking", id });
+    await logAudit(`transport.${action}`, `Transport booking: ${action.replace("_", " ")}`, { type: "transport_booking", id });
     revalidatePath("/admin/transport");
     return true;
   });
