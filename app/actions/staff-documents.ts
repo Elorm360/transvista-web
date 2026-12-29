@@ -42,10 +42,10 @@ export async function witnessMyDocuments(input: { name: string; contact: string;
   });
 }
 
-export async function countersignDocuments(input: { memberId: string; signature: string }) {
+export async function signForCompany(input: { memberIds: string[]; signature: string }) {
   return toActionResult(async () => {
-    await call("countersign_staff_documents", { p_member: input.memberId, p_signature: input.signature });
-    await logAudit("document.countersigned", "Countersigned a team member's documents", { type: "team_member", id: input.memberId });
+    const files = await call<number>("sign_documents_for_company", { p_members: input.memberIds, p_signature: input.signature });
+    await logAudit("document.company_signed", `Signed ${files} team ${files === 1 ? "file" : "files"} for the company`, { type: "staff_document" }, { members: input.memberIds });
   });
 }
 

@@ -8,9 +8,9 @@ export default function FileOverview({ documents }: { documents: StaffDocumentSu
   const signed = agreements.filter((d) => d.signed_at).length;
   const complete = fileStage(documents) === "complete";
   const steps = [
+    { label: "Founder & CEO signs", done: agreements.every((d) => d.company_signed_at) },
     { label: `Team member signs (${signed} of ${agreements.length})`, done: signed === agreements.length },
     { label: "Witness signs", done: agreements.every((d) => d.witnessed_at) },
-    { label: "Founder & CEO countersigns", done: complete },
   ];
   return (
     <div className="space-y-5">
@@ -24,14 +24,16 @@ export default function FileOverview({ documents }: { documents: StaffDocumentSu
       </ol>
       <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
         {documents.map((doc) => {
-          const status = doc.company_signed_at
-            ? `Complete, ${formatSignedAt(doc.company_signed_at)}`
-            : doc.kind === "letter" ? "Released when you countersign"
-            : doc.signed_at ? `Signed, ${formatSignedAt(doc.signed_at)}` : "Not signed yet";
+          const done = doc.kind === "letter" ? complete : Boolean(doc.signed_at);
+          const status = complete ? "Complete"
+            : doc.kind === "letter" ? "Released when everyone has signed"
+            : doc.signed_at ? `Signed by the team member, ${formatSignedAt(doc.signed_at)}`
+            : doc.company_signed_at ? "Signed by the Founder & CEO. Waiting for the team member"
+            : "Not signed yet";
           return (
             <li key={doc.id}>
               <Link href={`/admin/my-file/${doc.id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-slate-50">
-                {doc.company_signed_at || doc.signed_at
+                {done
                   ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
                   : <FileText className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />}
                 <span className="min-w-0 flex-1">

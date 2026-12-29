@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { Loader2, PenLine } from "lucide-react";
 import SignaturePad from "@/components/admin/documents/SignaturePad";
 import { buttonClass } from "@/components/admin/ui";
-import type { countersignDocuments, reopenDocuments } from "@/app/actions/staff-documents";
+import type { reopenDocuments, signForCompany } from "@/app/actions/staff-documents";
 
-/** The owner signs for the company, or sends the file back if something is wrong. */
-export function CountersignForm({ memberId, memberName, lastSignature, action }: { memberId: string; memberName: string; lastSignature: string | null; action: typeof countersignDocuments }) {
+/** The owner signs for the company, for one file or several at once. */
+export function CompanySignForm({ memberIds, label, lastSignature, action }: { memberIds: string[]; label: string; lastSignature: string | null; action: typeof signForCompany }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [signature, setSignature] = useState<string | null>(lastSignature);
@@ -18,7 +18,7 @@ export function CountersignForm({ memberId, memberName, lastSignature, action }:
     if (!signature) return setError("Draw your signature in the box.");
     setError(null);
     start(async () => {
-      const result = await action({ memberId, signature });
+      const result = await action({ memberIds, signature });
       if (!result.ok) return setError(result.error);
       router.refresh();
     });
@@ -30,9 +30,9 @@ export function CountersignForm({ memberId, memberName, lastSignature, action }:
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <button type="button" onClick={submit} disabled={pending} className={buttonClass("primary", "min-h-12 w-full text-base")}>
         {pending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <PenLine className="h-5 w-5" aria-hidden="true" />}
-        {pending ? "Signing…" : `Countersign everything for ${memberName}`}
+        {pending ? "Signing…" : label}
       </button>
-      <p className="text-sm text-slate-500">After this, nothing in the file can be changed.</p>
+      <p className="text-sm text-slate-500">Your signature goes on every document and on the letter of appointment. The team member sees the letter once everyone has signed.</p>
     </div>
   );
 }
@@ -43,11 +43,11 @@ export function ReopenButton({ memberId, memberName, action }: { memberId: strin
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   if (!asking) {
-    return <button type="button" onClick={() => setAsking(true)} className={buttonClass("ghost", "min-h-11")}>Something is wrong: let them sign again</button>;
+    return <button type="button" onClick={() => setAsking(true)} className={buttonClass("ghost", "min-h-11")}>Something is wrong: start this file again</button>;
   }
   return (
     <div className="space-y-3 rounded-lg border border-red-200 p-3">
-      <p className="text-sm text-slate-700">This erases {memberName}&apos;s signatures and the witness&apos;s signature on every document. They will have to sign again.</p>
+      <p className="text-sm text-slate-700">This erases every signature in {memberName}&apos;s file, including yours. Everyone will have to sign it again.</p>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button
