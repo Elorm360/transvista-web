@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PayBox } from "@/components/payments/PayBox";
 import { PayShell } from "@/components/payments/PayShell";
@@ -6,7 +7,7 @@ import { AutoRefresh } from "@/components/transport/AutoRefresh";
 import { PhoneLink } from "@/components/transport/PhoneLink";
 import { TripRoute } from "@/components/trip-builder/TripRoute";
 import { QuoteAnswer } from "@/components/trip-builder/QuoteAnswer";
-import { cedis, travelDay, vehicleLabel } from "@/content/transport";
+import { cedis, clockTime, travelDay, vehicleLabel } from "@/content/transport";
 import { quantityLabel, tripLabel } from "@/content/tripBuilder";
 import { isUuid, requireTransportAccess, transportRpc } from "@/lib/transport/server";
 import type { PlanState, TripView } from "@/lib/transport/trips";
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your trip", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 const copy: Record<PlanState, { title: string; body: string }> = {
+  held: { title: "Pay to confirm your trip", body: "Your trip is confirmed as soon as your payment goes through." },
   waiting: { title: "We’re confirming your trip", body: "We’re asking each partner. They usually answer between 8 am and 6 pm. This page updates by itself, so keep the link." },
   attention: { title: "We’re working on your trip", body: "Our team is sorting out one or more parts and will contact you. You can see each part below." },
   quoted: { title: "We have a price for you", body: "Please say yes or no below. Nothing is added unless you say yes." },
@@ -23,6 +25,7 @@ const copy: Record<PlanState, { title: string; body: string }> = {
   cancelled: { title: "This trip is cancelled", body: "If you didn’t expect this, please message us." },
   completed: { title: "Thank you for travelling with us", body: "We hope you had a great time." },
 };
+const released = { title: "We’ve let these places go", body: "We kept them for 30 minutes and no payment arrived. You can book the trip again. If you have just paid, your payment will show here by itself." };
 const itemState = { ours: "We’ll arrange this", asked: "Waiting for the partner", confirmed: "Confirmed", changing: "We’re finding another option", quoted: "" };
 const rideState = { searching: "Waiting for the partner", accepted: "Confirmed", no_partner: "We’re finding another vehicle", cancelled: "", completed: "" };
 
@@ -40,13 +43,15 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
   const balance = Math.max(t.total - t.paid, 0);
   const driver = t.transport?.driver ?? null;
   const showPeople = ["confirmed", "completed"].includes(t.state) && (t.transport !== null || t.hosts.length > 0);
+  const words = t.released ? released : copy[t.state];
   const row = "flex items-start justify-between gap-4 py-3";
 
   return (
-    <PayShell title={copy[t.state].title}>
-      {open && <AutoRefresh />}
+    <PayShell title={words.title}>
+      {(open || t.released) && <AutoRefresh />}
       {t.isTest && <p className="mb-4 text-sm font-semibold text-brand-orange-800">Test trip</p>}
-      <p className="text-base leading-7 text-body" role="status">{copy[t.state].body}</p>
+      <p className="text-base leading-7 text-body" role="status">{t.state === "held" && t.heldUntil && <>We’re keeping your places until <strong className="text-ink">{clockTime(t.heldUntil)}</strong>. </>}{words.body}</p>
+      {t.released && <Link href="/build-trip" className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-indigo px-6 text-base font-semibold text-ivory">Book again</Link>}
 
       {quotes.map((q) => (
         <div key={q.id} className="mt-6 rounded-2xl border border-brand-orange-200 bg-brand-orange-50 p-5">
@@ -58,7 +63,7 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
 
       {t.due > 0 && (
         <section className="mt-6 rounded-2xl border border-brand-orange-200 bg-brand-orange-50 p-5" aria-label="Payment">
-          <p className="text-base font-semibold text-ink">{t.paid > 0 ? "Left to pay" : fullDue ? "Pay now to hold your trip" : "Pay the deposit to hold your trip"}</p>
+          <p className="text-base font-semibold text-ink">{t.paid > 0 ? "Left to pay" : t.state === "held" ? (fullDue ? "Pay now to confirm" : "Pay the deposit to confirm") : fullDue ? "Pay now to hold your trip" : "Pay the deposit to hold your trip"}</p>
           <p className="mt-1 font-display text-3xl font-semibold text-ink">{cedis(t.due)}</p>
           <p className="mt-1 text-sm leading-6 text-body">{t.paid > 0 ? "Due 7 days before you travel. You can pay it any time before then." : fullDue ? "You travel within 7 days, so the full amount is due now." : `The other ${cedis(balance - t.due)} is due 7 days before you travel.`} Pay with Mobile Money or a card.</p>
           <PayBox token={token} amount={t.due} label={cedis(t.due)} test={t.isTest} />
@@ -109,7 +114,7 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
           <li className={row}>
             <div><p className="text-base font-semibold text-ink">{vehicleLabel(t.transport.vehicle)}</p>
               <p className="text-sm text-slate-600">Pickup: {t.transport.pickup}</p>
-              {open && <p className="text-sm text-slate-600">{rideState[t.transport.status]}</p>}
+              {open && <p className="text-sm text-slate-600">{t.state === "held" ? "Kept for you" : rideState[t.transport.status]}</p>}
             </div>
             <p className="shrink-0 text-base font-semibold text-ink">{cedis(t.transport.price)}</p>
           </li>
@@ -117,7 +122,7 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
         {items.map((i) => (
           <li key={i.id} className={row}>
             <div><p className="text-base font-semibold text-ink">{i.name}</p>
-              <p className="text-sm text-slate-600">{[quantityLabel(i.quantity, i.unitLabel), open ? itemState[i.state] : ""].filter(Boolean).join(". ")}</p></div>
+              <p className="text-sm text-slate-600">{[quantityLabel(i.quantity, i.unitLabel), !open ? "" : t.state === "held" && i.state === "confirmed" ? "Kept for you" : itemState[i.state]].filter(Boolean).join(". ")}</p></div>
             <p className="shrink-0 text-base font-semibold text-ink">{cedis(i.price)}</p>
           </li>
         ))}

@@ -20,7 +20,7 @@ export default async function JobPage({ params }: { params: Promise<{ token: str
   const open = job.status === "offered";
   const ours = job.status === "accepted" && job.bookingStatus === "accepted";
   const title = open ? `New job for ${job.partner}`
-    : ours ? "You accepted this job"
+    : ours ? (job.held ? "You have a booking" : "You accepted this job")
     : job.bookingStatus === "completed" && job.status === "accepted" ? "This job is complete"
     : job.status === "declined" ? "You declined this job"
     : "This job is no longer available";
@@ -30,6 +30,7 @@ export default async function JobPage({ params }: { params: Promise<{ token: str
       {job.isTest && <p className="mb-4 text-sm font-semibold text-brand-orange-800">Test job. Nobody is travelling.</p>}
       {(open || ours) && (
         <>
+          {ours && job.held && <p className="mb-5 text-base leading-7 text-body">A customer has booked and paid for one of the vehicles you keep for TransVista. Please add the driver below. If you can’t do it, call us straight away.</p>}
           <p className="text-sm text-slate-600">We pay you</p>
           <p className="mt-1 font-display text-4xl font-semibold text-ink">{cedis(job.payout)}</p>
           {job.weCoverExtras && <p className="mt-2 text-base text-body">TransVista also covers fuel and tolls, as agreed.</p>}

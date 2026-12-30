@@ -78,7 +78,8 @@ export async function transportRpc<T>(name: string, args: Record<string, unknown
 
 /** The phone is null until the customer has paid; the car is null on older jobs. */
 export type Driver = { name: string; phone: string | null; plate: string; car: string | null };
-export type TransportOption = { vehicle: string; seats: number; price: number };
+/** "instant": a partner keeps one free for us, so nobody has to be asked. */
+export type TransportOption = { vehicle: string; seats: number; price: number; instant: boolean };
 
 export type BookingView = {
   reference: string;
@@ -90,6 +91,8 @@ export type BookingView = {
 export type JobView = {
   reference: string; partner: string;
   status: "offered" | "accepted" | "declined" | "expired" | "withdrawn";
+  /** Uses a place the partner keeps for us, so they were never asked. */
+  held: boolean;
   bookingStatus: BookingView["status"];
   trip: string; vehicle: string; date: string; time: string; pickup: string; dropoff: string | null;
   passengers: number; notes: string | null; payout: number; weCoverExtras: boolean; expiresAt: string;
@@ -98,7 +101,7 @@ export type JobView = {
 
 export type AdminJob = {
   id: string; token: string; position: number; partner_name: string; partner_phone: string | null;
-  payout: number; extras: number; status: JobView["status"] | "waiting"; expires_at: string | null;
+  payout: number; extras: number; status: JobView["status"] | "waiting"; held: boolean; expires_at: string | null;
   decline_reason: string | null; driver_name: string | null; driver_phone: string | null; vehicle_plate: string | null; vehicle_details: string | null;
 };
 export type AdminBooking = {
@@ -110,4 +113,6 @@ export type AdminRate = {
   id: string; partner_name: string; trip: string; vehicle: string; seats: number; partner_cost: number;
   extras_cost: number; margin_pct: number; note: string | null; active: boolean; is_test: boolean; price: number;
 };
-export type TransportOverview = { bookings: AdminBooking[]; rates: AdminRate[] };
+/** Vehicles a partner keeps for us each day. `days` is 0 (Sunday) to 6, or null for every day. */
+export type AdminHold = { partner_name: string; vehicle: string; is_test: boolean; per_day: number; days: number[] | null };
+export type TransportOverview = { bookings: AdminBooking[]; rates: AdminRate[]; holds: AdminHold[] };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { bookTrip, getTripCatalog } from "@/app/actions/tripBuilder";
@@ -39,6 +40,10 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
   const priceOf = (s: (typeof chosen)[number]) => servicePrice(s, basics.residents || 0, basics.visitors || 0);
   const load = dayLoad(basics.trip, chosen);
   const total = (car?.price ?? 0) + chosen.reduce((sum, s) => sum + priceOf(s), 0);
+
+  // Confirmed on payment only when every part is kept for us and nothing needs a price.
+  const asks = [...(car && !car.instant ? [vehicleLabel(car.vehicle)] : []), ...chosen.filter((s) => !s.instant).map((s) => s.name), ...(realRequest(request) ? ["your request"] : [])];
+  const instant = asks.length === 0 && (Boolean(car) || chosen.length > 0);
 
   function change(next: Partial<typeof basics>) {
     setBasics({ ...basics, ...next });
@@ -137,7 +142,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
                   {catalog.transport.map((o) => (
                     <label key={o.vehicle} className={optionClass}>
                       <input type="radio" name="vehicle" checked={vehicle === o.vehicle} onChange={() => setVehicle(o.vehicle)} className={inputClass} />
-                      <span className="min-w-0 flex-1"><span className="block text-base font-semibold text-slate-900">{vehicleLabel(o.vehicle)}</span><span className="text-sm text-slate-600">Up to {o.seats} people. Driver and fuel included.</span></span>
+                      <span className="min-w-0 flex-1"><span className="block text-base font-semibold text-slate-900">{vehicleLabel(o.vehicle)}</span><span className="text-sm text-slate-600">Up to {o.seats} people. Driver and fuel included.</span>{o.instant && <InstantTag />}</span>
                       <strong className="text-base text-brand-blue-600">{cedis(o.price)}</strong>
                     </label>
                   ))}
@@ -167,6 +172,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
                             <span className="block text-base font-semibold text-slate-900">{s.name}</span>
                             {s.description && <span className="block text-sm leading-6 text-slate-600">{s.description}</span>}
                             <span className="block text-sm leading-6 text-slate-600">{unitPriceLabel(s, cedis)}{s.hours ? `. About ${hoursLabel(Number(s.hours))}` : ""}</span>
+                            {s.instant && <InstantTag />}
                           </span>
                           <strong className="shrink-0 text-base text-brand-blue-600">{cedis(priceOf(s))}</strong>
                         </label>
@@ -200,8 +206,10 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
                 <span>I accept the <Link href="/policies/payment-booking-refunds" target="_blank" className={link}>Payment, Booking & Refund Policy</Link>. TransVista may share my trip details with the partners I’ve chosen, as set out in the <Link href="/privacy" target="_blank" className={link}>Privacy Policy</Link>.</span>
               </label>
               {error && <p role="alert" className={`mt-5 ${errorClass}`}>{error}</p>}
-              <Button type="submit" size="lg" disabled={busy || (!lines.length && !realRequest(request))} className="mt-6 w-full sm:w-auto">{busy ? "Sending…" : total ? `Request this trip for ${cedis(total)}` : "Send my request"}</Button>
-              <p className="mt-3 text-sm text-slate-600">Nothing to pay until every part is confirmed. Then you pay half to hold the trip, and the rest 7 days before you travel.</p>
+              <Button type="submit" size="lg" disabled={busy || (!lines.length && !realRequest(request))} className="mt-6 w-full sm:w-auto">{busy ? "Sending…" : instant ? `Book and pay for this trip, ${cedis(total)}` : total ? `Request this trip for ${cedis(total)}` : "Send my request"}</Button>
+              <p className="mt-3 text-sm leading-6 text-slate-600">{instant
+                ? "We keep your places for 30 minutes while you pay. You pay half now and the rest 7 days before you travel, or everything now if you travel within 7 days."
+                : "Nothing to pay until every part is confirmed. Then you pay half to hold the trip, and the rest 7 days before you travel."}</p>
             </form>
           </>
         )}
@@ -219,6 +227,12 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
               {people > 1 && <p className="mt-1 text-right text-sm text-slate-600">About {cedis(Math.ceil(total / people))} per person</p>}
               {realRequest(request) && <p className="mt-2 text-sm text-slate-600">Plus your request, once we’ve priced it and you agree.</p>}
             </div>
+            {(instant || asks.length > 0) && (
+              <div className={`rounded-xl p-4 text-sm leading-6 ${instant ? "bg-emerald-50 text-emerald-900" : "bg-slate-50 text-slate-700"}`} role="status">
+                {instant ? <><strong>Instant confirmation.</strong> Your trip is confirmed as soon as you pay.</>
+                  : <><strong>We’ll check first:</strong> {asks.join(", ")}. Partners have 30 minutes to answer, between 8 am and 6 pm.</>}
+              </div>
+            )}
           </>
         )}
         <div className="border-t border-slate-200 pt-4">
@@ -231,9 +245,11 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
       {catalog && (
         <div className="sticky bottom-0 z-40 -mx-6 mt-6 border-t border-slate-200 bg-white px-6 py-4 pr-24 lg:hidden" aria-hidden="true">
           <p className="text-xl font-bold text-brand-blue-600">{cedis(total)}</p>
-          <p className="text-sm text-slate-600">{people > 1 ? `About ${cedis(Math.ceil(total / people))} per person` : "Total for 1 person"}</p>
+          <p className="text-sm text-slate-600">{instant ? "Confirmed when you pay" : people > 1 ? `About ${cedis(Math.ceil(total / people))} per person` : "Total for 1 person"}</p>
         </div>
       )}
     </div>
   );
 }
+
+const InstantTag = () => <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-emerald-800"><Zap className="h-4 w-4" aria-hidden="true" />Instant confirmation</span>;

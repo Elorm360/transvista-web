@@ -15,7 +15,7 @@ export async function ServiceJob({ token }: { token: string }) {
   const open = job.status === "offered" && job.planStatus === "open";
   const ours = job.status === "accepted" && job.planStatus === "open";
   const title = open ? `New job for ${job.partner}`
-    : ours ? "You accepted this job"
+    : ours ? (job.held ? "You have a booking" : "You accepted this job")
     : job.planStatus === "completed" && job.status === "accepted" ? "This job is complete"
     : job.status === "declined" ? "You declined this job"
     : "This job is no longer available";
@@ -26,6 +26,7 @@ export async function ServiceJob({ token }: { token: string }) {
       {job.isTest && <p className="mb-4 text-sm font-semibold text-brand-orange-800">Test job. Nobody is travelling.</p>}
       {open || ours ? (
         <>
+          {ours && job.held && <p className="mb-5 text-base leading-7 text-body">A customer has booked and paid for places you keep for TransVista. Please say who they will meet, below. If you can’t do it, call us straight away.</p>}
           <p className="text-sm text-slate-600">We pay you</p>
           <p className="mt-1 font-display text-4xl font-semibold text-ink">{cedis(job.payout)}</p>
           <dl className="mt-6 grid gap-4 rounded-2xl bg-ivory p-5 sm:grid-cols-2">

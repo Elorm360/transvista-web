@@ -5,6 +5,8 @@ export type ServiceKind = "place" | "guide" | "tour" | "food" | "media" | "stay"
 export type TripService = {
   id: string; kind: ServiceKind; name: string; description: string | null; packages: string[];
   unit: "person" | "group"; unitLabel: string | null; covers: number | null; hours: number | null; price: number; priceVisitor: number | null;
+  /** Can be confirmed as soon as the customer pays. */
+  instant: boolean;
 };
 
 export const builderTrips = transportTrips.filter((t) => t.value !== "airport");
@@ -46,6 +48,10 @@ export const tripStarts = [
 /** "No" or "nothing" is not a request, so it must not hold up a trip. */
 export const realRequest = (text: string) =>
   /^(no+|none|nope|nah|nil|null|n\/?a|not applicable|nothing( else| more)?|not( really)?|that(['’]s| is) (all|it)|no thing)?[\s,]*(for now|at the moment)?[\s,]*(thanks|thank you)?[\s.!,-]*$/i.test(text.trim()) ? "" : text.trim();
+
+/** Weekdays a partner keeps places for us, matching the database. */
+export const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export const heldLabel = (perDay: number, days: number[] | null) => `${perDay} a day${days ? `, ${days.map((d) => weekdays[d]).join(", ")} only` : ""}`;
 
 export const notInTotal = [
   "Shopping, tips and personal spending",

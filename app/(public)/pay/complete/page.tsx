@@ -4,7 +4,7 @@ import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { PayShell } from "@/components/payments/PayShell";
 import { brand } from "@/constants/config/brand";
 import { checkPayment, formatAmount, isPayToken } from "@/lib/payments/paystack";
-import { emailTripDetails } from "@/lib/transport/notify";
+import { emailPaidTrips } from "@/lib/transport/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +40,7 @@ export default async function PaymentCompletePage({ searchParams }: Props) {
     <Link href={`/my-trip/${trip}`} className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-indigo px-[26px] text-base font-semibold text-ivory">Back to my trip</Link>
   );
   if (status === "success") {
-    // Partners may have filled everything in before the customer paid.
-    if (trip) await emailTripDetails();
+    if (trip) await emailPaidTrips();
     return (
       <PayShell title="Payment received. Thank you!">
         <CheckCircle2 className="h-12 w-12 text-success" aria-hidden />

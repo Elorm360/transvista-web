@@ -1,7 +1,7 @@
 "use server";
 
 import { isPayToken, type PaymentStart, type PaymentStep, startCardPayment, startMomoPayment, submitPaymentCode, checkPayment } from "@/lib/payments/paystack";
-import { emailTripDetails } from "@/lib/transport/notify";
+import { emailPaidTrips } from "@/lib/transport/notify";
 
 type Answer<T> = { ok: true; data: T } | { ok: false; error: string };
 const gone = { ok: false as const, error: "This payment link is not valid. Please refresh the page." };
@@ -27,7 +27,6 @@ export async function checkMyPayment(payment: string): Promise<Answer<{ status: 
   if (!isPayment(String(payment))) return gone;
   const result = await checkPayment(payment);
   if (!result.ok) return result;
-  // Partners may have filled everything in before the customer paid.
-  if (result.data.status === "success") await emailTripDetails();
+  if (result.data.status === "success") await emailPaidTrips();
   return { ok: true, data: { status: result.data.status, receipt: result.data.receipt } };
 }

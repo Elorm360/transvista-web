@@ -10,6 +10,7 @@ import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
 import { emailConfirmedTrips, emailTripDetails, mayEmail } from "@/lib/transport/notify";
 import { planRoute, type RouteInput } from "@/lib/transport/route";
+import { cleanDays } from "@/lib/transport/days";
 import { assertTransportAccess, isUuid, linkOrigin, transportRpc } from "@/lib/transport/server";
 import type { TripCatalog } from "@/lib/transport/trips";
 
@@ -77,7 +78,7 @@ export async function bookTrip(input: TripBookingInput) {
     if (!input.agreed) throw new Error("Please tick the box to agree before sending.");
     if (!(await allowFormSubmission("transport_booking", { email }))) throw new Error(RATE_LIMIT_MESSAGE);
 
-    const result = await transportRpc<{ error?: string; reference: string; token: string }>("trip_book", {
+    const result = await transportRpc<{ error?: string; reference: string; token: string; held: boolean }>("trip_book", {
       p: { ...basics, children, vehicle, items, total: Number(input.total), time: input.time, pickup, request: realRequest(clean(input.request, 1000)), fullName, email, phone },
       p_test: mode !== "live",
     });
@@ -89,16 +90,18 @@ export async function bookTrip(input: TripBookingInput) {
     if (await mayEmail(email)) {
       const test = mode !== "live";
       await sendRequestEmails({
-        fullName, email, reference: result.reference, variant: "interest", test,
-        customerTitle: "We’re confirming your trip",
-        customerIntro: "We’re checking each part of your trip with our partners. You can follow it with the link below. There is nothing to pay yet.",
-        adminTitle: "New custom trip",
+        fullName, email, reference: result.reference, variant: result.held ? "held" : "interest", test,
+        customerTitle: result.held ? "Pay to confirm your trip" : "We’re confirming your trip",
+        customerIntro: result.held
+          ? "We’re holding your places for 30 minutes. Use the link below to pay, and your trip is confirmed as soon as the payment goes through."
+          : "We’re checking each part of your trip with our partners. You can follow it with the link below. There is nothing to pay yet.",
+        adminTitle: result.held ? "New instant trip, waiting for payment" : "New custom trip",
         details: [
           { label: "Trip", value: tripLabel(basics.trip) },
           { label: "When", value: `${travelDay(basics.date)}, ${input.time}` },
           { label: "People", value: String(basics.residents + basics.visitors) },
           { label: "Total", value: cedis(Number(input.total)) },
-          { label: "Follow your trip", value: `${await linkOrigin()}/my-trip/${result.token}` },
+          { label: result.held ? "Pay and follow your trip" : "Follow your trip", value: `${await linkOrigin()}/my-trip/${result.token}` },
         ],
       }).catch((error) => console.error("[bookTrip] Email failed:", error));
     }
@@ -120,7 +123,7 @@ export async function answerTripQuote(token: string, itemId: string, accept: boo
   });
 }
 
-const planActions = ["cancel", "complete", "ask_again", "ask_car_again", "remove", "remove_transport", "request_done"] as const;
+const planActions = ["cancel", "complete", "ask_again", "ask_car_again", "car_failed", "job_failed", "remove", "remove_transport", "request_done"] as const;
 export type PlanAction = (typeof planActions)[number];
 
 export async function updateTripPlan(planId: string, action: PlanAction, targetId?: string) {
@@ -164,7 +167,7 @@ export async function sendTripQuote(planId: string, quote: { name: string; cost:
 export type ServiceInput = {
   id: string; kind: string; name: string; description: string; partner: string; phone: string; trips: string[];
   unit: string; unitLabel: string; covers: string; hours: string; cost: string; price: string; costVisitor: string; priceVisitor: string;
-  notice: string; active: boolean; location: string;
+  notice: string; active: boolean; location: string; heldPerDay: string; heldDays: number[];
 };
 
 export async function saveTripService(input: ServiceInput) {
@@ -185,6 +188,10 @@ export async function saveTripService(input: ServiceInput) {
     if (hours !== null && !(hours > 0 && hours <= 24)) throw new Error("Hours must be between 0.5 and 24, or blank.");
     const notice = Math.trunc(Number(input.notice));
     if (!(notice >= 0 && notice <= 60)) throw new Error("Notice must be between 0 and 60 days.");
+    const heldPerDay = input.heldPerDay.trim() ? Math.trunc(Number(input.heldPerDay)) : 0;
+    if (!(heldPerDay >= 0 && heldPerDay <= 1000)) throw new Error("Places kept for us must be between 0 and 1,000.");
+    if (heldPerDay && !partner) throw new Error("Enter the partner who keeps these places for us.");
+    const heldDays = heldPerDay ? cleanDays(input.heldDays) : null;
     const place = input.location.trim() ? input.location.split(",").map((n) => (n.trim() ? Number(n) : NaN)) : null;
     if (place && !(place.length === 2 && place[0] >= 4 && place[0] <= 12 && place[1] >= -4 && place[1] <= 2)) {
       throw new Error("The map location should be two numbers in Ghana, like 5.5447, -0.2030.");
@@ -197,9 +204,9 @@ export async function saveTripService(input: ServiceInput) {
     if (!(await transportRpc<boolean>("trip_admin_service", {
       p: { id: input.id, kind: input.kind, name, description: clean(input.description, 300), partner, phone: clean(input.phone, 30), trips,
         unit: input.unit, unitLabel: perGroup ? clean(input.unitLabel, 30).toLowerCase() : "", covers, hours, cost, price, costVisitor, priceVisitor,
-        notice, active: Boolean(input.active), lat: place?.[0] ?? null, lng: place?.[1] ?? null },
+        notice, heldPerDay: heldPerDay || null, heldDays, active: Boolean(input.active), lat: place?.[0] ?? null, lng: place?.[1] ?? null },
     }))) throw new Error("This price could not be saved.");
-    await logAudit("custom_trip.price", `Saved a trip builder price: ${name}`, { type: "trip_service", id: input.id || name }, { cost, price, active: Boolean(input.active) });
+    await logAudit("custom_trip.price", `Saved a trip builder price: ${name}`, { type: "trip_service", id: input.id || name }, { cost, price, heldPerDay, active: Boolean(input.active) });
     revalidatePath("/admin/custom-trips");
     return true;
   });
