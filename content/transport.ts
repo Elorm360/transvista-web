@@ -54,5 +54,7 @@ export const tripLabel = (value: string) => transportTrips.find((t) => t.value =
 export const cedis = (amount: number) => `GH₵${Number(amount).toLocaleString("en-GB", { maximumFractionDigits: 2 })}`;
 export const travelDay = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** "2:35 pm" in Ghana. */
+export const clockTime = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Accra" });
 export const answerBy = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { weekday: "long", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Accra" });

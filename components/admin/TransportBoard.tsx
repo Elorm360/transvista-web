@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Banknote, CheckCircle2, Clock } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { saveTransportRate, updateTransportBooking } from "@/app/actions/transport";
+import { saveTransportHold, saveTransportRate, updateTransportBooking } from "@/app/actions/transport";
 import { buttonClass, Card, StatCard, TestBadge, type Tone } from "@/components/admin/ui";
+import { DayPicker } from "@/components/admin/DayPicker";
 import { AutoRefresh } from "@/components/transport/AutoRefresh";
 import { answerLabel, cedis, minutesLeft, SOON_MINUTES, travelDay, tripLabel, vehicleLabel } from "@/content/transport";
+import { heldLabel } from "@/content/tripBuilder";
 import { unwrapActionResult } from "@/lib/actions/result";
-import type { AdminBooking, AdminJob, AdminRate } from "@/lib/transport/server";
+import type { AdminBooking, AdminHold, AdminJob, AdminRate } from "@/lib/transport/server";
 import { cn } from "@/lib/utils";
 import { whatsappChatLink, whatsappLink } from "@/lib/whatsapp";
 
@@ -39,8 +41,8 @@ const earned = (b: AdminBooking) => {
   return job ? keeps(b.price, job.payout, job.extras) : 0;
 };
 
-export default function TransportBoard({ bookings, rates, seesMoney, testMode, siteUrl, now }: {
-  bookings: AdminBooking[]; rates: AdminRate[]; seesMoney: boolean; testMode: boolean; siteUrl: string; now: number;
+export default function TransportBoard({ bookings, rates, holds, seesMoney, testMode, siteUrl, now }: {
+  bookings: AdminBooking[]; rates: AdminRate[]; holds: AdminHold[]; seesMoney: boolean; testMode: boolean; siteUrl: string; now: number;
 }) {
   const count = (status: AdminBooking["status"]) => bookings.filter((b) => b.status === status).length;
   const completed = bookings.filter((b) => b.status === "completed");
@@ -64,6 +66,7 @@ export default function TransportBoard({ bookings, rates, seesMoney, testMode, s
         ) : <p className="p-5 text-sm text-slate-600">No transport bookings yet.</p>}
       </Card>
 
+      {seesMoney && <Holds rates={rates.filter((r) => testMode || !r.is_test)} holds={holds} />}
       {seesMoney && partners.map((name) => <PartnerRates key={name} name={name} rates={rates.filter((r) => !r.is_test && r.partner_name === name)} />)}
     </div>
   );
@@ -110,7 +113,7 @@ function BookingRow({ booking: b, seesMoney, siteUrl, now }: { booking: AdminBoo
       </div>
       <ol className="space-y-1 text-sm text-slate-700">
         {b.jobs.map((j) => (
-          <li key={j.id}><span className="font-medium">{j.position}. {j.partner_name}</span>: {j.status === "offered" ? <span className={(minutesLeft(j.expires_at, now) ?? 99) <= SOON_MINUTES ? "font-semibold text-red-700" : ""}>{answerLabel(j.expires_at, now)}</span> : jobStatus[j.status]}{j.decline_reason ? ` (${j.decline_reason})` : ""}{j.driver_name ? `. Driver ${j.driver_name}, ${j.vehicle_plate}` : ""}</li>
+          <li key={j.id}><span className="font-medium">{j.position}. {j.partner_name}</span>: {j.status === "offered" ? <span className={(minutesLeft(j.expires_at, now) ?? 99) <= SOON_MINUTES ? "font-semibold text-red-700" : ""}>{answerLabel(j.expires_at, now)}</span> : j.held && j.status === "accepted" ? "Using a vehicle they keep for us" : jobStatus[j.status]}{j.decline_reason ? ` (${j.decline_reason})` : ""}{j.driver_name ? `. Driver ${j.driver_name}, ${j.vehicle_plate}` : ""}</li>
         ))}
       </ol>
       <div className="flex flex-wrap gap-2">
@@ -122,6 +125,59 @@ function BookingRow({ booking: b, seesMoney, siteUrl, now }: { booking: AdminBoo
         {["searching", "accepted", "no_partner"].includes(b.status) && <button type="button" disabled={busy} onClick={() => run("cancel", `Cancel ${b.reference}? Tell the customer and the partner yourself.`)} className={buttonClass("danger")}>Cancel booking</button>}
       </div>
       {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
+    </li>
+  );
+}
+
+function Holds({ rates, holds }: { rates: AdminRate[]; holds: AdminHold[] }) {
+  const rows = [...new Map(rates.map((r) => [`${r.is_test}/${r.partner_name}/${r.vehicle}`, r])).values()];
+  return (
+    <Card title="Vehicles kept for us" description="How many each partner has agreed, in writing, to keep for TransVista every day. Customers get instant confirmation until they run out. Leave empty to ask the partner each time.">
+      <ul className="divide-y divide-slate-100">{rows.map((r) => {
+        const hold = holds.find((h) => h.partner_name === r.partner_name && h.vehicle === r.vehicle && h.is_test === r.is_test) ?? null;
+        return <HoldRow key={`${r.id}-${hold?.per_day}-${hold?.days}`} rate={r} hold={hold} />;
+      })}</ul>
+    </Card>
+  );
+}
+
+function HoldRow({ rate: r, hold }: { rate: AdminRate; hold: AdminHold | null }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const name = `${r.partner_name}, ${vehicleLabel(r.vehicle)}`;
+
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      unwrapActionResult(await saveTransportHold({ partner: r.partner_name, vehicle: r.vehicle, test: r.is_test, perDay: String(form.get("perDay") ?? ""), days: form.getAll("days").map(Number) }));
+      setEditing(false);
+      router.refresh();
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className="px-5 py-3 text-sm text-slate-700">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex flex-wrap items-center gap-2"><strong className="font-medium">{name}</strong>{r.is_test && <TestBadge />}<span>{hold ? heldLabel(hold.per_day, hold.days) : "Ask each time"}</span></span>
+        {!editing && <button type="button" onClick={() => setEditing(true)} className={buttonClass("ghost")} aria-label={`Change vehicles kept by ${name}`}>Change</button>}
+      </div>
+      {editing && (
+        <form onSubmit={save} className="mt-3 space-y-3 rounded-xl bg-slate-50 p-4">
+          <label className="block text-sm font-medium text-slate-700">Vehicles a day<input name="perDay" type="number" min={0} max={100} defaultValue={hold?.per_day ?? ""} className="mt-1 block h-10 w-28 rounded-lg border border-slate-300 bg-white px-3" /></label>
+          <DayPicker name="days" days={hold?.days ?? null} />
+          {error && <p role="alert" className="font-medium text-red-700">{error}</p>}
+          <div className="flex gap-2"><button type="submit" disabled={busy} className={buttonClass("primary")}>{busy ? "Saving…" : "Save"}</button><button type="button" onClick={() => setEditing(false)} className={buttonClass("ghost")}>Close</button></div>
+        </form>
+      )}
     </li>
   );
 }

@@ -25,7 +25,7 @@ export default async function TransportAdminPage() {
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Transport" description="Bookings, which partner has each job, and what TransVista earns." />
       {data ? (
-        <TransportBoard bookings={data.bookings} rates={data.rates} seesMoney={seesMoney} testMode={mode === "test"} siteUrl={await linkOrigin()} now={requestTime()} />
+        <TransportBoard bookings={data.bookings} rates={data.rates} holds={seesMoney ? data.holds : []} seesMoney={seesMoney} testMode={mode === "test"} siteUrl={await linkOrigin()} now={requestTime()} />
       ) : (
         <EmptyState title="Transport booking is switched off" description="It will appear here once it is turned on for the website." />
       )}

@@ -15,8 +15,8 @@ type SendRequestEmailsInput = {
   customerIntro: string;
   adminTitle: string;
   details: EmailDetail[];
-  /** "partner" for partner applications, "interest" for planned packages. */
-  variant?: "request" | "partner" | "interest";
+  /** "partner" for partner applications, "interest" for planned packages, "held" when the customer has to pay now. */
+  variant?: "request" | "partner" | "interest" | "held";
   /** Team test: marks the email as a test and does not email the office. */
   test?: boolean;
 };
@@ -68,7 +68,7 @@ export async function sendRequestEmails({
           to: email,
           subject: partner
             ? `${reference} — we received your partner application`
-            : `${test ? "[Test] " : ""}${reference} — we received your request`,
+            : `${test ? "[Test] " : ""}${reference} — ${variant === "held" ? "pay to confirm your trip" : "we received your request"}`,
           html: customerHtml,
         })
       : Promise.reject(new Error("No applicant email")),

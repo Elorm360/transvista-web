@@ -27,9 +27,11 @@ export type TripConfirmedEmailProps = {
   due: string | null;
   /** True when the whole amount is due, not only the deposit. */
   full: boolean;
+  /** What has been paid already, for trips confirmed by the payment itself. */
+  paid: string | null;
 };
 
-export default function TripConfirmedEmail({ fullName, reference, test, link, trip, when, people, total, due, full }: TripConfirmedEmailProps) {
+export default function TripConfirmedEmail({ fullName, reference, test, link, trip, when, people, total, due, full, paid }: TripConfirmedEmailProps) {
   return (
     <Html>
       <Head />
@@ -42,7 +44,11 @@ export default function TripConfirmedEmail({ fullName, reference, test, link, tr
           <Text style={paragraph}>Hello {fullName},</Text>
           <Text style={paragraph}>
             Every part of your trip is confirmed.{" "}
-            {due
+            {paid
+              ? due
+                ? `We have received ${paid}. Thank you! The rest, ${due}, is due 7 days before you travel.`
+                : `We have received ${paid}, so your trip is paid in full. Thank you!`
+              : due
               ? full
                 ? `Please pay the full amount, ${due}, to hold it.`
                 : `Please pay the deposit, ${due}, to hold it. The rest is due 7 days before you travel.`
@@ -58,7 +64,7 @@ export default function TripConfirmedEmail({ fullName, reference, test, link, tr
           </Section>
 
           <Section style={buttonSection}>
-            <Button href={link} style={button}>{due ? "See my trip and pay" : "See my trip"}</Button>
+            <Button href={link} style={button}>{due && !paid ? "See my trip and pay" : "See my trip"}</Button>
           </Section>
           <Text style={paragraph}>
             Keep this link private: anyone who has it can see your trip. Please only pay through this link, and never

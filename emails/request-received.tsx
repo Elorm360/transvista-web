@@ -25,7 +25,7 @@ type RequestReceivedEmailProps = {
   details: Detail[];
   admin?: boolean;
   /** "partner" and "interest" swap the booking wording for their own. */
-  variant?: "request" | "partner" | "interest";
+  variant?: "request" | "partner" | "interest" | "held";
 };
 
 export default function RequestReceivedEmail({
@@ -41,6 +41,7 @@ export default function RequestReceivedEmail({
   const noun = partner ? "partner application" : "request";
   const preview = admin
     ? `New TransVista ${noun} ${reference}`
+    : variant === "held" ? `Pay within 30 minutes to confirm trip ${reference}`
     : `We received your TransVista ${noun} ${reference}`;
 
   return (
@@ -96,7 +97,9 @@ export default function RequestReceivedEmail({
           {!admin && !partner && (
             <>
               <Text style={paragraph}>
-                {variant === "interest"
+                {variant === "held"
+                  ? "Please only pay through the link above, and never pay a driver or guide directly. If you don’t pay in time, we let the places go and you can book again."
+                  : variant === "interest"
                   ? "There is nothing to pay now. Please do not make a payment until you have booked and TransVista sends official payment instructions."
                   : "Our team will review the details and respond within 48 hours. Please do not make a payment until TransVista confirms your request and sends official payment instructions."}
               </Text>

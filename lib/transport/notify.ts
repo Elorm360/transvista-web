@@ -2,6 +2,7 @@ import "server-only";
 import { cedis, travelDay } from "@/content/transport";
 import { tripLabel } from "@/content/tripBuilder";
 import { sendTripConfirmedEmail } from "@/lib/email/sendTripConfirmedEmail";
+import { sendInstantTripAlert } from "@/lib/email/sendInstantTripAlert";
 import { sendTripDetailsEmail } from "@/lib/email/sendTripDetailsEmail";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { linkOrigin, transportMode, transportRpc, type Driver } from "@/lib/transport/server";
@@ -15,7 +16,7 @@ export async function mayEmail(email: string) {
   return (data ?? []).some((m) => String(m.email ?? "").trim().toLowerCase() === email.trim().toLowerCase());
 }
 
-type Confirmed = { token: string; reference: string; name: string; email: string; trip: string; date: string; time: string; people: number; total: number; due: number };
+type Confirmed = { token: string; reference: string; name: string; email: string; trip: string; date: string; time: string; people: number; total: number; due: number; paid: number; instant: boolean };
 
 /**
  * Tells customers whose trip has just been confirmed, once each. Call it after
@@ -34,9 +35,11 @@ export async function emailConfirmedTrips() {
         const sent = await sendTripConfirmedEmail({
           fullName: t.name, email: t.email, reference: t.reference, test, link: `${origin}/my-trip/${t.token}`,
           trip: tripLabel(t.trip), when: `${travelDay(t.date)}, ${t.time}`, people: t.people, total: cedis(t.total),
-          due: t.due > 0 ? cedis(t.due) : null, full: t.due >= t.total,
+          due: t.due > 0 ? cedis(t.due) : null, full: t.due >= t.total, paid: t.paid > 0 ? cedis(t.paid) : null,
         });
         if (!sent) throw new Error("Resend refused the email");
+        // Nobody was asked first, so the team has to tell the partners.
+        if (t.instant && !test) await sendInstantTripAlert({ reference: t.reference, trip: tripLabel(t.trip), when: `${travelDay(t.date)}, ${t.time}`, link: `${origin}/admin/custom-trips` });
       } catch (error) {
         console.error("[emailConfirmedTrips]", t.reference, error);
         await transportRpc("trip_unclaim_confirmed", { p_token: t.token });
@@ -81,4 +84,10 @@ export async function emailTripDetails() {
   } catch (error) {
     console.error("[emailTripDetails]", error);
   }
+}
+
+/** After a payment: an instant trip is now confirmed, and partners may already have said who is coming. */
+export async function emailPaidTrips() {
+  await emailConfirmedTrips();
+  await emailTripDetails();
 }
