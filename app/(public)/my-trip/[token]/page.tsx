@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PayBox } from "@/components/payments/PayBox";
 import { PayShell } from "@/components/payments/PayShell";
 import { AutoRefresh } from "@/components/transport/AutoRefresh";
 import { PhoneLink } from "@/components/transport/PhoneLink";
@@ -61,7 +61,7 @@ export default async function MyTripPage({ params }: { params: Promise<{ token: 
           <p className="text-base font-semibold text-ink">{t.paid > 0 ? "Left to pay" : fullDue ? "Pay now to hold your trip" : "Pay the deposit to hold your trip"}</p>
           <p className="mt-1 font-display text-3xl font-semibold text-ink">{cedis(t.due)}</p>
           <p className="mt-1 text-sm leading-6 text-body">{t.paid > 0 ? "Due 7 days before you travel. You can pay it any time before then." : fullDue ? "You travel within 7 days, so the full amount is due now." : `The other ${cedis(balance - t.due)} is due 7 days before you travel.`} Pay with Mobile Money or a card.</p>
-          <Link href={`/pay/${token}`} className="mt-4 inline-flex h-12 items-center justify-center rounded-full bg-sunrise px-[26px] text-base font-semibold text-indigo-deep transition-colors hover:bg-sunrise-hover">Pay {cedis(t.due)}</Link>
+          <PayBox token={token} amount={t.due} label={cedis(t.due)} test={t.isTest} />
         </section>
       )}
       {t.state === "confirmed" && t.paid > 0 && balance === 0 && <p className="mt-6 rounded-2xl bg-ivory p-5 text-base font-semibold text-ink">Paid in full. Thank you!</p>}
