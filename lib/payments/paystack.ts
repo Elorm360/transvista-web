@@ -54,8 +54,15 @@ export const isPayToken = (token: string) => UUID.test(token);
 
 export const quotePayment = (token: string) => callPaystack<PaymentQuote>({ action: "quote", token });
 
-export const startPayment = (token: string) =>
-  callPaystack<{ payment: string; url: string }>({ action: "start", token });
+/** Cards. The access code opens Paystack's window on our page; the url is the fallback. */
+export type PaymentStart = { payment: string; url: string; accessCode?: string };
+export const startCardPayment = (token: string) => callPaystack<PaymentStart>({ action: "start", token, card: true });
+
+/** What the customer does next after asking for a Mobile Money payment. */
+export type PaymentStep = { payment: string; step: "approve" | "code" | "paid" | "failed"; message?: string | null; receipt?: string | null };
+export const startMomoPayment = (token: string, input: { phone: string; network: string; amount: number }) =>
+  callPaystack<PaymentStep>({ action: "momo", token, ...input });
+export const submitPaymentCode = (payment: string, code: string) => callPaystack<PaymentStep>({ action: "code", payment, code });
 
 export const checkPayment = (payment: string) => callPaystack<PaymentCheck>({ action: "check", payment });
 
