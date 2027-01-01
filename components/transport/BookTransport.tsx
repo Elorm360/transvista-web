@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { bookTransport, getTransportOptions } from "@/app/actions/transport";
 import { cardClass, errorClass, fieldClass, labelClass } from "@/components/transport/fields";
+import { NewsletterCheckbox } from "@/components/forms/NewsletterCheckbox";
 import { Button } from "@/components/ui/button";
 import { cedis, transportTrips, vehicleLabel } from "@/content/transport";
 import { unwrapActionResult } from "@/lib/actions/result";
@@ -55,7 +56,7 @@ export function BookTransport({ testMode }: { testMode: boolean }) {
       const { token } = unwrapActionResult(await bookTransport({
         ...trip, vehicle: choice.vehicle, price: choice.price, time: text("time"), pickup: text("pickup"), dropoff: text("dropoff"),
         fullName: text("fullName"), email: text("email"), phone: text("phone"), notes: text("notes"),
-        agreed: form.get("agreed") === "on", website: text("website"),
+        agreed: form.get("agreed") === "on", newsletter: form.get("newsletter") === "on", website: text("website"),
       }));
       router.push(`/transport/${token}`);
     } catch (e) {
@@ -124,6 +125,7 @@ export function BookTransport({ testMode }: { testMode: boolean }) {
             <input name="agreed" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-brand-blue-600" />
             <span>I accept the <Link href="/policies/payment-booking-refunds" target="_blank" className={link}>Payment, Booking & Refund Policy</Link>. TransVista may share my trip details with the transport partner, as set out in the <Link href="/privacy" target="_blank" className={link}>Privacy Policy</Link>.</span>
           </label>
+          <NewsletterCheckbox className="mt-3" />
           <Button type="submit" size="lg" disabled={busy} className="mt-6 w-full sm:w-auto">{busy ? "Sending…" : `Request this trip for ${cedis(choice.price)}`}</Button>
           <p className="mt-3 text-sm text-slate-600">Nothing to pay until a vehicle is confirmed.</p>
         </form>

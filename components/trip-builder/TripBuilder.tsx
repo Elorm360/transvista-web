@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { bookTrip, getTripCatalog } from "@/app/actions/tripBuilder";
 import { cardClass, errorClass, fieldClass, labelClass } from "@/components/transport/fields";
+import { NewsletterCheckbox } from "@/components/forms/NewsletterCheckbox";
 import { Button } from "@/components/ui/button";
 import { cedis, travelDay, vehicleLabel } from "@/content/transport";
 import { builderTrips, dayLoad, hoursLabel, notInTotal, realRequest, serviceKinds, servicePrice, unitPriceLabel, type ServiceKind } from "@/content/tripBuilder";
@@ -85,7 +86,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
     try {
       const { token } = unwrapActionResult(await bookTrip({
         ...basics, children: children || 0, vehicle, items: chosen.map((s) => s.id), total, request, time: text("time"), pickup: text("pickup"),
-        fullName: text("fullName"), email: text("email"), phone: text("phone"), agreed: form.get("agreed") === "on", website: text("website"),
+        fullName: text("fullName"), email: text("email"), phone: text("phone"), agreed: form.get("agreed") === "on", newsletter: form.get("newsletter") === "on", website: text("website"),
       }));
       router.push(`/my-trip/${token}`);
     } catch (e) {
@@ -205,6 +206,7 @@ export function TripBuilder({ testMode, starts, initialStart }: { testMode: bool
                 <input name="agreed" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-brand-blue-600" />
                 <span>I accept the <Link href="/policies/payment-booking-refunds" target="_blank" className={link}>Payment, Booking & Refund Policy</Link>. TransVista may share my trip details with the partners I’ve chosen, as set out in the <Link href="/privacy" target="_blank" className={link}>Privacy Policy</Link>.</span>
               </label>
+              <NewsletterCheckbox className="mt-3" />
               {error && <p role="alert" className={`mt-5 ${errorClass}`}>{error}</p>}
               <Button type="submit" size="lg" disabled={busy || (!lines.length && !realRequest(request))} className="mt-6 w-full sm:w-auto">{busy ? "Sending…" : instant ? `Book and pay for this trip, ${cedis(total)}` : total ? `Request this trip for ${cedis(total)}` : "Send my request"}</Button>
               <p className="mt-3 text-sm leading-6 text-slate-600">{instant

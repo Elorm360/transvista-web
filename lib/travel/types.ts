@@ -25,6 +25,8 @@ export type TripRequestInput = {
   transportDetails: string;
   notes: string;
   acceptedPolicy: boolean;
+  /** Ticked the optional newsletter box. */
+  newsletter?: boolean;
   website?: string;
 };
 
@@ -42,5 +44,7 @@ export type PackageReservationInput = {
   mediaNoticeAcknowledged: boolean;
   promotionalMediaConsent: boolean;
   acceptedPolicy: boolean;
+  /** Ticked the optional newsletter box. */
+  newsletter?: boolean;
   website?: string;
 };
