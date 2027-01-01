@@ -7,6 +7,7 @@ import { hasAdminArea, NO_ACCESS_MESSAGE } from "@/lib/auth/access";
 import { toActionResult } from "@/lib/actions/result";
 import { logAudit } from "@/lib/audit";
 import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
+import { subscribeToNewsletter } from "@/lib/family/subscribe";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
 import { emailConfirmedTrips, emailTripDetails, mayEmail } from "@/lib/transport/notify";
 import { planRoute, type RouteInput } from "@/lib/transport/route";
@@ -53,7 +54,7 @@ export async function getTripRoute(token: string) {
 
 export type TripBookingInput = TripBasics & {
   children: number; vehicle: string; items: string[]; total: number; time: string; pickup: string; request: string;
-  fullName: string; email: string; phone: string; agreed: boolean; website?: string;
+  fullName: string; email: string; phone: string; agreed: boolean; newsletter?: boolean; website?: string;
 };
 
 export async function bookTrip(input: TripBookingInput) {
@@ -105,6 +106,8 @@ export async function bookTrip(input: TripBookingInput) {
         ],
       }).catch((error) => console.error("[bookTrip] Email failed:", error));
     }
+    // Real bookings only. It never throws, so a failed sign-up can’t undo the booking.
+    if (input.newsletter === true && mode === "live") await subscribeToNewsletter({ fullName, email }, "booking");
     await emailConfirmedTrips();
     return { token: result.token };
   });

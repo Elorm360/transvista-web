@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
+import { subscribeToNewsletter } from "@/lib/family/subscribe";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
 import {
   bookingPolicyVersion,
@@ -163,6 +164,9 @@ export async function submitTripRequest(
     console.error("[submitTripRequest] Email failed:", emailError);
   }
 
+  // It never throws, so a failed sign-up can’t undo the request.
+  if (input.newsletter === true) await subscribeToNewsletter({ fullName, email }, "booking");
+
   return { success: true, reference: requestReference, emailSent };
 }
 
@@ -272,6 +276,9 @@ export async function submitPackageReservation(
   } catch (emailError) {
     console.error("[submitPackageReservation] Email failed:", emailError);
   }
+
+  // It never throws, so a failed sign-up can’t undo the request.
+  if (input.newsletter === true) await subscribeToNewsletter({ fullName, email }, "booking");
 
   return { success: true, reference: requestReference, emailSent };
 }

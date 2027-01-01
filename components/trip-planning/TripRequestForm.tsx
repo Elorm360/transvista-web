@@ -3,6 +3,7 @@
 import { cloneElement, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { NewsletterCheckbox } from "@/components/forms/NewsletterCheckbox";
 import { SubmissionSuccess } from "@/components/forms/SubmissionSuccess";
 import { submitTripRequest } from "@/app/actions/travel";
 import { track } from "@/lib/analytics";
@@ -92,6 +93,7 @@ export function TripRequestForm({
       transportDetails: String(form.get("transportDetails") || ""),
       notes: String(form.get("notes") || ""),
       acceptedPolicy: form.get("acceptedPolicy") === "on",
+      newsletter: form.get("newsletter") === "on",
       website: String(form.get("website") || ""),
     };
 
@@ -472,6 +474,7 @@ export function TripRequestForm({
           </span>
         </label>
         <FieldError id="acceptedPolicy" message={errors.acceptedPolicy} />
+        <NewsletterCheckbox />
       </FormSection>
 
       {result && !result.success && (

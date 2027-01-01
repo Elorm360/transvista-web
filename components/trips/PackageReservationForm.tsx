@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { NewsletterCheckbox } from "@/components/forms/NewsletterCheckbox";
 import { SubmissionSuccess } from "@/components/forms/SubmissionSuccess";
 import { tripGoogleCalendarUrl, tripIcsPath } from "@/lib/travel/calendar";
 import { submitPackageReservation } from "@/app/actions/travel";
@@ -48,6 +49,7 @@ export function PackageReservationForm({
       mediaNoticeAcknowledged: form.get("mediaNoticeAcknowledged") === "on",
       promotionalMediaConsent: form.get("promotionalMediaConsent") === "on",
       acceptedPolicy: form.get("acceptedPolicy") === "on",
+      newsletter: form.get("newsletter") === "on",
       website: String(form.get("website") || ""),
     };
 
@@ -219,6 +221,7 @@ export function PackageReservationForm({
           </Link>
           .
         </CheckField>
+        <NewsletterCheckbox />
       </div>
 
       {result && !result.success && (

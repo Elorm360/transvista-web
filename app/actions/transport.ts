@@ -7,6 +7,7 @@ import { hasAdminArea, NO_ACCESS_MESSAGE } from "@/lib/auth/access";
 import { toActionResult } from "@/lib/actions/result";
 import { logAudit } from "@/lib/audit";
 import { sendRequestEmails } from "@/lib/email/sendRequestEmails";
+import { subscribeToNewsletter } from "@/lib/family/subscribe";
 import { allowFormSubmission, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
 import { emailConfirmedTrips, emailTripDetails } from "@/lib/transport/notify";
 import { cleanDays } from "@/lib/transport/days";
@@ -37,7 +38,7 @@ export async function getTransportOptions(input: { trip: string; date: string; p
 export type TransportBookingInput = {
   trip: string; date: string; passengers: number; vehicle: string; price: number; time: string;
   pickup: string; dropoff: string; fullName: string; email: string; phone: string; notes: string;
-  agreed: boolean; website?: string;
+  agreed: boolean; newsletter?: boolean; website?: string;
 };
 
 export async function bookTransport(input: TransportBookingInput) {
@@ -84,6 +85,8 @@ export async function bookTransport(input: TransportBookingInput) {
           { label: "Follow your booking", value: `${seoConfig.url}/transport/${result.token}` },
         ],
       }).catch((error) => console.error("[bookTransport] Email failed:", error));
+      // It never throws, so a failed sign-up can’t undo the booking.
+      if (input.newsletter === true) await subscribeToNewsletter({ fullName, email }, "booking");
     }
     return { token: result.token };
   });
